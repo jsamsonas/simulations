@@ -686,6 +686,7 @@ function renderSetup() {
         <div class="field"><label for="colony">Name your colony</label><input id="colony" maxlength="30" autocomplete="off" placeholder="New Albion" value="${esc(setup.colony)}"></div>
       </div>
       <label class="chk"><input type="checkbox" id="desk" ${setup.desk ? 'checked' : ''}><span><b>Teacher’s desk.</b> <span class="muted">Let the teacher choose each round’s event instead of drawing a random card. Leave this off when playing on your own.</span></span></label>
+      <p class="small muted">Your first name, last initial, and score will appear on the <a href="leaderboard/" target="_blank">class leaderboard</a>. Only your first finished game counts, and games played with the teacher’s desk don’t count.</p>
       <p class="hint" role="alert">${esc(setup.err)}</p>
       <div class="actions"><button class="btn primary" id="go">Found your colony</button><span class="muted small">Your progress saves in this browser.</span></div>
     </div>
@@ -699,7 +700,7 @@ function readForm() {
 function cap(s) { s = s.trim().replace(/\s+/g, ' '); return s.split(' ').map(w => w ? w[0].toUpperCase() + w.slice(1) : w).join(' '); }
 function start() {
   readForm();
-  const err = !setup.teacher ? 'Choose your teacher.' : !setup.first.trim() ? 'Type your first name.' : !setup.last.trim() ? 'Type your last name.' : !setup.period ? 'Choose your class period.' : !setup.colony.trim() ? 'Give your colony a name.' : '';
+  const err = !setup.teacher ? 'Choose your teacher.' : !/^[A-Za-z]/.test(setup.first.trim()) ? 'Type your first name, starting with a letter.' : !/^[A-Za-z]/.test(setup.last.trim()) ? 'Type your last name, starting with a letter.' : !setup.period ? 'Choose your class period.' : !setup.colony.trim() ? 'Give your colony a name.' : '';
   if (err) { setup.err = err; renderSetup(); return; }
   G = newGame({ teacher: setup.teacher, first: cap(setup.first), last: cap(setup.last), period: setup.period, colony: cap(setup.colony), desk: setup.desk });
   save(); render();
@@ -861,6 +862,55 @@ const DQ = [
   'Native nations, enslaved people and women had no vote in any colony. How would this simulation be different if you played as one of them?',
   'By 1773, why were so many colonists ready to defy Britain when they had considered themselves loyal English subjects for 150 years?'
 ];
+// ---------- leaderboard ----------
+// Score = average of the five final meters (0-100), times the share of rounds the colony survived.
+const LB_COLLECTION = 'colonySim';
+const TEACHER_KEY = { 'Mr. Sam': 'sam', 'Mrs. Sondej': 'sondej' };
+function lbPlayer(pl) {
+  const f = String(pl.first).trim().split(/\s+/)[0].replace(/[^A-Za-z'-]/g, '').slice(0, 15);
+  const i = (String(pl.last).match(/[A-Za-z]/) || [''])[0].toUpperCase();
+  if (!/^[A-Za-z]/.test(f) || !i || !TEACHER_KEY[pl.teacher] || !(+pl.period >= 1 && +pl.period <= 8)) return null;
+  return { teacher: TEACHER_KEY[pl.teacher], period: +pl.period, first: f[0].toUpperCase() + f.slice(1).toLowerCase(), initial: i };
+}
+function lbScore(G) {
+  const parts = MK.map(k => Math.max(0, Math.min(CAP, G.m[k])));
+  const avg = parts.reduce((a, v) => a + v, 0) / parts.length;
+  const done = G.over ? G.over.round : ROUNDS.length;
+  return { score: Math.round(avg * done / ROUNDS.length * 10) / 10, avg: Math.round(avg * 10) / 10, done, parts };
+}
+function lbPanel() {
+  const r = lbScore(G), st = G.posted, p = lbPlayer(G.player), N = ROUNDS.length; let status;
+  if (G.desk) status = 'Games played with the teacher’s desk don’t count for the leaderboard.';
+  else if (!p) status = 'Your name can’t be used on the leaderboard. Start a new game using letters in your first and last name.';
+  else if (!st || st.status === 'sending') status = 'Posting your score…';
+  else if (st.status === 'posted') status = `Posted for <b>${esc(p.first)} ${p.initial}.</b>, ${esc(G.player.teacher)}, period ${p.period}.`;
+  else if (st.status === 'already') status = `${esc(p.first)} ${p.initial}. already has a score on the board (${st.score}). Only your first finished game counts.`;
+  else status = `Your score couldn’t be posted: ${esc(st.msg)} <button class="btn" id="lbRetry">Try again</button>`;
+  return `<div class="sect" id="lbPanel"><h3>Leaderboard score: ${r.score} <span class="muted small">of 100</span></h3>
+    <div class="tablewrap"><table class="t"><tbody>
+      <tr><td>Average of your five meters</td><td>${r.avg}</td></tr>
+      <tr><td>Rounds your colony survived</td><td>${r.done} of ${N}</td></tr>
+      <tr><td><b>Leaderboard score</b></td><td><b>${r.score}</b></td></tr>
+    </tbody></table></div>
+    <p class="small muted">Score = the average of your five final meters, times the share of rounds your colony survived. A colony that lasts all ${N} rounds keeps its full average.</p>
+    <p class="small">${status}</p>
+    <p class="small"><a href="leaderboard/" target="_blank">See the leaderboard</a></p></div>`;
+}
+let lbBusy = false;
+async function lbPost() {
+  const p = lbPlayer(G.player);
+  if (lbBusy || G.desk || !p || (G.posted && ['posted', 'already'].includes(G.posted.status))) return;
+  lbBusy = true; G.posted = { status: 'sending' };
+  const game = G;
+  try {
+    const lb = await import('../shared/lb.js');
+    const r = lbScore(game);
+    game.posted = await lb.postScore(LB_COLLECTION, p, { score: r.score, parts: r.parts });
+  } catch (e) { game.posted = { status: 'error', msg: e && e.message ? e.message : 'no connection' }; }
+  lbBusy = false;
+  if (G === game) { save(); const el = document.getElementById('lbPanel'); if (el && G.stage === 'end') el.outerHTML = lbPanel(); }
+}
+document.addEventListener('click', e => { if (e.target.closest('#lbRetry')) { G.posted = null; lbPost(); } });
 function report() {
   const pl = G.player; const surv = !G.over; const lines = [
     'THE COLONY SIMULATION - SUMMARY REPORT',
@@ -870,6 +920,7 @@ function report() {
     `Rounds completed: ${surv ? ROUNDS.length : G.over.round} of ${ROUNDS.length}`
   ];
   if (surv) lines.push(`Final colony score: ${totalScore(G)} of 500`);
+  lines.push(`Leaderboard score: ${lbScore(G).score} of 100`);
   lines.push('', 'DECISIONS');
   ROUNDS.forEach((R, i) => {
     const l = G.log.find(x => x.round === i);
@@ -880,7 +931,7 @@ function report() {
     if (l.event) lines.push(`   Event: ${EVENTS.find(e => e.key === l.event).name}${l.shielded ? ' (shielded)' : ''}`);
   });
   lines.push('', 'REPORT CARD');
-  MK.forEach(k => lines.push(`   ${METERS[k].name}: ${Math.max(0, G.m[k])} (${surv ? grade(G.m[k]) : '-'})`));
+  MK.forEach(k => lines.push(`   ${METERS[k].name}: ${Math.max(0, G.m[k])} (${grade(Math.max(0, G.m[k]))})`));
   lines.push('', `LIBERTY RECORD: ${sgn(libertyScore(G)) || '0'}`);
   G.liberty.forEach(x => lines.push(`   ${x.year}: ${x.text} (${sgn(x.pts)})`));
   return lines.join('\n');
@@ -897,8 +948,9 @@ function renderEnd() {
     <div class="sect"><h3>Why you ${surv ? 'survived' : 'failed'}</h3><ul class="why" style="padding-left:1.1em">${whyList().map(w => `<li style="margin-left:0">${w}</li>`).join('')}</ul></div>
     <div class="sect"><h3>What became of ${esc(G.player.colony)}</h3><div class="prose"><p>${epilogue()}</p></div></div>
     <div class="sect"><h3>Report card</h3><div class="tablewrap"><table class="t"><thead><tr><th>Meter</th><th>Final</th><th>Grade</th></tr></thead><tbody>
-      ${MK.map(k => { const g = surv ? grade(G.m[k]) : '—'; return `<tr><td>${METERS[k].name}</td><td>${Math.max(0, G.m[k])}</td><td class="grade g-${g}">${g}</td></tr>`; }).join('')}
+      ${MK.map(k => { const g = grade(Math.max(0, G.m[k])); return `<tr><td>${METERS[k].name}</td><td>${Math.max(0, G.m[k])}</td><td class="grade g-${g}">${g}</td></tr>`; }).join('')}
       </tbody></table></div><p class="small muted">A = 80+, B = 65+, C = 50+, D = 35+, F = below 35.</p></div>
+    ${lbPanel()}
     <div class="sect"><h3>Your choices and history</h3><div class="tablewrap"><table class="t"><thead><tr><th>Year</th><th>Your choice</th><th>Who really chose this</th></tr></thead><tbody>
       ${ROUNDS.map((R, i) => { const l = G.log.find(x => x.round === i); const o = l && R.options.find(x => x.key === l.choice); return `<tr><td>${R.year}</td><td>${o ? '<b>' + o.name + '</b><br><span class="small muted">' + R.title + '</span>' : '<span class="muted">Not reached</span>'}</td><td class="small">${o ? esc(o.who) : ''}</td></tr>`; }).join('')}
       </tbody></table></div></div>
@@ -935,6 +987,7 @@ function render() {
   renderChrome();
   if (!G) renderSetup();
   else ({ intro: renderIntro, round: renderRound, event: renderEvent, results: renderResults, end: renderEnd })[G.stage]();
+  if (G && G.stage === 'end') lbPost();
   renderChrome();
   app.focus({ preventScroll: true }); window.scrollTo(0, 0);
 }
