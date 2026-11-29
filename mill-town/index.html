@@ -1101,7 +1101,7 @@ function renderEnd() {
     <div id="lbPanel">${LBKit.endPanel(G, lbScore())}</div>
     <div class="panel"><h2>Report card</h2>
       <div class="grades">${grades.map(([k, g, why]) => `<div class="grade"><span class="lbl">${k}</span><b class="g-${g}">${g}</b><span class="small muted">${why}</span></div>`).join('')}</div>
-      <p class="small muted">There is no single score. A town can earn an A for prosperity and an F for the river. Which grades matter most is a question for discussion.</p></div>
+      <p class="small muted">Your leaderboard score weighs all six grades equally, but a town can earn an A for prosperity and an F for the river. Which grades should matter most is a question for discussion.</p></div>
     <div class="grid even">
       <div class="panel chart"><h2>Population</h2>${lineChart([...townRows().filter(t => t.id !== 'me').map(t => ({ v: popTrack(t.id), color: colors[t.id], w: 1.6, dash: '4 3' })), { v: mine.pop, color: colors.me, w: 3 }], labels, v => v >= 1000 ? Math.round(v / 1000) + 'k' : v, 'Population by year, your town and neighbors')}
         ${chartLegend(colors)}</div>
