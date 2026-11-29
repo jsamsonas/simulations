@@ -1055,7 +1055,7 @@ function renderEnd() {
     <div id="lbPanel">${LBKit.endPanel(G, lbScore())}</div>
     <div class="panel"><h2>Report card</h2>
       <div class="grades">${grades.map(([k, g, why]) => `<div class="grade"><span class="lbl">${k}</span><b class="g-${g}">${g}</b><span class="small muted">${why}</span></div>`).join('')}</div>
-      <p class="small muted">There is no single score. Historians still argue over whether early industrialization raised or lowered working people’s standard of living. Which grades matter most is a question for discussion.</p></div>
+      <p class="small muted">Your leaderboard score weighs all six grades equally, but historians still argue over whether early industrialization raised or lowered working people’s standard of living. Which grades should matter most is a question for discussion.</p></div>
     <div class="grid even">
       <div class="panel chart"><h2>Population</h2>${lineChart([...G.rivals.map(Rv => ({ v: Rv.trackPop || [3020], color: colors[Rv.id], w: 1.6, dash: '4 3' })), { v: mine.pop, color: colors.me, w: 3 }], labels, v => v >= 1000 ? Math.round(v / 1000) + 'k' : v, 'Population by year')}${legend(colors)}</div>
       <div class="panel chart"><h2>Public health</h2>${lineChart([...G.rivals.map(Rv => ({ v: Rv.trackHealth || [85], color: colors[Rv.id], w: 1.6, dash: '4 3' })), { v: mine.health, color: colors.me, w: 3 }], labels, v => Math.round(v), 'Public health by year')}${legend(colors)}</div>
