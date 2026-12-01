@@ -10,7 +10,7 @@ AT.STATIONS.plantation={
          "Barbados was where the English sugar plantation began in the 1640s. This model shows a plantation like the hundreds that covered the island in the 1700s."],
   note:"The windmill stands on the knoll in the middle. The planter’s great house is on the hill at the back left, and the village where enslaved people lived is at the back right.",
   runs:[["cane","Follow the cane from field to ship"]],
-  runNote:"Eight steps that show how cane became sugar and rum. The camera moves for you.",
+  runNote:"Seven steps that show how cane became sugar and rum. The camera moves for you.",
   toggles:[["roofs","Lift off the roofs of the works",false]],
   groups:[["fields","The fields"],["works","The sugar works"],["people","The people"],["story","The story"]],
   INFO:{
