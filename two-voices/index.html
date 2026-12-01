@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Voices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Same paper, navy and gold system as the Brooks, Lock 29 and Transportation Revolution tours. */
+:root{
+  --paper:#F5F0E1; --panel:#FBF8EF; --stage-a:#EEF0E6; --stage-b:#D8DCCB;
+  --ink:#1B2A4A; --ink-soft:#4C5874; --gold:#C9A227; --gold-ink:#7A6012;
+  --rule:rgba(27,42,74,.16); --card-shadow:0 10px 30px rgba(27,42,74,.18);
+  --pin-bg:#1B2A4A; --pin-fg:#F5F0E1; --sel:rgba(201,162,39,.14);
+  --land:#E7E0C9; --water:#B9CBC6; --water-ink:#5E7F82; --halo:#E7E0C9; --coast:#9DB3AE;
+  --leg1:#4C5874; --leg2:#8B2E22; --leg3:#7A6012; --flow:rgba(139,46,34,.5); --flow-ink:#6E241B; --route:#8B2E22;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1A2E; --panel:#14213A; --stage-a:#1A2A47; --stage-b:#0F1A2E;
+    --ink:#F2EDDD; --ink-soft:#B7BFCF; --gold:#C9A227; --gold-ink:#E3C55E;
+    --rule:rgba(242,237,221,.14); --card-shadow:0 10px 30px rgba(0,0,0,.45);
+    --pin-bg:#C9A227; --pin-fg:#0F1A2E; --sel:rgba(201,162,39,.16);
+    --land:#1B2A45; --water:#0B1424; --water-ink:#6F8FA6; --halo:#1B2A45; --coast:#2E4366;
+    --leg1:#B7BFCF; --leg2:#E58A6E; --leg3:#E3C55E; --flow:rgba(229,138,110,.45); --flow-ink:#F0B29C; --route:#E58A6E;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1A2E; --panel:#14213A; --stage-a:#1A2A47; --stage-b:#0F1A2E;
+  --ink:#F2EDDD; --ink-soft:#B7BFCF; --gold:#C9A227; --gold-ink:#E3C55E;
+  --rule:rgba(242,237,221,.14); --card-shadow:0 10px 30px rgba(0,0,0,.45);
+  --pin-bg:#C9A227; --pin-fg:#0F1A2E; --sel:rgba(201,162,39,.16);
+  --land:#1B2A45; --water:#0B1424; --water-ink:#6F8FA6; --halo:#1B2A45; --coast:#2E4366;
+  --leg1:#B7BFCF; --leg2:#E58A6E; --leg3:#E3C55E; --flow:rgba(229,138,110,.45); --flow-ink:#F0B29C; --route:#E58A6E;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;background:var(--paper);color:var(--ink);
+  font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.6}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,"Times New Roman",serif;font-weight:400;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100%}
+.stage{position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 42%,var(--stage-a) 0%,var(--stage-b) 78%)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;top:14px;left:16px;right:16px;max-width:30em;font-size:.85rem;
+  color:var(--ink-soft);pointer-events:none;margin:0;z-index:2}
+.caption{position:absolute;top:14px;right:16px;width:min(400px,calc(100% - 32px));background:var(--panel);
+  border-left:4px solid var(--gold);box-shadow:var(--card-shadow);padding:10px 14px;font-size:.95rem;border-radius:2px;z-index:3}
+.caption .n{display:block;font-size:.8rem;color:var(--gold-ink);font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;letter-spacing:.02em}
+.stage.capbl .caption{top:auto;bottom:16px;left:16px;right:auto}
+.caption .q{display:block;font-style:italic;margin-top:.35rem}
+.caption .q cite{display:block;font-style:normal;font-size:.8rem;color:var(--ink-soft)}
+.caption .cbtns{display:flex;gap:.5rem;margin-top:.5rem}
+.caption .cbtns button{background:none;border:1px solid var(--rule);border-radius:3px;padding:2px 10px;font-size:.82rem;cursor:pointer;color:var(--ink-soft)}
+.caption .cbtns button:hover{color:var(--ink);border-color:var(--ink-soft)}
+
+.pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;border:0;padding:0;background:none;
+  display:flex;align-items:center;gap:6px;cursor:pointer;transform:translate(-9px,-9px)}
+.pin .dot{width:18px;height:18px;border-radius:50%;background:var(--pin-bg);
+  border:2px solid var(--gold);box-shadow:0 1px 4px rgba(0,0,0,.35);flex:none}
+.pin .lbl{font-size:.8rem;white-space:nowrap;background:var(--panel);color:var(--ink);
+  padding:2px 8px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.25);
+  opacity:0;transition:opacity .15s}
+.pin:hover .lbl,.pin:focus-visible .lbl,.pin.on .lbl{opacity:1}
+.pin.on .dot{background:var(--gold)}
+.pins.off .pin:not(.on){display:none}
+
+.card{position:absolute;left:16px;bottom:16px;width:min(470px,calc(100% - 32px));
+  max-height:62%;overflow:auto;background:var(--panel);border-left:4px solid var(--gold);
+  box-shadow:var(--card-shadow);padding:18px 22px 20px;border-radius:2px;z-index:3}
+.card h2{font-size:1.45rem;line-height:1.2;margin-bottom:.55rem;padding-right:3.5rem}
+.card p{margin:0 0 .75rem;max-width:62ch}
+.card .close{position:absolute;top:12px;right:12px;background:none;border:1px solid var(--rule);
+  border-radius:3px;padding:2px 10px;font-size:.85rem;cursor:pointer;color:var(--ink-soft)}
+.card .close:hover{color:var(--ink);border-color:var(--ink-soft)}
+.card blockquote{margin:.4rem 0 .9rem;padding:.2rem 0 .2rem 1rem;border-left:2px solid var(--rule);
+  font-style:italic;white-space:pre-line}
+.card blockquote cite{display:block;font-style:normal;font-size:.85rem;color:var(--ink-soft);margin-top:.25rem;white-space:normal}
+.card dl{margin:.2rem 0 .9rem;display:grid;grid-template-columns:auto 1fr;gap:.3rem .9rem;font-size:.95rem}
+.card dt{font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;color:var(--gold-ink)}
+.card dd{margin:0}
+.card .fact{font-size:.9rem;color:var(--ink-soft);border-top:1px solid var(--rule);padding-top:.6rem;margin-top:.2rem}
+.card .eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink);margin:0 0 .2rem}
+.card .go{background:var(--ink);color:var(--panel);border:0;border-radius:3px;padding:8px 16px;cursor:pointer;font-size:.95rem}
+.card .go:hover{opacity:.9}
+.card .think{font-style:italic}
+
+.map{position:absolute;inset:0;width:100%;height:100%;display:block}
+.map .sea{fill:var(--water)}
+.map .land{fill:var(--land);stroke:var(--coast);stroke-width:.8;stroke-linejoin:round}
+.map .frame{fill:none;stroke:var(--ink-soft);stroke-width:1.5;opacity:.5}
+.map .river{fill:none;stroke:var(--water-ink);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round;opacity:.75}
+.map text{font-family:Georgia,"Times New Roman",serif;fill:var(--ink);paint-order:stroke;stroke:var(--halo);stroke-width:4px;stroke-linejoin:round}
+.map .city{font-size:13px}
+.map .cdot{fill:var(--ink)}
+.map .cont{font-size:15px;letter-spacing:.32em;fill:var(--ink-soft);stroke:none}
+.map .region{font-size:12px;letter-spacing:.14em;fill:var(--ink-soft);stroke:none}
+.map .waterlbl{font-size:15px;font-style:italic;letter-spacing:.12em;fill:var(--water-ink);stroke:none}
+.map .waterlbl.big{font-size:19px;letter-spacing:.4em}
+.map .leg{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.map .leg1{stroke:var(--leg1);stroke-width:2.4;stroke-dasharray:7 6}
+.map .leg2{stroke:var(--leg2);stroke-width:4}
+.map .leg3{stroke:var(--leg3);stroke-width:2.6}
+.map .legtxt{font-size:12.5px}
+.map .flow{fill:var(--flow)}
+.map .flowlbl{font-size:13px;font-weight:700;fill:var(--flow-ink)}
+.map .flowsub{font-size:11.5px;fill:var(--ink)}
+.map .lead{stroke:var(--ink);stroke-width:1.3;opacity:.7}
+.map .tdot{fill:var(--ink)}
+.map .stop{cursor:pointer}
+.map .stop circle{fill:var(--pin-bg);stroke:var(--gold);stroke-width:3}
+.map .stop .num{fill:var(--pin-fg);stroke:none;font-weight:700;font-size:16px;text-anchor:middle;dominant-baseline:central}
+.map .stop .slbl{font-size:14.5px;font-weight:700}
+.map .stop:hover circle,.map .stop:focus-visible circle,.map .stop.on circle{fill:var(--gold)}
+.map .stop:hover .num,.map .stop:focus-visible .num,.map .stop.on .num{fill:#1B2A4A}
+.map .stop:focus{outline:none}
+.map .route{fill:none;stroke:var(--route);stroke-width:2.6;stroke-dasharray:3 6;stroke-linecap:round;opacity:.9}
+.map .hs{cursor:pointer}
+.map .hs circle{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+.map .hs .hsn{fill:var(--ink);stroke:none;font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.map .hs:hover circle,.map .hs:focus-visible circle,.map .hs.on circle{fill:var(--gold);stroke:var(--gold)}
+.map .hs:focus{outline:none}
+.map .hslbl{font-size:12.5px}
+.map .walker{fill:var(--gold);stroke:var(--ink);stroke-width:2}
+.map .state{font-size:13px;letter-spacing:.18em;fill:var(--gold-ink);stroke:var(--halo);stroke-width:3px}
+.map .port{font-size:12px}
+.map .pdot{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}
+
+.panel{background:var(--panel);border-left:1px solid var(--rule);overflow:auto;padding:28px 26px 40px}
+.panel h1{font-size:1.9rem;line-height:1.15;margin-bottom:.35rem}
+.panel .sub{font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;color:var(--ink-soft);margin:0 0 1.1rem}
+.panel p{margin:0 0 1rem}
+.note{border:1px solid var(--rule);border-left:3px solid var(--gold);padding:12px 14px;font-size:.92rem;margin:0 0 1.4rem}
+.note p{margin:0}
+.note p+p{margin-top:.5rem}
+.panel h3{font-size:1.05rem;margin:1.5rem 0 .5rem;color:var(--gold-ink)}
+.back{background:none;border:1px solid var(--rule);border-radius:3px;padding:4px 12px;cursor:pointer;font-size:.9rem;color:var(--ink-soft);margin:0 0 1rem}
+.back:hover{color:var(--ink);border-color:var(--ink-soft)}
+.stopn{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);margin:0 0 .25rem!important}
+.run{display:grid;gap:.5rem}
+.run button{background:var(--ink);color:var(--panel);border:0;border-radius:3px;padding:9px 14px;cursor:pointer;text-align:left;font-size:.95rem}
+.run button:hover{opacity:.9}
+.run button:disabled{opacity:.45;cursor:default}
+.run .small{font-size:.85rem;color:var(--ink-soft);margin:0}
+.toggles{display:grid;gap:.45rem;margin:0}
+.toggles label{display:flex;gap:.6rem;align-items:center;cursor:pointer;font-size:.95rem}
+.toggles input{width:18px;height:18px;accent-color:var(--gold);margin:0;flex:none}
+.reset{margin-top:.8rem;background:none;border:1px solid var(--ink-soft);border-radius:3px;
+  padding:5px 14px;cursor:pointer;font-size:.92rem}
+.reset:hover{background:var(--ink);color:var(--panel)}
+.parts{list-style:none;margin:0;padding:0}
+.parts li{margin:0}
+.parts button{display:block;width:100%;text-align:left;background:none;border:0;
+  border-bottom:1px solid var(--rule);padding:7px 2px;cursor:pointer;font-size:.97rem}
+.parts button:hover{color:var(--gold-ink)}
+.parts button[aria-current="true"]{color:var(--gold-ink);font-weight:700}
+.about-btn{margin-top:1.4rem;display:block;width:100%;text-align:left;background:none;
+  border:1px solid var(--rule);border-left:3px solid var(--gold);padding:10px 14px;cursor:pointer}
+.about-btn strong{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:1.05rem;display:block}
+.about-btn span{font-size:.88rem;color:var(--ink-soft)}
+.nextstop{margin-top:1rem;font-size:.92rem;color:var(--ink-soft)}
+.nextstop button{background:none;border:0;padding:0;color:var(--gold-ink);text-decoration:underline;cursor:pointer;font-size:inherit}
+
+.stops{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.stops button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:.8rem;align-items:center;width:100%;
+  text-align:left;background:none;border:1px solid var(--rule);border-left:3px solid var(--gold);padding:10px 12px;cursor:pointer;border-radius:2px}
+.stops button:hover,.stops button[aria-current="true"]{background:var(--sel)}
+.stops .num{grid-row:span 2;width:30px;height:30px;border-radius:50%;background:var(--pin-bg);color:var(--pin-fg);
+  display:grid;place-items:center;font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;font-size:.95rem;border:2px solid var(--gold)}
+.stops .nm{font-family:"Libre Caslon Text",Georgia,serif;font-size:1.05rem;line-height:1.25}
+.stops .wh{grid-column:2;font-size:.85rem;color:var(--ink-soft);line-height:1.3}
+.stops .chip{grid-column:3;grid-row:1 / span 2;font-size:.75rem;padding:2px 9px;border-radius:10px;border:1px solid var(--rule);color:var(--ink-soft);white-space:nowrap}
+.stops .chip.open{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.key{list-style:none;margin:0;padding:0;display:grid;gap:.35rem;font-size:.9rem}
+.key li{display:flex;align-items:center;gap:.7rem}
+.key svg{flex:none}
+.key .sw-flow{display:inline-block;width:38px;height:10px;background:var(--flow);flex:none}
+
+.fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:2rem;text-align:center;z-index:1}
+
+@media (max-width: 860px){
+  html,body{height:auto}
+  .app{grid-template-columns:1fr;height:auto}
+  .stage{height:64svh;min-height:380px}
+  .panel{border-left:0;border-top:1px solid var(--rule);overflow:visible;padding:22px 18px 36px}
+  .card{left:10px;right:10px;bottom:10px;width:auto;max-height:50%;padding:14px 16px 16px}
+  .card h2{font-size:1.25rem}
+  .hint{font-size:.8rem}
+  .caption{top:auto;bottom:10px;left:10px;right:10px;width:auto;font-size:.88rem;max-height:46%;overflow:auto}
+  .pin .dot{width:13px;height:13px;border-width:2px}
+  .stage.mapmode{height:auto;min-height:0}
+  .stage.mapmode .map{position:relative;inset:auto;height:auto}
+  .stage.mapmode .card{position:relative;left:auto;right:auto;bottom:auto;margin:0 10px 12px;max-height:none}
+  .stage.mapmode .hint{position:relative;top:auto;left:auto;right:auto;margin:10px 12px 4px}
+}
+@media (prefers-reduced-motion: reduce){ .pin .lbl{transition:none} }
+/* two voices: the captain (Newton) and the captive (Cugoano) */
+:root{--vN:#24507a;--vC:#9a3a22;--vS:#5d6577}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--vN:#8fb7e0;--vC:#f0a184;--vS:#b7bfcf}}
+:root[data-theme="dark"]{--vN:#8fb7e0;--vC:#f0a184;--vS:#b7bfcf}
+.voice{display:inline-block;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;padding:2px 10px;border-radius:10px;margin:0 0 .5rem;border:1.5px solid currentColor;font-weight:700}
+.voice.N{color:var(--vN)} .voice.C{color:var(--vC)} .voice.S{color:var(--vS)}
+.vdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:9px;vertical-align:1px;flex:none}
+.vdot.N{background:var(--vN)} .vdot.C{background:var(--vC)} .vdot.S{background:var(--vS)} .vdot.B{background:linear-gradient(90deg,var(--vC) 50%,var(--vN) 50%)}
+.map .pathN{fill:none;stroke:var(--vN);stroke-width:3;stroke-dasharray:9 6;stroke-linecap:round}
+.map .pathC{fill:none;stroke:var(--vC);stroke-width:3.4;stroke-linecap:round}
+.map .plbl{font-size:13px;font-weight:700}
+.map .plbl.N{fill:var(--vN)} .map .plbl.C{fill:var(--vC)}
+.doc{position:absolute;inset:0;overflow:auto;padding:22px 26px 40px}
+.doc .dhead{max-width:60em;margin:0 auto 18px}
+.doc .dhead h2{font-size:1.55rem;margin:0 0 .3rem}
+.doc .dhead p{margin:0 0 .5rem;color:var(--ink-soft);max-width:62ch}
+.doc .theme{max-width:60em;margin:0 auto 26px}
+.doc .theme h3{font-size:1.1rem;color:var(--gold-ink);margin:0 0 .6rem;border-bottom:1px solid var(--rule);padding-bottom:.3rem}
+.doc .pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.doc .src{background:var(--panel);border-top:4px solid var(--vC);padding:12px 16px 14px;box-shadow:0 4px 14px rgba(27,42,74,.10);border-radius:2px}
+.doc .src.N{border-top-color:var(--vN)}
+.doc .src .who{font-size:.74rem;letter-spacing:.07em;text-transform:uppercase;font-weight:700;margin:0 0 .35rem}
+.doc .src.C .who{color:var(--vC)} .doc .src.N .who{color:var(--vN)}
+.doc .src blockquote{margin:0 0 .4rem;font-style:italic;white-space:pre-line}
+.doc .src cite{display:block;font-size:.82rem;color:var(--ink-soft);font-style:normal}
+.doc .ask{max-width:60em;margin:.7rem auto 0;font-style:italic}
+.doc .hippbtn{background:none;border:1px solid var(--rule);border-radius:3px;padding:2px 10px;font-size:.82rem;cursor:pointer;color:var(--ink-soft);margin-top:.45rem}
+.doc .hippbtn:hover{color:var(--ink);border-color:var(--ink-soft)}
+.doc .dhead .eyebrow{font-size:.76rem;letter-spacing:.09em;text-transform:uppercase;color:var(--gold-ink);margin:0 0 .25rem}
+.doc .tintro{margin:0 0 .8rem;max-width:66ch}
+.doc .theme{scroll-margin-top:12px;border-left:3px solid transparent;padding-left:12px;margin-left:-15px;transition:border-color .2s}
+.doc .theme.on{border-left-color:var(--gold)}
+.doc .src.j{border-top-style:dashed}
+.doc .src blockquote + cite{margin-bottom:.7rem}
+.doc .src dl.hipp{margin:.6rem 0 0;font-size:.9rem;border-top:1px solid var(--rule);padding-top:.5rem}
+.doc .src dl.hipp dt{font-weight:700;margin:.45rem 0 .1rem}
+.doc .src dl.hipp dd{margin:0}
+.doc .nextlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.doc .nextlist button{width:100%;text-align:left;background:var(--panel);border:1px solid var(--rule);border-radius:3px;padding:9px 12px;cursor:pointer;color:var(--ink);font:inherit;font-size:.95rem;display:flex;align-items:center}
+.doc .nextlist button:hover,.doc .nextlist button.on{border-color:var(--gold)}
+@media (max-width: 860px){
+  .doc{padding:14px 12px 24px}
+  .doc .pair{grid-template-columns:1fr}
+  .stage.mapmode .doc{position:relative;inset:auto}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage mapmode" id="stage" aria-label="Map of the Atlantic Ocean showing the routes of John Newton and Ottobah Cugoano">
+    <svg class="map" id="map"></svg>
+    <svg class="map" id="rmap" hidden></svg>
+    <div class="doc" id="docView" hidden></div>
+    <p class="hint" id="hint">Tap a numbered stop to learn about it.</p>
+    <div class="pins" id="pins"></div>
+    <div class="caption" id="caption" hidden aria-live="polite"><span class="n" id="capN"></span><span id="capT"></span><span class="q" id="capQ" hidden></span><span class="cbtns" id="capB" hidden><button type="button" id="capStop">Stop the walk</button></span></div>
+    <section class="card" id="card" hidden aria-live="polite">
+      <button class="close" id="closeCard" type="button">Close</button>
+      <div id="cardBody"></div>
+    </section>
+  </main>
+
+  <aside class="panel" id="panel">
+    <div id="hubPanel">
+      <h1>Two Voices</h1>
+      <p class="sub">The captain and the captive: John Newton and Ottobah Cugoano</p>
+      <p>In 1787 and 1788, two men published pamphlets in London about the slave trade, one year apart. One had been a captive. The other had been a captain.</p>
+      <p><strong>Ottobah Cugoano</strong> was kidnapped on the Gold Coast in 1770, at about 13, and enslaved on Grenada. Brought to London, he gained his freedom and in 1787 published <em>Thoughts and Sentiments on the Evil and Wicked Traffic of the Slavery and Commerce of the Human Species</em>.</p>
+      <p><strong>John Newton</strong> commanded three slave-ship voyages from Liverpool in the 1750s. He later became a minister, wrote “Amazing Grace,” and in 1788 published <em>Thoughts upon the African Slave Trade</em>.</p>
+      <p>This tour follows both men along the same Atlantic routes and lets each speak in his own words.</p>
+      <div class="note"><p><strong>Before you start.</strong> The models do not show people. Every card is labeled by voice: <span style="color:var(--vN);font-weight:700">the captain</span> (Newton), <span style="color:var(--vC);font-weight:700">the captive</span> (Cugoano), or <span style="color:var(--vS);font-weight:700">the system</span> (the context around them). Some passages describe violence and abuse. They are quoted because they are evidence.</p><p>Each stop opens its own 3D model or reader. Use the Route map button at the top of a stop to come back here.</p></div>
+      <h3>Stops on the tour</h3>
+      <ol class="stops" id="stopList"></ol>
+      <h3>Map key</h3>
+      <ul class="key" id="mapKey"></ul>
+    </div>
+    <div id="stationPanel" hidden></div>
+  </aside>
+</div>
+
+<!-- three.js r128 and OrbitControls, shared with the Brooks tour so this page doesn't depend on outside sites -->
+<script src="../brooks-ship/lib/three.min.js"></script>
+<script src="../brooks-ship/lib/OrbitControls.js"></script>
+<!-- Backup copies, used only if the shared files above are missing -->
+<script>if(!window.THREE){document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');}</script>
+<script>if(window.THREE&&!THREE.OrbitControls){document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>');}</script>
+<!-- shared with the Atlantic Slave Trade tour: map data, the 3D toolkit, and two of its models -->
+<script src="../atlantic-slave-trade/map-data.js"></script>
+<script src="../atlantic-slave-trade/tour-kit.js"></script>
+<script src="../atlantic-slave-trade/st-elmina.js"></script>
+<script src="../atlantic-slave-trade/st-plantation.js"></script>
+<!-- this tour's stops -->
+<script src="tv-common.js"></script>
+<script src="tv-liverpool.js"></script>
+<script src="tv-windward.js"></script>
+<script src="tv-castle.js"></script>
+<script src="tv-ship.js"></script>
+<script src="tv-grenada.js"></script>
+<script src="tv-london.js"></script>
+<script src="tv-thoughts.js"></script>
+<script>
+(function(){
+"use strict";
+const AT=window.AT, el=AT.el, sm=AT.sm, prefersReduced=AT.prefersReduced, HAS3D=AT.HAS3D;
+const STATIONS=AT.STATIONS;
+const $=id=>document.getElementById(id);
+const stage=$("stage"), mapEl=$("map"), rmapEl=$("rmap"), docEl=$("docView"), pinsEl=$("pins"), card=$("card"), cardBody=$("cardBody"),
+      capEl=$("caption"), capN=$("capN"), capT=$("capT"), capQ=$("capQ"), capB=$("capB"), hintEl=$("hint"),
+      hubPanel=$("hubPanel"), stPanel=$("stationPanel"), panel=$("panel");
+
+/* =====================================================================
+   The seven stops
+   ===================================================================== */
+const STOPS=[
+  {key:"liverpool",n:1,name:"Liverpool: Fitting Out",short:"Liverpool",where:"England, 1750",voice:"N",
+   at:[53.41,-2.99],pin:[54.6,-14.5],lbl:[-20,5,"end"],
+   body:["In August 1750, John Newton, age 25, sailed from Liverpool as captain of the Duke of Argyle, a slave ship owned by the merchant Joseph Manesty.",
+         "At this stop: Liverpool’s Old Dock, the merchants who paid for slaving voyages, and the goods loaded to trade for people."]},
+  {key:"windward",n:2,name:"The Windward Coast",short:"Plantain Islands",where:"Sierra Leone, 1745–1751",voice:"N",
+   at:[7.93,-12.9],pin:[3.0,-18.5],lbl:[-20,5,"end"],
+   body:["Before he was a captain, Newton spent two years on the Plantain Islands as the half-starved servant of a slave trader. He came back as a captain to buy people on the same coast.",
+         "At this stop: a trader’s island post, the lime trees Newton planted, and his ship’s journal of buying captives one by one."]},
+  {key:"castle",n:3,name:"A Gold Coast Castle",short:"Gold Coast",where:"Ghana, 1770",voice:"C",
+   at:[5.1,-1.24],pin:[5.1,-1.24],lbl:[0,30,"middle"],
+   body:["In 1770, Ottobah Cugoano, about 13, was tricked and kidnapped with other children, then sold at a European castle for “a gun, a piece of cloth, and some lead.”",
+         "At this stop: a Gold Coast castle modeled on Elmina, told in Cugoano’s words."]},
+  {key:"ship",n:4,name:"On Board the Duke of Argyle",short:"On board",where:"West Africa to Antigua, 1750–1751",voice:"B",
+   at:[14.6,-33],pin:[14.6,-33],lbl:[0,-22,"middle"],
+   body:["Newton kept a daily journal on his slave ship. Cugoano remembered what it was like below deck. This stop puts the two side by side.",
+         "At this stop: a cutaway model of Newton’s ship, the rooms where captives were held, and the plot to take the ship."]},
+  {key:"grenada",n:5,name:"Sugar Islands: Antigua and Grenada",short:"Grenada",where:"The Caribbean, 1751–1772",voice:"B",
+   at:[12.1,-61.7],pin:[8.6,-53.5],lbl:[20,5,"start"],
+   body:["Newton sold his captives on Antigua. Cugoano was put to work on Grenada for eight or nine months.",
+         "At this stop: a sugar plantation, Cugoano’s account of punishment there, and the money sugar made in Britain."]},
+  {key:"london",n:6,name:"London",short:"London",where:"England, 1772–1791",voice:"B",
+   at:[51.5,-0.12],pin:[54.2,7.4],lbl:[20,5,"start"],
+   body:["Both men ended up in London. Newton became a famous minister in the City. Cugoano worked as a servant in Pall Mall, learned to read and write, and joined the fight against slavery.",
+         "At this stop: Newton’s church, the insurers of the slave trade, Cugoano’s house, and the London where the abolition movement began."]},
+  {key:"thoughts",n:7,name:"Two Thoughts, 1787–1788",short:"Two pamphlets",where:"The two pamphlets, and what came after",voice:"B",
+   at:[38.5,-27],pin:[38.5,-27],lbl:[0,30,"middle"],
+   body:["Read Cugoano’s 1787 pamphlet and Newton’s 1788 pamphlet side by side, theme by theme.",
+         "Then follow what happened next: 1807, 1833, and how Europe used the end of the slave trade as a reason to take over Africa."]}
+];
+const stopByKey=k=>STOPS.find(s=>s.key===k);
+AT.STOPS=STOPS;
+
+/* =====================================================================
+   Route map of the Atlantic (coastlines from Natural Earth)
+   ===================================================================== */
+const MA=AT.MAPS.atlantic;
+const pr=(la,lo)=>[(lo-MA.LON0)*MA.CL*MA.K,(MA.LAT0-la)*MA.K];
+function smoothPath(pts){ // Catmull-Rom through projected points
+  const P=pts.map(([la,lo])=>pr(la,lo)); let d=`M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
+  for(let i=0;i<P.length-1;i++){ const p0=P[Math.max(0,i-1)], p1=P[i], p2=P[i+1], p3=P[Math.min(P.length-1,i+2)];
+    const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6], c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+    d+=`C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`; }
+  return d; }
+/* ribbon arrow with a width proportional to the number of people */
+function flowShape(pts,w){
+  const N=60, P=pts.map(([la,lo])=>pr(la,lo)), S=[];
+  const cr=(p0,p1,p2,p3,t)=>{ const t2=t*t,t3=t2*t; return [0,1].map(j=>0.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)); };
+  for(let i=0;i<P.length-1;i++){ const p0=P[Math.max(0,i-1)], p1=P[i], p2=P[i+1], p3=P[Math.min(P.length-1,i+2)];
+    for(let s=0;s<N;s++) S.push(cr(p0,p1,p2,p3,s/N)); }
+  S.push(P[P.length-1]);
+  const head=Math.max(9,w*0.9), L=[], R=[]; let acc=0; const tot=S.reduce((a,p,i)=>i?a+Math.hypot(p[0]-S[i-1][0],p[1]-S[i-1][1]):0,0);
+  let tip=null, base=null, nrm=null;
+  for(let i=0;i<S.length;i++){ const a=S[Math.max(0,i-1)], b=S[Math.min(S.length-1,i+1)]; let tx=b[0]-a[0], ty=b[1]-a[1]; const l=Math.hypot(tx,ty)||1; tx/=l; ty/=l;
+    if(i) acc+=Math.hypot(S[i][0]-S[i-1][0],S[i][1]-S[i-1][1]);
+    if(acc>tot-head){ tip=S[S.length-1]; base=S[i]; nrm=[-ty,tx]; break; }
+    const ww=w/2*Math.min(1,0.35+acc/40); L.push([S[i][0]-ty*ww,S[i][1]+tx*ww]); R.push([S[i][0]+ty*ww,S[i][1]-tx*ww]); }
+  const hw=Math.max(w*0.85,6);
+  const pts2=[...L,[base[0]+nrm[0]*hw,base[1]+nrm[1]*hw],tip,[base[0]-nrm[0]*hw,base[1]-nrm[1]*hw],...R.reverse()];
+  return "M"+pts2.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L")+"Z";
+}
+(function buildMap(){
+  const W=MA.W, H=MA.H;
+  mapEl.setAttribute("viewBox",`-4 -4 ${W+8} ${H+8}`);
+  mapEl.setAttribute("preserveAspectRatio","xMidYMin meet");
+  mapEl.setAttribute("role","group");
+  mapEl.setAttribute("aria-label","Map of the Atlantic Ocean showing John Newton's slave-ship voyages and Ottobah Cugoano's journey, with the seven stops on the tour");
+  let s=`<defs><clipPath id="mapClip"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath>
+    <marker id="ahN" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--vN)"/></marker>
+    <marker id="ahC" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--vC)"/></marker></defs>`;
+  s+=`<g clip-path="url(#mapClip)"><rect class="sea" x="0" y="0" width="${W}" height="${H}"/><path class="land" d="${MA.land}"/>`;
+  Object.values(MA.rivers).forEach(d=>{ s+=`<path class="river" d="${d}"/>`; });
+  const T=(cls,txt,la,lo,anc,dx,dy)=>{ const [x,y]=pr(la,lo); return `<text class="${cls}" x="${(x+(dx||0)).toFixed(0)}" y="${(y+(dy||0)).toFixed(0)}" text-anchor="${anc||"middle"}">${txt}</text>`; };
+  s+=T("cont","AFRICA",11.5,13)+T("cont","EUROPE",48.5,10)+T("cont","NORTH AMERICA",44,-83)+T("cont","SOUTH AMERICA",-9,-58);
+  s+=T("waterlbl big","ATLANTIC OCEAN",27.5,-40)+T("waterlbl","Caribbean Sea",14.6,-73.4)+T("waterlbl","Gulf of Guinea",-2.8,-3.5);
+  s+=T("region","WINDWARD COAST",8.6,-9.0)+T("region","GOLD COAST",8.8,-0.8);
+  // Newton: Liverpool, the Windward Coast, Antigua, home (dashed). Cugoano: the Gold Coast, Grenada, London (solid).
+  s+=`<path class="pathN" marker-end="url(#ahN)" d="${smoothPath([[53.0,-4.6],[46,-11],[33,-17.5],[20,-20.5],[12,-18.5],[8.4,-13.9]])}"/>`;
+  s+=`<path class="pathN" marker-end="url(#ahN)" d="${smoothPath([[7.4,-14.2],[9,-26],[13.5,-45],[16.6,-60.4]])}"/>`;
+  s+=`<path class="pathN" marker-end="url(#ahN)" d="${smoothPath([[18.0,-61.6],[26,-66],[36,-62],[44,-42],[50,-19],[52.8,-6.2]])}"/>`;
+  s+=`<path class="pathC" marker-end="url(#ahC)" d="${smoothPath([[4.5,-1.4],[4.2,-9],[6.8,-27],[10.8,-50],[12.0,-60.7]])}"/>`;
+  s+=`<path class="pathC" marker-end="url(#ahC)" d="${smoothPath([[13.2,-61.4],[20,-60.5],[31,-55],[41,-38],[47.5,-16],[49.9,-5],[51.0,-1.3]])}"/>`;
+  s+=T("plbl N","Newton, 1750–1751",41.6,-64,"middle")+T("plbl C","Cugoano, 1770–1772",22.0,-45.5,"middle");
+  s+=`</g><rect class="frame" x="0" y="0" width="${W}" height="${H}"/>`;
+  [["Liverpool",53.4,-2.99,0,0,""],["London",51.5,-0.12,0,0,""],["Antigua",17.07,-61.8,-9,4,"end"],["Grenada",12.1,-61.7,0,0,""],["Cape Coast",5.1,-1.24,0,0,""],["Plantain Islands",7.93,-12.9,0,0,""]].forEach(([n,la,lo,dx,dy,anc])=>{ const [x,y]=pr(la,lo);
+    s+=`<circle class="cdot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8"/>`; if(anc) s+=`<text class="city" x="${(x+dx).toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="${anc}">${n}</text>`; });
+  STOPS.forEach(st=>{ const [tx,ty]=pr(...st.at), [x,y]=pr(...st.pin), [dx,dy,anc]=st.lbl, moved=Math.hypot(tx-x,ty-y)>3;
+    if(moved) s+=`<line class="lead" x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><circle class="tdot" cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="3.4"/>`;
+    s+=`<g class="stop" data-key="${st.key}" tabindex="0" role="button" aria-label="Stop ${st.n}: ${st.name}">`+
+       `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14"/><text class="num" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${st.n}</text>`+
+       `<text class="slbl" x="${(x+dx).toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="${anc}">${st.short}</text></g>`; });
+  mapEl.innerHTML=s;
+  mapEl.querySelectorAll(".stop").forEach(g=>{
+    g.addEventListener("click",()=>selectStop(g.dataset.key));
+    g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); selectStop(g.dataset.key); } });
+  });
+})();
+
+/* stop list and map key in the side panel */
+const VLABEL={N:"The captain: John Newton",C:"The captive: Ottobah Cugoano",S:"The system",B:"Both voices"};
+function goStop(st){ location.hash=st.key; }
+(function buildHubPanel(){
+  const ol=$("stopList");
+  STOPS.forEach(st=>{
+    const li=el("li"), b=el("button"); b.type="button"; b.dataset.key=st.key;
+    b.appendChild(el("span",String(st.n),"num")); b.appendChild(el("span",st.name,"nm"));
+    b.appendChild(el("span","Open","chip open")); b.appendChild(el("span",st.where+" · "+(st.voice==="B"?"both voices":st.voice==="N"?"Newton":"Cugoano"),"wh"));
+    b.addEventListener("click",()=>goStop(st));
+    li.appendChild(b); ol.appendChild(li);
+  });
+  const ul=$("mapKey");
+  const add=(sw,t)=>{ const li=el("li"); li.innerHTML=sw; li.appendChild(el("span",t)); ul.appendChild(li); };
+  add(`<svg width="38" height="12" viewBox="0 0 38 12"><path d="M3 6H35" style="stroke:var(--vN);stroke-width:3;stroke-dasharray:9 6;fill:none;stroke-linecap:round"/></svg>`,"John Newton’s voyage as captain of the Duke of Argyle, 1750–1751: Liverpool, the Windward Coast, Antigua, and home");
+  add(`<svg width="38" height="12" viewBox="0 0 38 12"><path d="M3 6H35" style="stroke:var(--vC);stroke-width:3.4;fill:none;stroke-linecap:round"/></svg>`,"Ottobah Cugoano’s journey, 1770–1772: the Gold Coast, Grenada, London");
+  add(`<svg width="38" height="12" viewBox="0 0 38 12"><line x1="4" y1="6" x2="30" y2="6" class="lead" style="stroke:currentColor"/><circle cx="32" cy="6" r="3" fill="currentColor"/></svg>`,"A line leads from a stop’s number to its real place when the place is too crowded to hold the number");
+})();
+
+let mapSel=null;
+function selectStop(k){
+  mapSel=k;
+  mapEl.querySelectorAll(".stop").forEach(g=>g.classList.toggle("on",g.dataset.key===k));
+  $("stopList").querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.key===k?"true":"false"));
+  if(!k){ card.hidden=true; return; }
+  const st=stopByKey(k);
+  cardBody.innerHTML="";
+  cardBody.appendChild(el("p",`Stop ${st.n}`,"eyebrow"));
+  cardBody.appendChild(el("h2",st.name));
+  cardBody.appendChild(el("p",st.where,"fact"));
+  st.body.forEach(t=>cardBody.appendChild(el("p",t)));
+  cardBody.appendChild(el("p",VLABEL[st.voice],"voice "+(st.voice==="B"?"S":st.voice)));
+  const b=el("button",`Go to stop ${st.n}`,"go"); b.type="button"; b.addEventListener("click",()=>goStop(st)); cardBody.appendChild(b);
+  card.hidden=false; card.scrollTop=0;
+}
+
+/* =====================================================================
+   Station engine: one 3D scene (or one close-up map) at a time
+   ===================================================================== */
+const COL=AT.COL||{ink:0x221a12,gold:0xc9a227};
+let E=null, cur=null;
+function fail(msg){ let d=stage.querySelector(".fallback"); if(!d){ d=el("div",null,"fallback"); stage.appendChild(d); } d.textContent=msg; d.hidden=false; }
+function clearFail(){ const d=stage.querySelector(".fallback"); if(d) d.hidden=true; }
+
+function makeEngine(){
+  let renderer;
+  try{ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); }catch(e){ return null; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setClearColor(0x000000,0);
+  stage.insertBefore(renderer.domElement,stage.firstChild);
+  const camera=new THREE.PerspectiveCamera(38,1,1,6000);
+  const controls=new THREE.OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true; controls.dampingFactor=0.08; controls.maxPolarAngle=Math.PI*0.49;
+  controls.addEventListener("start",()=>{ if(cur){ cur.userMoved=true; cur.tween=null; } });
+  const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+  function visibleChain(o){ while(o){ if(!o.visible) return false; o=o.parent; } return true; }
+  function pick(ev){
+    if(!cur||!cur.is3d) return null;
+    const r=renderer.domElement.getBoundingClientRect();
+    ndc.set(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);
+    ray.setFromCamera(ndc,camera);
+    const hits=ray.intersectObjects(cur.pickables.filter(visibleChain),false);
+    if(!hits.length) return null;
+    return hits[0].object.userData.region ? (cur.api.regionAt?cur.api.regionAt(hits[0].point):null) : hits[0].object.userData.key;
+  }
+  let down=null;
+  renderer.domElement.addEventListener("pointerdown",e=>{ down={x:e.clientX,y:e.clientY}; });
+  renderer.domElement.addEventListener("pointerup",e=>{ if(!down||!cur) return; const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y); down=null; if(mv>6) return; selectPart(pick(e),false); });
+  renderer.domElement.addEventListener("pointermove",e=>{
+    if(e.pointerType!=="mouse"||!cur||!cur.is3d) return;
+    const k=pick(e);
+    if(k!==cur.hovered){ if(cur.hovered&&cur.hovered!==cur.selected) setGlow(cur.hovered,0); cur.hovered=k; if(k&&k!==cur.selected) setGlow(k,cur.api.BIG[k]?0.1:0.2); renderer.domElement.style.cursor=k?"pointer":"grab"; }
+  });
+  renderer.domElement.addEventListener("pointerleave",()=>{ if(cur&&cur.hovered&&cur.hovered!==cur.selected) setGlow(cur.hovered,0); if(cur) cur.hovered=null; });
+  return {renderer,camera,controls};
+}
+
+function disposeScene(scene){
+  const seen=new Set();
+  scene.traverse(o=>{
+    if(o.geometry && !seen.has(o.geometry)){ seen.add(o.geometry); o.geometry.dispose(); }
+    const ms=o.material ? (Array.isArray(o.material)?o.material:[o.material]) : [];
+    ms.forEach(m=>{ if(seen.has(m)) return; seen.add(m); if(m.map) m.map.dispose(); m.dispose(); });
+  });
+}
+
+function closeStation(){
+  if(!cur) return;
+  cancelAnimationFrame(cur.raf);
+  if(cur.is3d){ disposeScene(cur.scene); if(E){ E.renderer.renderLists.dispose(); E.renderer.domElement.hidden=true; } }
+  else { rmapEl.innerHTML=""; rmapEl.setAttribute("hidden",""); docEl.innerHTML=""; docEl.setAttribute("hidden",""); }
+  pinsEl.innerHTML=""; pinsEl.classList.remove("off");
+  cur=null;
+}
+
+function openMap(sel){
+  closeStation(); clearFail();
+  mapEl.removeAttribute("hidden"); stage.classList.add("mapmode"); stage.classList.remove("capbl"); hubPanel.hidden=false; stPanel.hidden=true;
+  capEl.hidden=true; card.hidden=true;
+  hintEl.textContent="Tap a numbered stop to learn about it.";
+  stage.setAttribute("aria-label","Map of the Atlantic Ocean showing the routes of John Newton and Ottobah Cugoano");
+  selectStop(sel||null);
+  panel.scrollTop=0;
+}
+
+function openStation(key){
+  closeStation(); clearFail();
+  const def=STATIONS[key];
+  mapEl.setAttribute("hidden",""); hubPanel.hidden=true; stPanel.hidden=false; card.hidden=true; capEl.hidden=true;
+  stage.setAttribute("aria-label",def.aria);
+  renderStationPanel(key,def);
+  panel.scrollTop=0;
+  if(def.kind==="map2d"||def.kind==="doc"){
+    stage.classList.add("mapmode","capbl");
+    hintEl.textContent=def.hint||"";
+    const host=def.kind==="doc"?docEl:rmapEl; host.removeAttribute("hidden"); host.scrollTop=0;
+    const api=def.build(host,{selectPart:k=>selectPart(k,true)});
+    cur={key,def,api,is3d:false,selected:null,seq:null,raf:0,pins:{}};
+    cur.raf=requestAnimationFrame(loop);
+    return;
+  }
+  stage.classList.remove("mapmode","capbl");
+  hintEl.textContent="Drag to turn the model. Scroll or pinch to zoom. Tap any part to learn about it.";
+  if(!HAS3D){ fail("The 3D model could not load. Try reloading the page. The descriptions in the side panel still work."); return; }
+  if(!E) E=makeEngine();
+  if(!E){ fail("Your browser could not start 3D graphics (WebGL). Try a different browser or device. The descriptions in the side panel still work."); return; }
+  const scene=new THREE.Scene();
+  const K=AT.K; K.SC=scene; K.PK=[]; K.BK={}; K.INK=new THREE.LineBasicMaterial({color:COL.ink,transparent:true,opacity:0.4});
+  scene.add(new THREE.HemisphereLight(0xfffbe8,0x4a3f2a,0.8));
+  const sun=new THREE.DirectionalLight(0xffffff,0.75); sun.position.set(80,140,60); scene.add(sun);
+  const fl=new THREE.DirectionalLight(0xffffff,0.25); fl.position.set(-90,50,-80); scene.add(fl);
+  const api=def.build();
+  cur={key,def,scene,api,is3d:true,pickables:K.PK,byKey:K.BK,selected:null,hovered:null,seq:null,tween:null,userMoved:false,raf:0};
+  E.controls.minDistance=api.minD; E.controls.maxDistance=api.maxD;
+  E.renderer.domElement.hidden=false;
+  if(def.onOpen) def.onOpen(api);
+  makePins();
+  resize(); goHome(true);
+  cur.raf=requestAnimationFrame(loop);
+}
+
+function route(){
+  const k=(location.hash||"").replace(/^#/,"");
+  const st=stopByKey(k);
+  if(st && STATIONS[k]) openStation(k);
+  else openMap(st?k:null);
+}
+window.addEventListener("hashchange",route);
+
+/* ---- station side panel ---- */
+function renderStationPanel(key,def){
+  stPanel.innerHTML="";
+  const back=el("button","← Route map","back"); back.type="button"; back.addEventListener("click",()=>{ location.hash="map"; });
+  stPanel.appendChild(back);
+  stPanel.appendChild(el("p",`Stop ${def.n} of ${STOPS.length}`,"stopn"));
+  stPanel.appendChild(el("h1",def.title));
+  stPanel.appendChild(el("p",def.sub,"sub"));
+  def.intro.forEach(t=>stPanel.appendChild(el("p",t)));
+  if(def.note){ const note=el("div",null,"note"); (Array.isArray(def.note)?def.note:[def.note]).forEach(t=>note.appendChild(el("p",t))); stPanel.appendChild(note); }
+  if(def.runs&&def.runs.length){
+    stPanel.appendChild(el("h3",def.runTitle||"Take the walk"));
+    const run=el("div",null,"run");
+    def.runs.forEach(([id,label])=>{ const b=el("button",label); b.type="button"; b.dataset.run=id; b.addEventListener("click",()=>startRun(id)); run.appendChild(b); });
+    if(def.runNote) run.appendChild(el("p",def.runNote,"small")); stPanel.appendChild(run);
+  }
+  const flat=def.kind==="map2d"||def.kind==="doc";
+  if(!flat||(def.toggles&&def.toggles.length)) stPanel.appendChild(el("h3","View"));
+  const tg=el("div",null,"toggles");
+  (def.toggles||[]).forEach(([id,label,on])=>{ const lab=el("label"), cb=el("input"); cb.type="checkbox"; cb.id="tg_"+id; cb.checked=!!on;
+    cb.addEventListener("change",()=>{ if(cur&&cur.api.toggle) cur.api.toggle(id,cb.checked); }); lab.appendChild(cb); lab.appendChild(document.createTextNode(" "+label)); tg.appendChild(lab); });
+  if(!flat){ const lab=el("label"), cb=el("input"); cb.type="checkbox"; cb.id="tPins"; cb.checked=true;
+    cb.addEventListener("change",()=>pinsEl.classList.toggle("off",!cb.checked));
+    lab.appendChild(cb); lab.appendChild(document.createTextNode(" Show markers")); tg.appendChild(lab); }
+  stPanel.appendChild(tg);
+  if(!flat){ const rs=el("button","Reset view","reset"); rs.type="button"; rs.addEventListener("click",()=>goHome(false)); stPanel.appendChild(rs); }
+  def.groups.forEach(([g,label])=>{
+    stPanel.appendChild(el("h3",label));
+    const ul=el("ul",null,"parts");
+    def.ORDER.filter(k=>def.INFO[k].group===g).forEach(k=>{ const li=el("li"), b=el("button"); const v=def.INFO[k].voice; if(v){ b.appendChild(el("span",null,"vdot "+v)); } b.appendChild(document.createTextNode(def.INFO[k].title)); b.type="button"; b.dataset.key=k; b.addEventListener("click",()=>selectPart(k,true)); li.appendChild(b); ul.appendChild(li); });
+    stPanel.appendChild(ul);
+  });
+  const ab=el("button",null,"about-btn"); ab.type="button";
+  ab.appendChild(el("strong",def.aboutLabel||(flat?"About this reader":"About this model"))); ab.appendChild(el("span",def.aboutSub||"What is real, what is reconstructed, and where the sources come from"));
+  ab.addEventListener("click",()=>selectPart("about",false)); stPanel.appendChild(ab);
+  const nx=STOPS.find(s=>s.n===def.n+1);
+  const p=el("p",null,"nextstop");
+  if(nx){ p.appendChild(document.createTextNode(`Next stop: ${nx.name}. `));
+    const b=el("button","Go there"); b.type="button"; b.addEventListener("click",()=>goStop(nx)); p.appendChild(b); }
+  else { p.appendChild(document.createTextNode("Last stop. ")); const b=el("button","Back to the route map"); b.type="button"; b.addEventListener("click",()=>{ location.hash="map"; }); p.appendChild(b); }
+  stPanel.appendChild(p);
+}
+function setRunButtons(dis){ stPanel.querySelectorAll(".run button").forEach(b=>{ b.disabled=dis; }); }
+
+/* ---- guided walks ---- */
+function startRun(id){
+  if(!cur||cur.seq) return;
+  card.hidden=true; if(cur.selected) selectPart(null);
+  cur.seq={steps:cur.api.runs[id](),i:-1,t0:0,lit:null};
+  setRunButtons(true); capB.hidden=false;
+  if(window.innerWidth<=860){ const r=stage.getBoundingClientRect(); if(r.top<-40||r.top>80) stage.scrollIntoView({behavior:prefersReduced?"auto":"smooth",block:"start"}); }
+  nextStep(performance.now());
+}
+function endRun(){ if(!cur||!cur.seq) return; if(cur.seq.lit) lightKey(cur.seq.lit,false); cur.seq=null; setRunButtons(false); capB.hidden=true; }
+$("capStop").addEventListener("click",()=>{ endRun(); capEl.hidden=true; });
+function camTo(c,dur){
+  if(!cur||!cur.is3d||!c) return;
+  const to=new THREE.Vector3(...c.t), dir=new THREE.Vector3(...c.dir).normalize(), d=c.d;
+  const pos=to.clone().addScaledVector(dir,d);
+  if(window.innerWidth<=860){ const up=new THREE.Vector3(0,1,0); const right=new THREE.Vector3().crossVectors(dir,up).normalize(); const u2=new THREE.Vector3().crossVectors(right,dir).normalize(); to.addScaledVector(u2,-0.35*d*Math.tan(THREE.MathUtils.degToRad(E.camera.fov/2))); pos.addScaledVector(u2,-0.35*d*Math.tan(THREE.MathUtils.degToRad(E.camera.fov/2))); }
+  cur.userMoved=true;
+  if(prefersReduced){ E.controls.target.copy(to); E.camera.position.copy(pos); }
+  else cur.tween={t0:performance.now(),dur:dur||1800,from:E.controls.target.clone(),to,camFrom:E.camera.position.clone(),camTo:pos};
+}
+function lightKey(k,on){ if(!cur) return; if(cur.is3d){ if(k!==cur.selected) setGlow(k,on?(cur.api.BIG[k]?0.18:0.35):0); if(cur.pins&&cur.pins[k]) cur.pins[k].classList.toggle("on",on); } else if(cur.api.light) cur.api.light(k,on); }
+function nextStep(now){
+  const q=cur.seq; q.i++;
+  const s=q.steps[q.i];
+  if(!s){ endRun(); return; }
+  if(s.init) s.init();
+  q.t0=now;
+  if(q.lit){ lightKey(q.lit,false); q.lit=null; }
+  if(s.key){ lightKey(s.key,true); q.lit=s.key; }
+  if(s.cam) camTo(s.cam,s.camDur);
+  capN.textContent = s.dur===0 ? "" : `Step ${q.i+1} of ${q.steps.length-1}`;
+  capT.textContent=s.text;
+  capQ.innerHTML=""; if(s.quote){ capQ.appendChild(document.createTextNode("“"+s.quote.text+"”")); capQ.appendChild(el("cite",s.quote.cite||"")); capQ.hidden=false; } else capQ.hidden=true;
+  capEl.hidden=false;
+  if(s.dur===0){ s.fn(1); const lit=q.lit; cur.seq=null; setRunButtons(false); capB.hidden=true; if(lit) setTimeout(()=>{ if(cur&&!cur.seq) lightKey(lit,false); },4000); }
+  else if(prefersReduced) s.fn(1);
+}
+function tickSeq(now){
+  const q=cur.seq; if(!q) return;
+  const s=q.steps[q.i]; if(!s) return;
+  const e2=now-q.t0;
+  if(prefersReduced){ if(e2>=Math.max(4000,s.dur)){ s.fn(1); nextStep(now); } return; }
+  const t=Math.min(1,e2/s.dur);
+  s.fn(t);
+  if(t>=1) nextStep(now);
+}
+
+/* ---- markers ---- */
+function makePins(){
+  pinsEl.innerHTML=""; cur.pins={};
+  const cb=$("tPins"); pinsEl.classList.toggle("off",!!cb&&!cb.checked);
+  cur.api.anchorKeys.forEach(k=>{
+    const info=cur.def.INFO[k]; if(!info) return;
+    const b=document.createElement("button"); b.type="button"; b.className="pin";
+    b.innerHTML='<span class="dot"></span><span class="lbl"></span>'; b.querySelector(".lbl").textContent=info.title;
+    b.setAttribute("aria-label",info.title); b.addEventListener("click",e=>{ e.stopPropagation(); selectPart(k,true); });
+    pinsEl.appendChild(b); cur.pins[k]=b;
+  });
+}
+const _pv=HAS3D?new THREE.Vector3():null;
+function updatePins(){
+  const w=stage.clientWidth, h=stage.clientHeight, o=window.innerWidth<=860?6.5:9;
+  Object.entries(cur.pins).forEach(([k,b])=>{
+    const a=cur.api.anchor(k);
+    if(!a){ b.style.display="none"; return; }
+    _pv.copy(a).project(E.camera);
+    if(_pv.z>1||Math.abs(_pv.x)>1.05||Math.abs(_pv.y)>1.05){ b.style.display="none"; return; }
+    b.style.display="";
+    b.style.transform=`translate(${(_pv.x*0.5+0.5)*w-o}px,${(-_pv.y*0.5+0.5)*h-o}px)`;
+  });
+}
+
+/* ---- info cards ---- */
+function renderCard(d){
+  cardBody.innerHTML="";
+  if(d.voice) cardBody.appendChild(el("p",VLABEL[d.voice],"voice "+d.voice));
+  if(d.eyebrow) cardBody.appendChild(el("p",d.eyebrow,"eyebrow"));
+  cardBody.appendChild(el("h2",d.title));
+  d.body.forEach(t=>cardBody.appendChild(el("p",t)));
+  (d.quotes||(d.quote?[d.quote]:[])).forEach(qq=>{ const q=el("blockquote"); q.appendChild(el("span",qq.text)); q.appendChild(el("cite",qq.cite||"")); cardBody.appendChild(q); });
+  if(d.mid) d.mid.forEach(t=>cardBody.appendChild(el("p",t)));
+  if(d.hipp){ cardBody.appendChild(el("p",d.hippLabel||"Reading the source with HIPP:")); const dl=el("dl"); d.hipp.forEach(([a,b])=>{ dl.appendChild(el("dt",a)); dl.appendChild(el("dd",b)); }); cardBody.appendChild(dl); }
+  (d.after||[]).forEach(t=>cardBody.appendChild(el("p",t,/^Think about it/.test(t)?"think":null)));
+  if(d.fact) cardBody.appendChild(el("p",d.fact,"fact"));
+  if(d.go){ const b=el("button",d.go[0],"go"); b.type="button"; b.addEventListener("click",()=>{ location.hash=d.go[1]; }); cardBody.appendChild(b); }
+  card.scrollTop=0;
+}
+AT.renderCard=renderCard;
+const GOLD=HAS3D?new THREE.Color(COL.gold):null, BLACK=HAS3D?new THREE.Color(0x000000):null;
+function setGlow(k,amt){ if(!cur||!cur.is3d) return; (cur.byKey[k]||[]).forEach(o=>{ const ms=Array.isArray(o.material)?o.material:[o.material]; ms.forEach(m=>{ if(m&&m.emissive){ m.emissive.copy(amt?GOLD:BLACK); m.emissiveIntensity=amt||0; } }); }); }
+function selectPart(k,fly){
+  const def=cur?cur.def:STATIONS[(location.hash||"").replace(/^#/,"")];
+  if(k&&def&&!def.INFO[k]) return;   // a part of a shared model that this tour has no card for
+  stPanel.querySelectorAll(".parts button").forEach(b=>b.setAttribute("aria-current",b.dataset.key===k?"true":"false"));
+  if(!cur||!cur.is3d){ // the close-up map, or no 3D: still show the card
+    if(cur&&cur.api.select) cur.api.select(k);
+    if(cur) cur.selected=k;
+    if(k&&def&&!def.INFO[k].noCard){ renderCard(def.INFO[k]); card.hidden=false; } else card.hidden=true;
+    if(k&&window.innerWidth<=860&&cur&&!cur.is3d&&!card.hidden){ card.scrollIntoView({behavior:prefersReduced?"auto":"smooth",block:"nearest"}); }
+    return;
+  }
+  if(cur.selected) setGlow(cur.selected,0);
+  cur.selected=k;
+  Object.entries(cur.pins).forEach(([pk,b])=>b.classList.toggle("on",pk===k));
+  if(!k){ card.hidden=true; return; }
+  if(k!=="about") setGlow(k,cur.api.BIG[k]?0.22:0.45);
+  if(cur.api.onSelect) cur.api.onSelect(k);
+  renderCard(cur.def.INFO[k]); card.hidden=false;
+  if(fly) cur.userMoved=true;
+  if(window.innerWidth<=860){ const r=stage.getBoundingClientRect(); if(r.bottom<80||r.top<-r.height*0.4) stage.scrollIntoView({behavior:prefersReduced?"auto":"smooth",block:"start"}); }
+  const a=cur.api.anchor(k);
+  if(fly && a){
+    const to=a.clone(), from=E.controls.target.clone(), offset=E.camera.position.clone().sub(from);
+    const span=cur.api.fly||[70,170];
+    { const len=Math.max(span[0],Math.min(offset.length(),span[1])); const hz=new THREE.Vector3(offset.x,0,offset.z); if(hz.lengthSq()<1e-6) hz.set(0.7,0,0.7);
+      const e2=Math.max(0.45,Math.min(1.15,Math.asin(Math.max(-1,Math.min(1,offset.y/offset.length())))));
+      hz.setLength(Math.cos(e2)*len); offset.set(hz.x,Math.sin(e2)*len,hz.z); }
+    if(window.innerWidth<=860){ const up=new THREE.Vector3(0,1,0).applyQuaternion(E.camera.quaternion); to.addScaledVector(up,-0.5*offset.length()*Math.tan(THREE.MathUtils.degToRad(E.camera.fov/2))); }
+    if(prefersReduced){ E.controls.target.copy(to); E.camera.position.copy(to.clone().add(offset)); }
+    else cur.tween={t0:performance.now(),dur:650,from,to,camFrom:E.camera.position.clone(),camTo:to.clone().add(offset)};
+  }
+}
+$("closeCard").addEventListener("click",()=>{ if(!stPanel.hidden) selectPart(null); else selectStop(null); });
+
+/* ---- camera ---- */
+function homePos(){
+  const h=cur.api.home, w=stage.clientWidth||1000, ht=stage.clientHeight||700, asp=w/ht, t=Math.tan(THREE.MathUtils.degToRad(E.camera.fov/2));
+  const d=Math.max((asp<0.9?h.A1:h.A2)/(t*asp), h.B/t);
+  return h.target.clone().addScaledVector(h.dir.clone().normalize(),d);
+}
+function goHome(now){
+  if(!cur||!cur.is3d) return;
+  const pos=homePos(), tgt=cur.api.home.target.clone();
+  if(now||prefersReduced){ E.camera.position.copy(pos); E.controls.target.copy(tgt); E.controls.update(); }
+  else cur.tween={t0:performance.now(),dur:700,from:E.controls.target.clone(),to:tgt,camFrom:E.camera.position.clone(),camTo:pos};
+  if(!now) cur.userMoved=false;
+}
+function resize(){
+  if(!E||!cur||!cur.is3d) return;
+  const w=stage.clientWidth, h=stage.clientHeight; if(!w||!h) return;
+  E.renderer.setSize(w,h,false); E.camera.aspect=w/h; E.camera.updateProjectionMatrix();
+  if(!cur.userMoved){ E.camera.position.copy(homePos()); E.controls.target.copy(cur.api.home.target); }
+}
+new ResizeObserver(resize).observe(stage);
+
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function loop(now){
+  if(!cur) return;
+  tickSeq(now);
+  if(cur.api.update) cur.api.update(now);
+  if(cur.is3d){
+    const tw=cur.tween;
+    if(tw){ const t=Math.min((now-tw.t0)/tw.dur,1), e=ease(t); E.controls.target.lerpVectors(tw.from,tw.to,e); E.camera.position.lerpVectors(tw.camFrom,tw.camTo,e); if(t>=1) cur.tween=null; }
+    E.controls.update();
+    E.renderer.render(cur.scene,E.camera);
+    updatePins();
+  }
+  cur.raf=requestAnimationFrame(loop);
+}
+
+route();
+window.__tour={openStation,openMap,get cur(){return cur;},startRun,selectPart,endRun};
+})();
+</script>
+</body>
+</html>
