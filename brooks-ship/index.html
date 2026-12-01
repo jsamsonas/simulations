@@ -99,6 +99,12 @@ button{font:inherit;color:inherit}
 .about-btn strong{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:1.05rem;display:block}
 .about-btn span{font-size:.88rem;color:var(--ink-soft)}
 .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:2rem;text-align:center}
+/* links shown only when this page is opened as stop 4 of the Atlantic Slave Trade tour */
+.tour-back{display:inline-block;border:1px solid var(--rule);border-radius:3px;padding:4px 12px;font-size:.9rem;color:var(--ink-soft);text-decoration:none;margin:0 0 1rem}
+.tour-back:hover{color:var(--ink);border-color:var(--ink-soft)}
+.tour-stop{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);margin:0 0 .25rem!important}
+.tour-next{margin-top:1rem;font-size:.92rem;color:var(--ink-soft)}
+.tour-next a{color:var(--gold-ink)}
 
 @media (max-width: 860px){
   html,body{height:auto}
@@ -125,6 +131,7 @@ button{font:inherit;color:inherit}
   </main>
 
   <aside class="panel">
+    <div id="tourTop" hidden><a class="tour-back" href="../atlantic-slave-trade/#map">← Route map</a><p class="tour-stop">Stop 4 of 7 · The Middle Passage</p></div>
     <h1>Inside a Slave Ship</h1>
     <p class="sub">The Brooks of Liverpool, as measured for Parliament in 1788</p>
     <p>This is a cutaway model of a real ship that carried enslaved Africans across the Atlantic. The near side has been removed so you can see the decks, rooms, and hold inside.</p>
@@ -151,10 +158,12 @@ button{font:inherit;color:inherit}
       <strong>About this model and the 1788 print</strong>
       <span>Where these measurements came from, and how to read the famous abolitionist image</span>
     </button>
+    <p class="tour-next" id="tourNext" hidden>Next stop: Arrival and Sale: Bridgetown. <a href="../atlantic-slave-trade/#sale">Go there</a></p>
   </aside>
 </div>
 
 <!-- three.js r128 and OrbitControls, hosted alongside this page so the tour doesn't depend on outside sites -->
+<script>if(/[?&]tour=atlantic(&|$)/.test(location.search)){ document.getElementById("tourTop").hidden=false; document.getElementById("tourNext").hidden=false; }</script>
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
 <script>
