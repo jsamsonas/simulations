@@ -11,7 +11,7 @@ AT.STATIONS.elmina={
   note:["The ocean is in front of you and to the left as the model opens. The lagoon, the town, and Fort St. Jago on its hill are at the back.",
         "Equiano never saw Elmina. He was taken from the Bight of Biafra, farther east, where captives were held in pens and on the ships themselves. Elmina shows what waiting on the coast was like for many others."],
   runs:[["path","Follow the captives’ path"]],
-  runNote:"Nine steps from the gate to the waiting ship. The camera moves for you.",
+  runNote:"Eight steps from the gate to the waiting ship. The camera moves for you.",
   toggles:[["upper","Lift off the upper floors",false]],
   groups:[["castle","The castle"],["path","The captives’ path"],["story","The story"]],
   INFO:{
