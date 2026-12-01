@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Atlantic Slave Trade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Same paper, navy and gold system as the Brooks, Lock 29 and Transportation Revolution tours. */
+:root{
+  --paper:#F5F0E1; --panel:#FBF8EF; --stage-a:#EEF0E6; --stage-b:#D8DCCB;
+  --ink:#1B2A4A; --ink-soft:#4C5874; --gold:#C9A227; --gold-ink:#7A6012;
+  --rule:rgba(27,42,74,.16); --card-shadow:0 10px 30px rgba(27,42,74,.18);
+  --pin-bg:#1B2A4A; --pin-fg:#F5F0E1; --sel:rgba(201,162,39,.14);
+  --land:#E7E0C9; --water:#B9CBC6; --water-ink:#5E7F82; --halo:#E7E0C9; --coast:#9DB3AE;
+  --leg1:#4C5874; --leg2:#8B2E22; --leg3:#7A6012; --flow:rgba(139,46,34,.5); --flow-ink:#6E241B; --route:#8B2E22;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1A2E; --panel:#14213A; --stage-a:#1A2A47; --stage-b:#0F1A2E;
+    --ink:#F2EDDD; --ink-soft:#B7BFCF; --gold:#C9A227; --gold-ink:#E3C55E;
+    --rule:rgba(242,237,221,.14); --card-shadow:0 10px 30px rgba(0,0,0,.45);
+    --pin-bg:#C9A227; --pin-fg:#0F1A2E; --sel:rgba(201,162,39,.16);
+    --land:#1B2A45; --water:#0B1424; --water-ink:#6F8FA6; --halo:#1B2A45; --coast:#2E4366;
+    --leg1:#B7BFCF; --leg2:#E58A6E; --leg3:#E3C55E; --flow:rgba(229,138,110,.45); --flow-ink:#F0B29C; --route:#E58A6E;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1A2E; --panel:#14213A; --stage-a:#1A2A47; --stage-b:#0F1A2E;
+  --ink:#F2EDDD; --ink-soft:#B7BFCF; --gold:#C9A227; --gold-ink:#E3C55E;
+  --rule:rgba(242,237,221,.14); --card-shadow:0 10px 30px rgba(0,0,0,.45);
+  --pin-bg:#C9A227; --pin-fg:#0F1A2E; --sel:rgba(201,162,39,.16);
+  --land:#1B2A45; --water:#0B1424; --water-ink:#6F8FA6; --halo:#1B2A45; --coast:#2E4366;
+  --leg1:#B7BFCF; --leg2:#E58A6E; --leg3:#E3C55E; --flow:rgba(229,138,110,.45); --flow-ink:#F0B29C; --route:#E58A6E;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;background:var(--paper);color:var(--ink);
+  font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.6}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,"Times New Roman",serif;font-weight:400;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100%}
+.stage{position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 42%,var(--stage-a) 0%,var(--stage-b) 78%)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;top:14px;left:16px;right:16px;max-width:30em;font-size:.85rem;
+  color:var(--ink-soft);pointer-events:none;margin:0;z-index:2}
+.caption{position:absolute;top:14px;right:16px;width:min(400px,calc(100% - 32px));background:var(--panel);
+  border-left:4px solid var(--gold);box-shadow:var(--card-shadow);padding:10px 14px;font-size:.95rem;border-radius:2px;z-index:3}
+.caption .n{display:block;font-size:.8rem;color:var(--gold-ink);font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;letter-spacing:.02em}
+.stage.capbl .caption{top:auto;bottom:16px;left:16px;right:auto}
+.caption .q{display:block;font-style:italic;margin-top:.35rem}
+.caption .q cite{display:block;font-style:normal;font-size:.8rem;color:var(--ink-soft)}
+.caption .cbtns{display:flex;gap:.5rem;margin-top:.5rem}
+.caption .cbtns button{background:none;border:1px solid var(--rule);border-radius:3px;padding:2px 10px;font-size:.82rem;cursor:pointer;color:var(--ink-soft)}
+.caption .cbtns button:hover{color:var(--ink);border-color:var(--ink-soft)}
+
+.pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;border:0;padding:0;background:none;
+  display:flex;align-items:center;gap:6px;cursor:pointer;transform:translate(-9px,-9px)}
+.pin .dot{width:18px;height:18px;border-radius:50%;background:var(--pin-bg);
+  border:2px solid var(--gold);box-shadow:0 1px 4px rgba(0,0,0,.35);flex:none}
+.pin .lbl{font-size:.8rem;white-space:nowrap;background:var(--panel);color:var(--ink);
+  padding:2px 8px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.25);
+  opacity:0;transition:opacity .15s}
+.pin:hover .lbl,.pin:focus-visible .lbl,.pin.on .lbl{opacity:1}
+.pin.on .dot{background:var(--gold)}
+.pins.off .pin:not(.on){display:none}
+
+.card{position:absolute;left:16px;bottom:16px;width:min(470px,calc(100% - 32px));
+  max-height:62%;overflow:auto;background:var(--panel);border-left:4px solid var(--gold);
+  box-shadow:var(--card-shadow);padding:18px 22px 20px;border-radius:2px;z-index:3}
+.card h2{font-size:1.45rem;line-height:1.2;margin-bottom:.55rem;padding-right:3.5rem}
+.card p{margin:0 0 .75rem;max-width:62ch}
+.card .close{position:absolute;top:12px;right:12px;background:none;border:1px solid var(--rule);
+  border-radius:3px;padding:2px 10px;font-size:.85rem;cursor:pointer;color:var(--ink-soft)}
+.card .close:hover{color:var(--ink);border-color:var(--ink-soft)}
+.card blockquote{margin:.4rem 0 .9rem;padding:.2rem 0 .2rem 1rem;border-left:2px solid var(--rule);
+  font-style:italic;white-space:pre-line}
+.card blockquote cite{display:block;font-style:normal;font-size:.85rem;color:var(--ink-soft);margin-top:.25rem;white-space:normal}
+.card dl{margin:.2rem 0 .9rem;display:grid;grid-template-columns:auto 1fr;gap:.3rem .9rem;font-size:.95rem}
+.card dt{font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;color:var(--gold-ink)}
+.card dd{margin:0}
+.card .fact{font-size:.9rem;color:var(--ink-soft);border-top:1px solid var(--rule);padding-top:.6rem;margin-top:.2rem}
+.card .eyebrow{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink);margin:0 0 .2rem}
+.card .go{background:var(--ink);color:var(--panel);border:0;border-radius:3px;padding:8px 16px;cursor:pointer;font-size:.95rem}
+.card .go:hover{opacity:.9}
+.card .think{font-style:italic}
+
+.map{position:absolute;inset:0;width:100%;height:100%;display:block}
+.map .sea{fill:var(--water)}
+.map .land{fill:var(--land);stroke:var(--coast);stroke-width:.8;stroke-linejoin:round}
+.map .frame{fill:none;stroke:var(--ink-soft);stroke-width:1.5;opacity:.5}
+.map .river{fill:none;stroke:var(--water-ink);stroke-width:1.4;stroke-linejoin:round;stroke-linecap:round;opacity:.75}
+.map text{font-family:Georgia,"Times New Roman",serif;fill:var(--ink);paint-order:stroke;stroke:var(--halo);stroke-width:4px;stroke-linejoin:round}
+.map .city{font-size:13px}
+.map .cdot{fill:var(--ink)}
+.map .cont{font-size:15px;letter-spacing:.32em;fill:var(--ink-soft);stroke:none}
+.map .region{font-size:12px;letter-spacing:.14em;fill:var(--ink-soft);stroke:none}
+.map .waterlbl{font-size:15px;font-style:italic;letter-spacing:.12em;fill:var(--water-ink);stroke:none}
+.map .waterlbl.big{font-size:19px;letter-spacing:.4em}
+.map .leg{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.map .leg1{stroke:var(--leg1);stroke-width:2.4;stroke-dasharray:7 6}
+.map .leg2{stroke:var(--leg2);stroke-width:4}
+.map .leg3{stroke:var(--leg3);stroke-width:2.6}
+.map .legtxt{font-size:12.5px}
+.map .flow{fill:var(--flow)}
+.map .flowlbl{font-size:13px;font-weight:700;fill:var(--flow-ink)}
+.map .flowsub{font-size:11.5px;fill:var(--ink)}
+.map .lead{stroke:var(--ink);stroke-width:1.3;opacity:.7}
+.map .tdot{fill:var(--ink)}
+.map .stop{cursor:pointer}
+.map .stop circle{fill:var(--pin-bg);stroke:var(--gold);stroke-width:3}
+.map .stop .num{fill:var(--pin-fg);stroke:none;font-weight:700;font-size:16px;text-anchor:middle;dominant-baseline:central}
+.map .stop .slbl{font-size:14.5px;font-weight:700}
+.map .stop:hover circle,.map .stop:focus-visible circle,.map .stop.on circle{fill:var(--gold)}
+.map .stop:hover .num,.map .stop:focus-visible .num,.map .stop.on .num{fill:#1B2A4A}
+.map .stop:focus{outline:none}
+.map .route{fill:none;stroke:var(--route);stroke-width:2.6;stroke-dasharray:3 6;stroke-linecap:round;opacity:.9}
+.map .hs{cursor:pointer}
+.map .hs circle{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+.map .hs .hsn{fill:var(--ink);stroke:none;font-size:12px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.map .hs:hover circle,.map .hs:focus-visible circle,.map .hs.on circle{fill:var(--gold);stroke:var(--gold)}
+.map .hs:focus{outline:none}
+.map .hslbl{font-size:12.5px}
+.map .walker{fill:var(--gold);stroke:var(--ink);stroke-width:2}
+.map .state{font-size:13px;letter-spacing:.18em;fill:var(--gold-ink);stroke:var(--halo);stroke-width:3px}
+.map .port{font-size:12px}
+.map .pdot{fill:var(--panel);stroke:var(--ink);stroke-width:1.5}
+
+.panel{background:var(--panel);border-left:1px solid var(--rule);overflow:auto;padding:28px 26px 40px}
+.panel h1{font-size:1.9rem;line-height:1.15;margin-bottom:.35rem}
+.panel .sub{font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;color:var(--ink-soft);margin:0 0 1.1rem}
+.panel p{margin:0 0 1rem}
+.note{border:1px solid var(--rule);border-left:3px solid var(--gold);padding:12px 14px;font-size:.92rem;margin:0 0 1.4rem}
+.note p{margin:0}
+.note p+p{margin-top:.5rem}
+.panel h3{font-size:1.05rem;margin:1.5rem 0 .5rem;color:var(--gold-ink)}
+.back{background:none;border:1px solid var(--rule);border-radius:3px;padding:4px 12px;cursor:pointer;font-size:.9rem;color:var(--ink-soft);margin:0 0 1rem}
+.back:hover{color:var(--ink);border-color:var(--ink-soft)}
+.stopn{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);margin:0 0 .25rem!important}
+.run{display:grid;gap:.5rem}
+.run button{background:var(--ink);color:var(--panel);border:0;border-radius:3px;padding:9px 14px;cursor:pointer;text-align:left;font-size:.95rem}
+.run button:hover{opacity:.9}
+.run button:disabled{opacity:.45;cursor:default}
+.run .small{font-size:.85rem;color:var(--ink-soft);margin:0}
+.toggles{display:grid;gap:.45rem;margin:0}
+.toggles label{display:flex;gap:.6rem;align-items:center;cursor:pointer;font-size:.95rem}
+.toggles input{width:18px;height:18px;accent-color:var(--gold);margin:0;flex:none}
+.reset{margin-top:.8rem;background:none;border:1px solid var(--ink-soft);border-radius:3px;
+  padding:5px 14px;cursor:pointer;font-size:.92rem}
+.reset:hover{background:var(--ink);color:var(--panel)}
+.parts{list-style:none;margin:0;padding:0}
+.parts li{margin:0}
+.parts button{display:block;width:100%;text-align:left;background:none;border:0;
+  border-bottom:1px solid var(--rule);padding:7px 2px;cursor:pointer;font-size:.97rem}
+.parts button:hover{color:var(--gold-ink)}
+.parts button[aria-current="true"]{color:var(--gold-ink);font-weight:700}
+.about-btn{margin-top:1.4rem;display:block;width:100%;text-align:left;background:none;
+  border:1px solid var(--rule);border-left:3px solid var(--gold);padding:10px 14px;cursor:pointer}
+.about-btn strong{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:1.05rem;display:block}
+.about-btn span{font-size:.88rem;color:var(--ink-soft)}
+.nextstop{margin-top:1rem;font-size:.92rem;color:var(--ink-soft)}
+.nextstop button{background:none;border:0;padding:0;color:var(--gold-ink);text-decoration:underline;cursor:pointer;font-size:inherit}
+
+.stops{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.stops button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:.8rem;align-items:center;width:100%;
+  text-align:left;background:none;border:1px solid var(--rule);border-left:3px solid var(--gold);padding:10px 12px;cursor:pointer;border-radius:2px}
+.stops button:hover,.stops button[aria-current="true"]{background:var(--sel)}
+.stops .num{grid-row:span 2;width:30px;height:30px;border-radius:50%;background:var(--pin-bg);color:var(--pin-fg);
+  display:grid;place-items:center;font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;font-size:.95rem;border:2px solid var(--gold)}
+.stops .nm{font-family:"Libre Caslon Text",Georgia,serif;font-size:1.05rem;line-height:1.25}
+.stops .wh{grid-column:2;font-size:.85rem;color:var(--ink-soft);line-height:1.3}
+.stops .chip{grid-column:3;grid-row:1 / span 2;font-size:.75rem;padding:2px 9px;border-radius:10px;border:1px solid var(--rule);color:var(--ink-soft);white-space:nowrap}
+.stops .chip.open{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.key{list-style:none;margin:0;padding:0;display:grid;gap:.35rem;font-size:.9rem}
+.key li{display:flex;align-items:center;gap:.7rem}
+.key svg{flex:none}
+.key .sw-flow{display:inline-block;width:38px;height:10px;background:var(--flow);flex:none}
+
+.fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:2rem;text-align:center;z-index:1}
+
+@media (max-width: 860px){
+  html,body{height:auto}
+  .app{grid-template-columns:1fr;height:auto}
+  .stage{height:64svh;min-height:380px}
+  .panel{border-left:0;border-top:1px solid var(--rule);overflow:visible;padding:22px 18px 36px}
+  .card{left:10px;right:10px;bottom:10px;width:auto;max-height:50%;padding:14px 16px 16px}
+  .card h2{font-size:1.25rem}
+  .hint{font-size:.8rem}
+  .caption{top:auto;bottom:10px;left:10px;right:10px;width:auto;font-size:.88rem;max-height:46%;overflow:auto}
+  .pin .dot{width:13px;height:13px;border-width:2px}
+  .stage.mapmode{height:auto;min-height:0}
+  .stage.mapmode .map{position:relative;inset:auto;height:auto}
+  .stage.mapmode .card{position:relative;left:auto;right:auto;bottom:auto;margin:0 10px 12px;max-height:none}
+  .stage.mapmode .hint{position:relative;top:auto;left:auto;right:auto;margin:10px 12px 4px}
+}
+@media (prefers-reduced-motion: reduce){ .pin .lbl{transition:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage mapmode" id="stage" aria-label="Map of the Atlantic Ocean showing the seven stops on the tour">
+    <svg class="map" id="map"></svg>
+    <svg class="map" id="rmap" hidden></svg>
+    <p class="hint" id="hint">Tap a numbered stop to learn about it.</p>
+    <div class="pins" id="pins"></div>
+    <div class="caption" id="caption" hidden aria-live="polite"><span class="n" id="capN"></span><span id="capT"></span><span class="q" id="capQ" hidden></span><span class="cbtns" id="capB" hidden><button type="button" id="capStop">Stop the walk</button></span></div>
+    <section class="card" id="card" hidden aria-live="polite">
+      <button class="close" id="closeCard" type="button">Close</button>
+      <div id="cardBody"></div>
+    </section>
+  </main>
+
+  <aside class="panel" id="panel">
+    <div id="hubPanel">
+      <h1>The Atlantic Slave Trade</h1>
+      <p class="sub">From West Africa to the Americas, 1526–1866</p>
+      <p>Between 1526 and 1866, about 12.5 million African men, women, and children were forced onto ships and carried across the Atlantic Ocean. This tour follows the path that millions of them were forced to take, from a West African village to a Caribbean sugar plantation. It ends with how enslaved people fought back and what they carried with them.</p>
+      <p>Much of the tour is told in the words of Olaudah Equiano, who was kidnapped as a boy, survived the crossing, bought his own freedom, and wrote the story of his life in 1789.</p>
+      <div class="note"><p><strong>Before you start.</strong> This tour is about real people and real suffering. The models do not show people. The places are real, and the people are described in their own words and the words of those who saw the trade.</p><p>Each stop opens its own 3D model or map. Use the Route map button at the top of a stop to come back here.</p></div>
+      <h3>Stops on the tour</h3>
+      <ol class="stops" id="stopList"></ol>
+      <h3>On the map</h3>
+      <div class="toggles">
+        <label><input type="checkbox" id="lTri" checked> The triangular trade</label>
+        <label><input type="checkbox" id="lFlow"> Where people were taken</label>
+      </div>
+      <h3>Map key</h3>
+      <ul class="key" id="mapKey"></ul>
+    </div>
+    <div id="stationPanel" hidden></div>
+  </aside>
+</div>
+
+<!-- three.js r128 and OrbitControls, shared with the Brooks tour so this page doesn't depend on outside sites -->
+<script src="../brooks-ship/lib/three.min.js"></script>
+<script src="../brooks-ship/lib/OrbitControls.js"></script>
+<!-- Backup copies, used only if the shared files above are missing -->
+<script>if(!window.THREE){document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');}</script>
+<script>if(window.THREE&&!THREE.OrbitControls){document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"><\/script>');}</script>
+<script src="map-data.js"></script>
+<script src="tour-kit.js"></script>
+<!-- one file per stop -->
+<script src="st-village.js"></script>
+<script src="st-journey.js"></script>
+<script src="st-elmina.js"></script>
+<script src="st-sale.js"></script>
+<script src="st-plantation.js"></script>
+<script src="st-citadelle.js"></script>
+<script>
+(function(){
+"use strict";
+const AT=window.AT, el=AT.el, sm=AT.sm, prefersReduced=AT.prefersReduced, HAS3D=AT.HAS3D;
+const STATIONS=AT.STATIONS;
+const $=id=>document.getElementById(id);
+const stage=$("stage"), mapEl=$("map"), rmapEl=$("rmap"), pinsEl=$("pins"), card=$("card"), cardBody=$("cardBody"),
+      capEl=$("caption"), capN=$("capN"), capT=$("capT"), capQ=$("capQ"), capB=$("capB"), hintEl=$("hint"),
+      hubPanel=$("hubPanel"), stPanel=$("stationPanel"), panel=$("panel");
+
+/* =====================================================================
+   The seven stops
+   ===================================================================== */
+const STOPS=[
+  {key:"village",n:1,name:"Essaka: Life Before the Trade",short:"Essaka",where:"Igbo country (southeastern Nigeria), 1750s",theme:"Who was taken",
+   at:[5.95,7.0],pin:[9.3,10.6],lbl:[20,5,"start"],
+   body:["Olaudah Equiano was born about 1745 in an Igbo village he called Essaka. Before the slave trade reached his family, it was a place of farms, families, music, markets, and law.",
+         "At this stop: a family compound with red earth walls, a yam barn, a loom, drums, and the tree where children kept watch for kidnappers."]},
+  {key:"journey",n:2,name:"Kidnapped: The Road to the Coast",short:"To the coast",where:"West Africa, about 1756",theme:"How people were enslaved",
+   at:[4.45,7.15],pin:[0.6,4.6],lbl:[20,5,"start"],
+   body:["When Equiano was about 11, he and his sister were kidnapped from their home. He was sold again and again for six or seven months before he reached the sea.",
+         "At this stop: a map of the West African coast, Equiano’s journey, and how wars, raids, and trade goods fed the slave trade. This stop is a map, not a 3D model."]},
+  {key:"elmina",n:3,name:"Elmina Castle",short:"Elmina Castle",where:"Gold Coast (Ghana), 1700s",theme:"Held for sale",
+   at:[5.08,-1.35],pin:[5.08,-1.35],lbl:[-20,5,"end"],
+   body:["European traders built forts along the West African coast to store gold, trade goods, and captives. Elmina, begun by the Portuguese in 1482, is the oldest European building still standing south of the Sahara.",
+         "At this stop: the dungeons, the women’s courtyard below the governor’s rooms, the church above them, and the Door of No Return."]},
+  {key:"passage",n:4,name:"The Middle Passage: The Brooks",short:"The Middle Passage",where:"The Atlantic Ocean, 1780s",theme:"The crossing",
+   at:[10.6,-31],pin:[10.6,-31],lbl:[0,30,"middle"],href:"../brooks-ship/?tour=atlantic",
+   body:["The voyage across the Atlantic took one to three months. About 15 out of every 100 captives died at sea.",
+         "This stop opens your Inside a Slave Ship tour of the Brooks, a Liverpool slave ship measured for Parliament in 1788. Use the links at the top of that tour to come back here or go on to stop 5."]},
+  {key:"sale",n:5,name:"Arrival and Sale: Bridgetown",short:"Bridgetown",where:"Barbados, 1750s",theme:"Sold",
+   at:[13.1,-59.62],pin:[9.9,-56.2],lbl:[20,5,"start"],
+   body:["Equiano’s ship anchored at Bridgetown, Barbados. Within days, the captives were sold, and families and friends were separated, most never to see each other again.",
+         "At this stop: the harbor, the merchant’s yard where sales took place, and Equiano’s own words about what he saw."]},
+  {key:"plantation",n:6,name:"A Sugar Plantation",short:"Sugar plantation",where:"Barbados, 1700s",theme:"Forced labor",
+   at:[13.24,-59.56],pin:[16.4,-55.6],lbl:[20,5,"start"],
+   body:["Most captives were taken to sugar plantations in the Caribbean and Brazil. The work was so deadly that planters kept buying new captives to replace the people who died.",
+         "At this stop: cane fields, a windmill, the boiling house, and the village where enslaved families built lives of their own."]},
+  {key:"citadelle",n:7,name:"Resistance: The Citadelle",short:"Haiti",where:"Northern Haiti, 1805–1820",theme:"Resistance and survival",
+   at:[19.57,-72.24],pin:[19.57,-72.24],lbl:[0,-24,"middle"],
+   body:["Enslaved people resisted at every step. In Haiti they won their freedom in a 13-year revolution and founded a nation in 1804. Then they built this mountain fortress to defend it.",
+         "At this stop: the Citadelle, the Haitian Revolution, other ways people resisted, and what survived the crossing."]}
+];
+const stopByKey=k=>STOPS.find(s=>s.key===k);
+AT.STOPS=STOPS;
+
+/* =====================================================================
+   Route map of the Atlantic (coastlines from Natural Earth)
+   ===================================================================== */
+const MA=AT.MAPS.atlantic;
+const pr=(la,lo)=>[(lo-MA.LON0)*MA.CL*MA.K,(MA.LAT0-la)*MA.K];
+function smoothPath(pts){ // Catmull-Rom through projected points
+  const P=pts.map(([la,lo])=>pr(la,lo)); let d=`M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`;
+  for(let i=0;i<P.length-1;i++){ const p0=P[Math.max(0,i-1)], p1=P[i], p2=P[i+1], p3=P[Math.min(P.length-1,i+2)];
+    const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6], c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+    d+=`C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`; }
+  return d; }
+/* ribbon arrow with a width proportional to the number of people */
+function flowShape(pts,w){
+  const N=60, P=pts.map(([la,lo])=>pr(la,lo)), S=[];
+  const cr=(p0,p1,p2,p3,t)=>{ const t2=t*t,t3=t2*t; return [0,1].map(j=>0.5*((2*p1[j])+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)); };
+  for(let i=0;i<P.length-1;i++){ const p0=P[Math.max(0,i-1)], p1=P[i], p2=P[i+1], p3=P[Math.min(P.length-1,i+2)];
+    for(let s=0;s<N;s++) S.push(cr(p0,p1,p2,p3,s/N)); }
+  S.push(P[P.length-1]);
+  const head=Math.max(9,w*0.9), L=[], R=[]; let acc=0; const tot=S.reduce((a,p,i)=>i?a+Math.hypot(p[0]-S[i-1][0],p[1]-S[i-1][1]):0,0);
+  let tip=null, base=null, nrm=null;
+  for(let i=0;i<S.length;i++){ const a=S[Math.max(0,i-1)], b=S[Math.min(S.length-1,i+1)]; let tx=b[0]-a[0], ty=b[1]-a[1]; const l=Math.hypot(tx,ty)||1; tx/=l; ty/=l;
+    if(i) acc+=Math.hypot(S[i][0]-S[i-1][0],S[i][1]-S[i-1][1]);
+    if(acc>tot-head){ tip=S[S.length-1]; base=S[i]; nrm=[-ty,tx]; break; }
+    const ww=w/2*Math.min(1,0.35+acc/40); L.push([S[i][0]-ty*ww,S[i][1]+tx*ww]); R.push([S[i][0]+ty*ww,S[i][1]-tx*ww]); }
+  const hw=Math.max(w*0.85,6);
+  const pts2=[...L,[base[0]+nrm[0]*hw,base[1]+nrm[1]*hw],tip,[base[0]-nrm[0]*hw,base[1]-nrm[1]*hw],...R.reverse()];
+  return "M"+pts2.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join("L")+"Z";
+}
+const FLOWS=[ // Slave Voyages estimates of people who survived the crossing, by where they were taken (rounded)
+  {n:4864000,lbl:"Brazil",sub:"about 4.9 million",pts:[[-7.5,10.8],[-10.5,-3],[-13,-20],[-14.6,-36.4]],at:[-19.5,-31.5],anc:"middle"},
+  {n:2318000,lbl:"British Caribbean",sub:"about 2.3 million",pts:[[3.2,2.0],[5.5,-15],[10,-38],[13.4,-57.0]],at:[20.4,-40],anc:"middle"},
+  {n:1293000,lbl:"Spanish Americas",sub:"about 1.3 million",pts:[[2.0,1.5],[3.2,-18],[8.6,-48],[11.6,-66],[16.6,-76.5]],at:[6.3,-62.5],anc:"middle"},
+  {n:1120000,lbl:"French Caribbean",sub:"about 1.1 million",pts:[[4.4,1.0],[8,-20],[15.4,-46],[19.2,-61],[20.6,-68.6]],at:[26.2,-60],anc:"middle"},
+  {n:554000,lbl:"Dutch and Danish colonies",sub:"about 550,000",pts:[[1.8,-2.5],[2.2,-25],[5.0,-46],[6.9,-53.8]],at:[0.4,-45],anc:"middle"},
+  {n:389000,lbl:"Mainland North America",sub:"about 390,000",pts:[[11.6,-17.8],[18,-36],[27,-60],[32.0,-77.8]],at:[36.2,-66],anc:"middle"}
+];
+const FMAX=28/4864000;
+(function buildMap(){
+  const W=MA.W, H=MA.H;
+  mapEl.setAttribute("viewBox",`-4 -4 ${W+8} ${H+8}`);
+  mapEl.setAttribute("preserveAspectRatio","xMidYMin meet");
+  mapEl.setAttribute("role","group");
+  mapEl.setAttribute("aria-label","Map of the Atlantic Ocean, with Europe, Africa, and the Americas, showing the seven stops on the tour");
+  let s=`<defs><clipPath id="mapClip"><rect x="0" y="0" width="${W}" height="${H}"/></clipPath>
+    <marker id="ah1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--leg1)"/></marker>
+    <marker id="ah2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--leg2)"/></marker>
+    <marker id="ah3" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--leg3)"/></marker></defs>`;
+  s+=`<g clip-path="url(#mapClip)"><rect class="sea" x="0" y="0" width="${W}" height="${H}"/><path class="land" d="${MA.land}"/>`;
+  Object.values(MA.rivers).forEach(d=>{ s+=`<path class="river" d="${d}"/>`; });
+  const T=(cls,txt,la,lo,anc,dx,dy)=>{ const [x,y]=pr(la,lo); return `<text class="${cls}" x="${(x+(dx||0)).toFixed(0)}" y="${(y+(dy||0)).toFixed(0)}" text-anchor="${anc||"middle"}">${txt}</text>`; };
+  s+=T("cont","AFRICA",11.5,13)+T("cont","EUROPE",48.5,6)+T("cont","NORTH AMERICA",44,-83)+T("cont","SOUTH AMERICA",-9,-58);
+  s+=T("waterlbl big","ATLANTIC OCEAN",30,-38)+T("waterlbl","Caribbean Sea",14.6,-73.4)+T("waterlbl","Gulf of Guinea",-2.8,-3.5);
+  s+=T("region","WEST CENTRAL AFRICA",-15.5,23.2,"end")+T("region","WEST AFRICA",16.2,-3)+T("region","BRAZIL",-3.6,-46.5);
+  // the triangular trade (a British example)
+  s+=`<g id="lyTri">`;
+  s+=`<path class="leg leg1" marker-end="url(#ah1)" d="${smoothPath([[53.2,-4.2],[46,-10.5],[33,-16.5],[20,-20.5],[9.5,-16.5],[4.6,-8],[4.2,-3.2]])}"/>`;
+  s+=`<path class="leg leg2" marker-end="url(#ah2)" d="${smoothPath([[3.6,-2.6],[5.5,-14],[9.5,-27],[12.5,-45],[13.2,-57.7]])}"/>`;
+  s+=`<path class="leg leg3" marker-end="url(#ah3)" d="${smoothPath([[14.6,-60.3],[22,-66],[31,-70.5],[39,-62],[45,-42],[50.2,-20],[52.4,-7.5]])}"/>`;
+  s+=T("legtxt","1. Cloth, guns, iron, rum",27.6,-24.6,"middle")+T("legtxt","2. Captives: the Middle Passage",7.6,-42.5,"middle",0,24)+T("legtxt","3. Sugar, rum, cotton",44.8,-50,"middle");
+  s+=`</g>`;
+  // where people were taken
+  s+=`<g id="lyFlow" hidden>`;
+  FLOWS.forEach(f=>{ s+=`<path class="flow" d="${flowShape(f.pts,Math.max(2.2,f.n*FMAX))}"/>`; });
+  FLOWS.forEach(f=>{ s+=T("flowlbl",f.lbl,f.at[0],f.at[1],f.anc)+T("flowsub",f.sub,f.at[0],f.at[1],f.anc,0,15); });
+  s+=`</g>`;
+  s+=`</g><rect class="frame" x="0" y="0" width="${W}" height="${H}"/>`;
+  [["Liverpool",53.4,-3.0,8,-4,"start"],["Lisbon",38.7,-9.1,-8,4,"end"],["Nantes",47.2,-1.55,8,4,"start"],["Ouidah",6.36,2.08,0,-9,"middle"],
+   ["Luanda",-8.8,13.23,-9,4,"end"],["Kingston",17.97,-76.79,0,16,"middle"],["Havana",23.13,-82.38,-7,-6,"end"],["Charleston",32.78,-79.93,-8,4,"end"],
+   ["Salvador",-12.97,-38.5,-8,4,"end"],["Rio de Janeiro",-22.9,-43.2,-8,4,"end"]].forEach(([n,la,lo,dx,dy,anc])=>{ const [x,y]=pr(la,lo);
+    s+=`<circle class="cdot" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.8"/><text class="city" x="${(x+dx).toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="${anc}">${n}</text>`; });
+  STOPS.forEach(st=>{ const [tx,ty]=pr(...st.at), [x,y]=pr(...st.pin), [dx,dy,anc]=st.lbl, moved=Math.hypot(tx-x,ty-y)>3;
+    if(moved) s+=`<line class="lead" x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/><circle class="tdot" cx="${tx.toFixed(1)}" cy="${ty.toFixed(1)}" r="3.4"/>`;
+    s+=`<g class="stop" data-key="${st.key}" tabindex="0" role="button" aria-label="Stop ${st.n}: ${st.name}">`+
+       `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14"/><text class="num" x="${x.toFixed(1)}" y="${y.toFixed(1)}">${st.n}</text>`+
+       `<text class="slbl" x="${(x+dx).toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="${anc}">${st.short}</text></g>`; });
+  mapEl.innerHTML=s;
+  mapEl.querySelectorAll(".stop").forEach(g=>{
+    g.addEventListener("click",()=>selectStop(g.dataset.key));
+    g.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); selectStop(g.dataset.key); } });
+  });
+})();
+
+/* stop list, layers, and map key in the side panel */
+function goStop(st){ if(st.href) location.href=st.href; else location.hash=st.key; }
+(function buildHubPanel(){
+  const ol=$("stopList");
+  STOPS.forEach(st=>{
+    const li=el("li"), b=el("button"); b.type="button"; b.dataset.key=st.key;
+    b.appendChild(el("span",String(st.n),"num")); b.appendChild(el("span",st.name,"nm"));
+    b.appendChild(el("span",st.href?"Brooks tour":"Open","chip open")); b.appendChild(el("span",st.where,"wh"));
+    b.addEventListener("click",()=>goStop(st));
+    li.appendChild(b); ol.appendChild(li);
+  });
+  const lTri=$("lTri"), lFlow=$("lFlow");
+  function apply(){ $("lyTri").toggleAttribute("hidden",!lTri.checked); $("lyFlow").toggleAttribute("hidden",!lFlow.checked); renderKey(); }
+  lTri.addEventListener("change",apply); lFlow.addEventListener("change",apply);
+  AT.showFlows=on=>{ lFlow.checked=on; if(on) lTri.checked=false; apply(); };
+  function renderKey(){
+    const ul=$("mapKey"); ul.innerHTML="";
+    const add=(sw,t)=>{ const li=el("li"); li.innerHTML=sw; li.appendChild(el("span",t)); ul.appendChild(li); };
+    const line=c=>`<svg width="38" height="12" viewBox="0 0 38 12"><path class="leg ${c}" d="M3 6H35" style="fill:none;stroke-linecap:round"/></svg>`;
+    const css=getComputedStyle(document.documentElement);
+    const ln=(v,w,dash)=>`<svg width="38" height="12" viewBox="0 0 38 12"><path d="M3 6H35" stroke="${css.getPropertyValue(v)}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:""} fill="none" stroke-linecap="round"/></svg>`;
+    if(lTri.checked){ add(ln("--leg1",2.4,"7 6"),"Leg 1: ships from Europe carry trade goods to Africa");
+      add(ln("--leg2",4),"Leg 2: the Middle Passage carries captives to the Americas");
+      add(ln("--leg3",2.6),"Leg 3: sugar, rum, and cotton go back to Europe"); }
+    if(lFlow.checked){ add(`<span class="sw-flow"></span>`,"Where the 10.7 million people who survived the crossing were taken. The wider the arrow, the more people.");
+      const li=el("li"); li.appendChild(el("span","Arrows show regions, not exact routes. Most captives taken to Brazil came from West Central Africa. Numbers: Slave Voyages estimates.")); li.style.color="var(--ink-soft)"; li.style.fontSize=".85rem"; ul.appendChild(li); }
+    add(`<svg width="38" height="12" viewBox="0 0 38 12"><line x1="4" y1="6" x2="30" y2="6" class="lead" style="stroke:currentColor"/><circle cx="32" cy="6" r="3" fill="currentColor"/></svg>`,"A line leads from a stop’s number to its real place when the two are too close to share a spot");
+  }
+  apply();
+})();
+
+let mapSel=null;
+function selectStop(k){
+  mapSel=k;
+  mapEl.querySelectorAll(".stop").forEach(g=>g.classList.toggle("on",g.dataset.key===k));
+  $("stopList").querySelectorAll("button").forEach(b=>b.setAttribute("aria-current",b.dataset.key===k?"true":"false"));
+  if(!k){ card.hidden=true; return; }
+  const st=stopByKey(k);
+  cardBody.innerHTML="";
+  cardBody.appendChild(el("p",`Stop ${st.n} · ${st.theme}`,"eyebrow"));
+  cardBody.appendChild(el("h2",st.name));
+  cardBody.appendChild(el("p",st.where,"fact"));
+  st.body.forEach(t=>cardBody.appendChild(el("p",t)));
+  const b=el("button",st.href?`Go to stop ${st.n} (the Brooks tour)`:`Go to stop ${st.n}`,"go"); b.type="button"; b.addEventListener("click",()=>goStop(st)); cardBody.appendChild(b);
+  card.hidden=false; card.scrollTop=0;
+}
+
+/* =====================================================================
+   Station engine: one 3D scene (or one close-up map) at a time
+   ===================================================================== */
+const COL=AT.COL||{ink:0x221a12,gold:0xc9a227};
+let E=null, cur=null;
+function fail(msg){ let d=stage.querySelector(".fallback"); if(!d){ d=el("div",null,"fallback"); stage.appendChild(d); } d.textContent=msg; d.hidden=false; }
+function clearFail(){ const d=stage.querySelector(".fallback"); if(d) d.hidden=true; }
+
+function makeEngine(){
+  let renderer;
+  try{ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); }catch(e){ return null; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setClearColor(0x000000,0);
+  stage.insertBefore(renderer.domElement,stage.firstChild);
+  const camera=new THREE.PerspectiveCamera(38,1,1,6000);
+  const controls=new THREE.OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true; controls.dampingFactor=0.08; controls.maxPolarAngle=Math.PI*0.49;
+  controls.addEventListener("start",()=>{ if(cur){ cur.userMoved=true; cur.tween=null; } });
+  const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+  function visibleChain(o){ while(o){ if(!o.visible) return false; o=o.parent; } return true; }
+  function pick(ev){
+    if(!cur||!cur.is3d) return null;
+    const r=renderer.domElement.getBoundingClientRect();
+    ndc.set(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);
+    ray.setFromCamera(ndc,camera);
+    const hits=ray.intersectObjects(cur.pickables.filter(visibleChain),false);
+    if(!hits.length) return null;
+    return hits[0].object.userData.region ? (cur.api.regionAt?cur.api.regionAt(hits[0].point):null) : hits[0].object.userData.key;
+  }
+  let down=null;
+  renderer.domElement.addEventListener("pointerdown",e=>{ down={x:e.clientX,y:e.clientY}; });
+  renderer.domElement.addEventListener("pointerup",e=>{ if(!down||!cur) return; const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y); down=null; if(mv>6) return; selectPart(pick(e),false); });
+  renderer.domElement.addEventListener("pointermove",e=>{
+    if(e.pointerType!=="mouse"||!cur||!cur.is3d) return;
+    const k=pick(e);
+    if(k!==cur.hovered){ if(cur.hovered&&cur.hovered!==cur.selected) setGlow(cur.hovered,0); cur.hovered=k; if(k&&k!==cur.selected) setGlow(k,cur.api.BIG[k]?0.1:0.2); renderer.domElement.style.cursor=k?"pointer":"grab"; }
+  });
+  renderer.domElement.addEventListener("pointerleave",()=>{ if(cur&&cur.hovered&&cur.hovered!==cur.selected) setGlow(cur.hovered,0); if(cur) cur.hovered=null; });
+  return {renderer,camera,controls};
+}
+
+function disposeScene(scene){
+  const seen=new Set();
+  scene.traverse(o=>{
+    if(o.geometry && !seen.has(o.geometry)){ seen.add(o.geometry); o.geometry.dispose(); }
+    const ms=o.material ? (Array.isArray(o.material)?o.material:[o.material]) : [];
+    ms.forEach(m=>{ if(seen.has(m)) return; seen.add(m); if(m.map) m.map.dispose(); m.dispose(); });
+  });
+}
+
+function closeStation(){
+  if(!cur) return;
+  cancelAnimationFrame(cur.raf);
+  if(cur.is3d){ disposeScene(cur.scene); if(E){ E.renderer.renderLists.dispose(); E.renderer.domElement.hidden=true; } }
+  else { rmapEl.innerHTML=""; rmapEl.setAttribute("hidden",""); }
+  pinsEl.innerHTML=""; pinsEl.classList.remove("off");
+  cur=null;
+}
+
+function openMap(sel){
+  closeStation(); clearFail();
+  mapEl.removeAttribute("hidden"); stage.classList.add("mapmode"); stage.classList.remove("capbl"); hubPanel.hidden=false; stPanel.hidden=true;
+  capEl.hidden=true; card.hidden=true;
+  hintEl.textContent="Tap a numbered stop to learn about it.";
+  stage.setAttribute("aria-label","Map of the Atlantic Ocean showing the seven stops on the tour");
+  selectStop(sel||null);
+  panel.scrollTop=0;
+}
+
+function openStation(key){
+  closeStation(); clearFail();
+  const def=STATIONS[key];
+  mapEl.setAttribute("hidden",""); hubPanel.hidden=true; stPanel.hidden=false; card.hidden=true; capEl.hidden=true;
+  stage.setAttribute("aria-label",def.aria);
+  renderStationPanel(key,def);
+  panel.scrollTop=0;
+  if(def.kind==="map2d"){
+    stage.classList.add("mapmode","capbl");
+    hintEl.textContent="Tap a numbered circle to learn about it, or follow Equiano’s journey.";
+    rmapEl.removeAttribute("hidden");
+    const api=def.build(rmapEl,{selectPart:k=>selectPart(k,true)});
+    cur={key,def,api,is3d:false,selected:null,seq:null,raf:0,pins:{}};
+    cur.raf=requestAnimationFrame(loop);
+    return;
+  }
+  stage.classList.remove("mapmode","capbl");
+  hintEl.textContent="Drag to turn the model. Scroll or pinch to zoom. Tap any part to learn about it.";
+  if(!HAS3D){ fail("The 3D model could not load. Try reloading the page. The descriptions in the side panel still work."); return; }
+  if(!E) E=makeEngine();
+  if(!E){ fail("Your browser could not start 3D graphics (WebGL). Try a different browser or device. The descriptions in the side panel still work."); return; }
+  const scene=new THREE.Scene();
+  const K=AT.K; K.SC=scene; K.PK=[]; K.BK={}; K.INK=new THREE.LineBasicMaterial({color:COL.ink,transparent:true,opacity:0.4});
+  scene.add(new THREE.HemisphereLight(0xfffbe8,0x4a3f2a,0.8));
+  const sun=new THREE.DirectionalLight(0xffffff,0.75); sun.position.set(80,140,60); scene.add(sun);
+  const fl=new THREE.DirectionalLight(0xffffff,0.25); fl.position.set(-90,50,-80); scene.add(fl);
+  const api=def.build();
+  cur={key,def,scene,api,is3d:true,pickables:K.PK,byKey:K.BK,selected:null,hovered:null,seq:null,tween:null,userMoved:false,raf:0};
+  E.controls.minDistance=api.minD; E.controls.maxDistance=api.maxD;
+  E.renderer.domElement.hidden=false;
+  if(def.onOpen) def.onOpen(api);
+  makePins();
+  resize(); goHome(true);
+  cur.raf=requestAnimationFrame(loop);
+}
+
+function route(){
+  const k=(location.hash||"").replace(/^#/,"");
+  if(k==="flows"){ openMap(null); AT.showFlows(true); return; }
+  const st=stopByKey(k);
+  if(st && st.href){ location.replace(st.href); return; }
+  if(st && STATIONS[k]) openStation(k);
+  else openMap(st?k:null);
+}
+window.addEventListener("hashchange",route);
+
+/* ---- station side panel ---- */
+function renderStationPanel(key,def){
+  stPanel.innerHTML="";
+  const back=el("button","← Route map","back"); back.type="button"; back.addEventListener("click",()=>{ location.hash="map"; });
+  stPanel.appendChild(back);
+  stPanel.appendChild(el("p",`Stop ${def.n} of ${STOPS.length}`,"stopn"));
+  stPanel.appendChild(el("h1",def.title));
+  stPanel.appendChild(el("p",def.sub,"sub"));
+  def.intro.forEach(t=>stPanel.appendChild(el("p",t)));
+  if(def.note){ const note=el("div",null,"note"); (Array.isArray(def.note)?def.note:[def.note]).forEach(t=>note.appendChild(el("p",t))); stPanel.appendChild(note); }
+  if(def.runs&&def.runs.length){
+    stPanel.appendChild(el("h3",def.runTitle||"Take the walk"));
+    const run=el("div",null,"run");
+    def.runs.forEach(([id,label])=>{ const b=el("button",label); b.type="button"; b.dataset.run=id; b.addEventListener("click",()=>startRun(id)); run.appendChild(b); });
+    if(def.runNote) run.appendChild(el("p",def.runNote,"small")); stPanel.appendChild(run);
+  }
+  stPanel.appendChild(el("h3","View"));
+  const tg=el("div",null,"toggles");
+  (def.toggles||[]).forEach(([id,label,on])=>{ const lab=el("label"), cb=el("input"); cb.type="checkbox"; cb.id="tg_"+id; cb.checked=!!on;
+    cb.addEventListener("change",()=>{ if(cur&&cur.api.toggle) cur.api.toggle(id,cb.checked); }); lab.appendChild(cb); lab.appendChild(document.createTextNode(" "+label)); tg.appendChild(lab); });
+  if(def.kind!=="map2d"){ const lab=el("label"), cb=el("input"); cb.type="checkbox"; cb.id="tPins"; cb.checked=true;
+    cb.addEventListener("change",()=>pinsEl.classList.toggle("off",!cb.checked));
+    lab.appendChild(cb); lab.appendChild(document.createTextNode(" Show markers")); tg.appendChild(lab); }
+  stPanel.appendChild(tg);
+  if(def.kind!=="map2d"){ const rs=el("button","Reset view","reset"); rs.type="button"; rs.addEventListener("click",()=>goHome(false)); stPanel.appendChild(rs); }
+  def.groups.forEach(([g,label])=>{
+    stPanel.appendChild(el("h3",label));
+    const ul=el("ul",null,"parts");
+    def.ORDER.filter(k=>def.INFO[k].group===g).forEach(k=>{ const li=el("li"), b=el("button",def.INFO[k].title); b.type="button"; b.dataset.key=k; b.addEventListener("click",()=>selectPart(k,true)); li.appendChild(b); ul.appendChild(li); });
+    stPanel.appendChild(ul);
+  });
+  const ab=el("button",null,"about-btn"); ab.type="button";
+  ab.appendChild(el("strong",def.kind==="map2d"?"About this map":"About this model")); ab.appendChild(el("span","What is real, what is reconstructed, and where to see it today"));
+  ab.addEventListener("click",()=>selectPart("about",false)); stPanel.appendChild(ab);
+  const nx=STOPS.find(s=>s.n===def.n+1);
+  const p=el("p",null,"nextstop");
+  if(nx){ p.appendChild(document.createTextNode(`Next stop: ${nx.name}. `));
+    const b=el("button",nx.href?"Go there (opens the Brooks tour)":"Go there"); b.type="button"; b.addEventListener("click",()=>goStop(nx)); p.appendChild(b); }
+  else { p.appendChild(document.createTextNode("Last stop. ")); const b=el("button","Back to the map: where 12.5 million people were taken"); b.type="button"; b.addEventListener("click",()=>{ location.hash="flows"; }); p.appendChild(b); }
+  stPanel.appendChild(p);
+}
+function setRunButtons(dis){ stPanel.querySelectorAll(".run button").forEach(b=>{ b.disabled=dis; }); }
+
+/* ---- guided walks ---- */
+function startRun(id){
+  if(!cur||cur.seq) return;
+  card.hidden=true; if(cur.selected) selectPart(null);
+  cur.seq={steps:cur.api.runs[id](),i:-1,t0:0,lit:null};
+  setRunButtons(true); capB.hidden=false;
+  if(window.innerWidth<=860){ const r=stage.getBoundingClientRect(); if(r.top<-40||r.top>80) stage.scrollIntoView({behavior:prefersReduced?"auto":"smooth",block:"start"}); }
+  nextStep(performance.now());
+}
+function endRun(){ if(!cur||!cur.seq) return; if(cur.seq.lit) lightKey(cur.seq.lit,false); cur.seq=null; setRunButtons(false); capB.hidden=true; }
+$("capStop").addEventListener("click",()=>{ endRun(); capEl.hidden=true; });
+function camTo(c,dur){
+  if(!cur||!cur.is3d||!c) return;
+  const to=new THREE.Vector3(...c.t), dir=new THREE.Vector3(...c.dir).normalize(), d=c.d;
+  const pos=to.clone().addScaledVector(dir,d);
+  if(window.innerWidth<=860){ const up=new THREE.Vector3(0,1,0); const right=new THREE.Vector3().crossVectors(dir,up).normalize(); const u2=new THREE.Vector3().crossVectors(right,dir).normalize(); to.addScaledVector(u2,-0.35*d*Math.tan(THREE.MathUtils.degToRad(E.camera.fov/2))); pos.addScaledVector(u2,-0.35*d*Math.tan(THREE.MathUtils.degToRad(E.camera.fov/2))); }
+  cur.userMoved=true;
+  if(prefersReduced){ E.controls.target.copy(to); E.camera.position.copy(pos); }
+  else cur.tween={t0:performance.now(),dur:dur||1800,from:E.controls.target.clone(),to,camFrom:E.camera.position.clone(),camTo:pos};
+}
+function lightKey(k,on){ if(!cur) return; if(cur.is3d){ if(k!==cur.selected) setGlow(k,on?(cur.api.BIG[k]?0.18:0.35):0); if(cur.pins&&cur.pins[k]) cur.pins[k].classList.toggle("on",on); } else if(cur.api.light) cur.api.light(k,on); }
+function nextStep(now){
+  const q=cur.seq; q.i++;
+  const s=q.steps[q.i];
+  if(!s){ endRun(); return; }
+  if(s.init) s.init();
+  q.t0=now;
+  if(q.lit){ lightKey(q.lit,false); q.lit=null; }
+  if(s.key){ lightKey(s.key,true); q.lit=s.key; }
+  if(s.cam) camTo(s.cam,s.camDur);
+  capN.textContent = s.dur===0 ? "" : `Step ${q.i+1} of ${q.steps.length-1}`;
+  capT.textContent=s.text;
+  capQ.innerHTML=""; if(s.quote){ capQ.appendChild(document.createTextNode("“"+s.quote.text+"”")); capQ.appendChild(el("cite",s.quote.cite||"Olaudah Equiano, 1789")); capQ.hidden=false; } else capQ.hidden=true;
+  capEl.hidden=false;
+  if(s.dur===0){ s.fn(1); const lit=q.lit; cur.seq=null; setRunButtons(false); capB.hidden=true; if(lit) setTimeout(()=>{ if(cur&&!cur.seq) lightKey(lit,false); },4000); }
+  else if(prefersReduced) s.fn(1);
+}
+function tickSeq(now){
+  const q=cur.seq; if(!q) return;
+  const s=q.steps[q.i]; if(!s) return;
+  const e2=now-q.t0;
+  if(prefersReduced){ if(e2>=Math.max(4000,s.dur)){ s.fn(1); nextStep(now); } return; }
+  const t=Math.min(1,e2/s.dur);
+  s.fn(t);
+  if(t>=1) nextStep(now);
+}
+
+/* ---- markers ---- */
+function makePins(){
+  pinsEl.innerHTML=""; cur.pins={};
+  const cb=$("tPins"); pinsEl.classList.toggle("off",!!cb&&!cb.checked);
+  cur.api.anchorKeys.forEach(k=>{
+    const info=cur.def.INFO[k]; if(!info) return;
+    const b=document.createElement("button"); b.type="button"; b.className="pin";
+    b.innerHTML='<span class="dot"></span><span class="lbl"></span>'; b.querySelector(".lbl").textContent=info.title;
+    b.setAttribute("aria-label",info.title); b.addEventListener("click",e=>{ e.stopPropagation(); selectPart(k,true); });
+    pinsEl.appendChild(b); cur.pins[k]=b;
+  });
+}
+const _pv=HAS3D?new THREE.Vector3():null;
+function updatePins(){
+  const w=stage.clientWidth, h=stage.clientHeight, o=window.innerWidth<=860?6.5:9;
+  Object.entries(cur.pins).forEach(([k,b])=>{
+    const a=cur.api.anchor(k);
+    if(!a){ b.style.display="none"; return; }
+    _pv.copy(a).project(E.camera);
+    if(_pv.z>1||Math.abs(_pv.x)>1.05||Math.abs(_pv.y)>1.05){ b.style.display="none"; return; }
+    b.style.display="";
+    b.style.transform=`translate(${(_pv.x*0.5+0.5)*w-o}px,${(-_pv.y*0.5+0.5)*h-o}px)`;
+  });
+}
+
+/* ---- info cards ---- */
+function renderCard(d){
+  cardBody.innerHTML="";
+  if(d.eyebrow) cardBody.appendChild(el("p",d.eyebrow,"eyebrow"));
+  cardBody.appendChild(el("h2",d.title));
+  d.body.forEach(t=>cardBody.appendChild(el("p",t)));
+  (d.quotes||(d.quote?[d.quote]:[])).forEach(qq=>{ const q=el("blockquote"); q.appendChild(el("span",qq.text)); q.appendChild(el("cite",qq.cite||"Olaudah Equiano, The Interesting Narrative, 1789")); cardBody.appendChild(q); });
+  if(d.mid) d.mid.forEach(t=>cardBody.appendChild(el("p",t)));
+  if(d.hipp){ cardBody.appendChild(el("p",d.hippLabel||"Reading the source with HIPP:")); const dl=el("dl"); d.hipp.forEach(([a,b])=>{ dl.appendChild(el("dt",a)); dl.appendChild(el("dd",b)); }); cardBody.appendChild(dl); }
+  (d.after||[]).forEach(t=>cardBody.appendChild(el("p",t,/^Think about it/.test(t)?"think":null)));
+  if(d.fact) cardBody.appendChild(el("p",d.fact,"fact"));
+  if(d.go){ const b=el("button",d.go[0],"go"); b.type="button"; b.addEventListener("click",()=>{ location.hash=d.go[1]; }); cardBody.appendChild(b); }
+  card.scrollTop=0;
+}
+AT.renderCard=renderCard;
+const GOLD=HAS3D?new THREE.Color(COL.gold):null, BLACK=HAS3D?new THREE.Color(0x000000):null;
+function setGlow(k,amt){ if(!cur||!cur.is3d) return; (cur.byKey[k]||[]).forEach(o=>{ const ms=Array.isArray(o.material)?o.material:[o.material]; ms.forEach(m=>{ if(m&&m.emissive){ m.emissive.copy(amt?GOLD:BLACK); m.emissiveIntensity=amt||0; } }); }); }
+function selectPart(k,fly){
+  const def=cur?cur.def:STATIONS[(location.hash||"").replace(/^#/,"")];
+  stPanel.querySelectorAll(".parts button").forEach(b=>b.setAttribute("aria-current",b.dataset.key===k?"true":"false"));
+  if(!cur||!cur.is3d){ // the close-up map, or no 3D: still show the card
+    if(cur&&cur.api.select) cur.api.select(k);
+    if(cur) cur.selected=k;
+    if(k&&def){ renderCard(def.INFO[k]); card.hidden=false; } else card.hidden=true;
+    if(k&&window.innerWidth<=860&&cur&&!cur.is3d){ card.scrollIntoView({behavior:prefersReduced?"auto":"smooth",block:"nearest"}); }
+    return;
+  }
+  if(cur.selected) setGlow(cur.selected,0);
+  cur.selected=k;
+  Object.entries(cur.pins).forEach(([pk,b])=>b.classList.toggle("on",pk===k));
+  if(!k){ card.hidden=true; return; }
+  if(k!=="about") setGlow(k,cur.api.BIG[k]?0.22:0.45);
+  if(cur.api.onSelect) cur.api.onSelect(k);
+  renderCard(cur.def.INFO[k]); card.hidden=false;
+  if(fly) cur.userMoved=true;
+  if(window.innerWidth<=860){ const r=stage.getBoundingClientRect(); if(r.bottom<80||r.top<-r.height*0.4) stage.scrollIntoView({behavior:prefersReduced?"auto":"smooth",block:"start"}); }
+  const a=cur.api.anchor(k);
+  if(fly && a){
+    const to=a.clone(), from=E.controls.target.clone(), offset=E.camera.position.clone().sub(from);
+    const span=cur.api.fly||[70,170];
+    { const len=Math.max(span[0],Math.min(offset.length(),span[1])); const hz=new THREE.Vector3(offset.x,0,offset.z); if(hz.lengthSq()<1e-6) hz.set(0.7,0,0.7);
+      const e2=Math.max(0.45,Math.min(1.15,Math.asin(Math.max(-1,Math.min(1,offset.y/offset.length())))));
+      hz.setLength(Math.cos(e2)*len); offset.set(hz.x,Math.sin(e2)*len,hz.z); }
+    if(window.innerWidth<=860){ const up=new THREE.Vector3(0,1,0).applyQuaternion(E.camera.quaternion); to.addScaledVector(up,-0.5*offset.length()*Math.tan(THREE.MathUtils.degToRad(E.camera.fov/2))); }
+    if(prefersReduced){ E.controls.target.copy(to); E.camera.position.copy(to.clone().add(offset)); }
+    else cur.tween={t0:performance.now(),dur:650,from,to,camFrom:E.camera.position.clone(),camTo:to.clone().add(offset)};
+  }
+}
+$("closeCard").addEventListener("click",()=>{ if(!stPanel.hidden) selectPart(null); else selectStop(null); });
+
+/* ---- camera ---- */
+function homePos(){
+  const h=cur.api.home, w=stage.clientWidth||1000, ht=stage.clientHeight||700, asp=w/ht, t=Math.tan(THREE.MathUtils.degToRad(E.camera.fov/2));
+  const d=Math.max((asp<0.9?h.A1:h.A2)/(t*asp), h.B/t);
+  return h.target.clone().addScaledVector(h.dir.clone().normalize(),d);
+}
+function goHome(now){
+  if(!cur||!cur.is3d) return;
+  const pos=homePos(), tgt=cur.api.home.target.clone();
+  if(now||prefersReduced){ E.camera.position.copy(pos); E.controls.target.copy(tgt); E.controls.update(); }
+  else cur.tween={t0:performance.now(),dur:700,from:E.controls.target.clone(),to:tgt,camFrom:E.camera.position.clone(),camTo:pos};
+  if(!now) cur.userMoved=false;
+}
+function resize(){
+  if(!E||!cur||!cur.is3d) return;
+  const w=stage.clientWidth, h=stage.clientHeight; if(!w||!h) return;
+  E.renderer.setSize(w,h,false); E.camera.aspect=w/h; E.camera.updateProjectionMatrix();
+  if(!cur.userMoved){ E.camera.position.copy(homePos()); E.controls.target.copy(cur.api.home.target); }
+}
+new ResizeObserver(resize).observe(stage);
+
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function loop(now){
+  if(!cur) return;
+  tickSeq(now);
+  if(cur.api.update) cur.api.update(now);
+  if(cur.is3d){
+    const tw=cur.tween;
+    if(tw){ const t=Math.min((now-tw.t0)/tw.dur,1), e=ease(t); E.controls.target.lerpVectors(tw.from,tw.to,e); E.camera.position.lerpVectors(tw.camFrom,tw.camTo,e); if(t>=1) cur.tween=null; }
+    E.controls.update();
+    E.renderer.render(cur.scene,E.camera);
+    updatePins();
+  }
+  cur.raf=requestAnimationFrame(loop);
+}
+
+route();
+window.__tour={openStation,openMap,get cur(){return cur;},startRun,selectPart,endRun};
+})();
+</script>
+</body>
+</html>
