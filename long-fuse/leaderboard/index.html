@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Long Fuse Leaderboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Libre+Franklin:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #ECECE8; --surface: #FAFAF7; --sunk: #E0E0DA; --ink: #1D1F21; --muted: #5C6064; --line: #C9CAC4;
+  --accent: #3E4A3F; --accent-ink: #FFFFFF; --red: #A3312B; --gold: #96690F; --silver: #7C8288; --bronze: #9A5B33;
+  --good: #2E7547; --bad: #B03A2A; --warn: #96690F;
+  --p-GBR: #B23A3A; --p-FRA: #3156A8; --p-GER: #3B3B3B; --p-AUT: #C9A227; --p-RUS: #2E7D5B;
+  --o-world: #A3312B; --o-continental: #C8762A; --o-local: #8C8F87; --o-peace: #2E7547;
+  --f-display: "Playfair Display", "Iowan Old Style", Georgia, serif;
+  --f-body: "Libre Franklin", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --r: 6px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #131514; --surface: #1B1E1C; --sunk: #252826; --ink: #E5E7E4; --muted: #9EA39F; --line: #333834;
+  --accent: #C9D3C4; --accent-ink: #161A16; --red: #E77A70; --gold: #DDAE4E; --silver: #B9BEC5; --bronze: #D08A5C;
+  --good: #79BE8D; --bad: #EC7B67; --warn: #DDAE4E;
+  --p-GBR: #E57B7B; --p-FRA: #8FAAE8; --p-GER: #C9C9C9; --p-AUT: #E6C65A; --p-RUS: #7CC6A3;
+  --o-world: #E77A70; --o-continental: #E3A15E; --o-local: #8F948D; --o-peace: #79BE8D;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #131514; --surface: #1B1E1C; --sunk: #252826; --ink: #E5E7E4; --muted: #9EA39F; --line: #333834;
+  --accent: #C9D3C4; --accent-ink: #161A16; --red: #E77A70; --gold: #DDAE4E; --silver: #B9BEC5; --bronze: #D08A5C;
+  --good: #79BE8D; --bad: #EC7B67; --warn: #DDAE4E;
+  --p-GBR: #E57B7B; --p-FRA: #8FAAE8; --p-GER: #C9C9C9; --p-AUT: #E6C65A; --p-RUS: #7CC6A3;
+  --o-world: #E77A70; --o-continental: #E3A15E; --o-local: #8F948D; --o-peace: #79BE8D;
+  color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: var(--f-body); font-size: 15px; line-height: 1.45; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+header.band { background: var(--accent); color: var(--accent-ink); border-bottom: 4px solid var(--red); }
+header.band .wrap { padding-block: 14px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between; }
+.brand { font-family: var(--f-display); font-size: 31px; line-height: 1.05; font-weight: 700; }
+.brand small { display: block; font-family: var(--f-body); font-size: 11.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; opacity: .85; margin-bottom: 2px; }
+.hdr-r { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.hdr-r a { color: inherit; }
+.live::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #5BC47F; margin-right: 6px; vertical-align: 1px; }
+.live.off::before { background: currentColor; opacity: .5; }
+main { padding-block: 22px 48px; display: flex; flex-direction: column; gap: 22px; }
+.sub { color: var(--muted); margin: 0; }
+h2 { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lbl { font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); }
+.num, .score { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.score { font-weight: 500; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; min-width: 0; }
+.champ { background: var(--surface); border: 2px solid var(--gold); border-radius: var(--r); padding: 18px 20px; text-align: center; }
+.champ .lbl { color: var(--gold); }
+.champ .who { font-family: var(--f-display); font-size: clamp(30px, 6vw, 46px); font-weight: 700; line-height: 1.1; margin: 4px 0; }
+.champ .meta { color: var(--muted); }
+.champ .meta .score { color: var(--ink); font-size: 18px; }
+.pw { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; white-space: nowrap; }
+.pw::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--pc); flex: none; }
+.ticker { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
+.ticker .n { white-space: nowrap; }
+.ticker .n.new { color: var(--red); font-weight: 700; }
+.small { font-size: 13px; } .muted { color: var(--muted); }
+.outcomes .bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--sunk); margin: 4px 0 10px; }
+.outcomes .bar i { display: block; height: 100%; background: var(--oc); }
+.outcomes .bar i + i { border-left: 2px solid var(--surface); }
+.otiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.otile { border-left: 4px solid var(--oc); padding: 2px 10px; }
+.otile b { font-family: var(--f-mono); font-size: 22px; font-weight: 500; display: block; line-height: 1.1; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; min-width: 0; }
+.card.p { border-top: 5px solid var(--pc); }
+.card h3 { margin: 0 0 8px; font-size: 17px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.card h3 .count { font-size: 12px; font-weight: 500; color: var(--muted); }
+ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+li { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+li .st { display: block; font-size: 12.5px; color: var(--muted); }
+.m { font: 700 12px var(--f-body); width: 1.6em; height: 1.6em; border-radius: 50%; display: inline-grid; place-items: center; background: var(--sunk); color: var(--ink); }
+.m1 { background: var(--gold); color: var(--surface); } .m2 { background: var(--silver); color: var(--surface); } .m3 { background: var(--bronze); color: var(--surface); }
+.empty { color: var(--muted); font-style: italic; margin: 0; }
+.msg { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; margin: 0; }
+footer { color: var(--muted); font-size: 13px; max-width: 80ch; }
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap">
+    <div class="brand"><small>Mr. Sam’s World History · Class leaderboard</small>The Long Fuse</div>
+    <div class="hdr-r"><span class="live off" id="live">Connecting…</span><a href="../">Back to the game</a></div>
+  </div>
+</header>
+<main class="wrap">
+  <p class="sub">Highest scores from finished games. Ties go to whoever finished first. Each student’s first finished game counts.</p>
+  <div id="board" style="display:flex;flex-direction:column;gap:22px"><p class="msg">Loading scores…</p></div>
+  <footer>Score = the five report-card grades as points out of 100 (A = 90s, B = 80s, C = 70s, D = 60s, F below 60), averaged, with Keeping the peace counted twice: Keeping the peace, Security, Prestige, Calming Europe, and Staying in office. Some powers could do far more to stop the war than others, so “Best for each power” compares players who led the same country.</footer>
+</main>
+<script type="module">
+import { TEACHERS, POWERS, OUTCOMES, watchScores, rank } from '../lb.js';
+const board = document.getElementById('board'); const live = document.getElementById('live');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nm = r => `${esc(r.first)} ${esc(r.initial)}.`;
+const pw = r => POWERS[r.power] ? `<span class="pw" style="--pc:var(--p-${r.power})">${POWERS[r.power]}</span>` : '';
+const fmt = n => (Math.round(n * 10) / 10).toFixed(1);
+const finished = n => `${n} finished`;
+const one = Object.keys(TEACHERS).length === 1;
+const who = r => `${one ? '' : esc(TEACHERS[r.teacher] || '') + ', '}P${r.period}`;
+const row = (r, i, sub) => `<li><span class="m${i < 3 ? ' m' + (i + 1) : ''}">${i + 1}</span><span>${nm(r)}<span class="st">${sub}</span></span><span class="score">${fmt(r.score)}</span></li>`;
+
+function outcomes(all) {
+  const keys = ['world', 'continental', 'local', 'peace'];
+  const n = k => all.filter(r => r.outcome === k).length;
+  return `<section class="panel outcomes"><h2>How July 1914 ended across the class</h2>
+    <div class="bar" role="img" aria-label="${keys.map(k => `${OUTCOMES[k]} ${n(k)}`).join(', ')}">${keys.filter(n).map(k => `<i style="--oc:var(--o-${k});width:${n(k) / all.length * 100}%"></i>`).join('')}</div>
+    <div class="otiles">${keys.map(k => `<div class="otile" style="--oc:var(--o-${k})"><b>${n(k)}</b><span class="small muted">${OUTCOMES[k]}</span></div>`).join('')}</div></section>`;
+}
+function periods(all) {
+  const ps = [...new Set(all.map(r => r.period))].sort((a, b) => a - b);
+  return `<section><h2>By class period</h2><div class="cols">${ps.map(p => { const mine = all.filter(r => r.period === p);
+    return `<div class="card"><h3>Period ${p} <span class="count">${finished(mine.length)}</span></h3><ol>${mine.slice(0, 5).map((r, i) => row(r, i, pw(r))).join('')}</ol></div>`; }).join('')}</div></section>`;
+}
+function powers(all) {
+  return `<section><h2>Best for each power</h2><div class="cols">${Object.keys(POWERS).map(k => { const mine = all.filter(r => r.power === k);
+    return `<div class="card p" style="--pc:var(--p-${k})"><h3>${POWERS[k]} <span class="count">${finished(mine.length)}</span></h3>${mine.length ? `<ol>${mine.slice(0, 3).map((r, i) => row(r, i, who(r))).join('')}</ol>` : '<p class="empty">No one yet.</p>'}</div>`; }).join('')}</div></section>`;
+}
+function ticker(all) {
+  const recent = [...all].sort((a, b) => b.t - a.t).slice(0, 6); const fresh = Date.now() - 10 * 60 * 1000;
+  return `<section class="panel"><h2>Just finished</h2><div class="ticker">${recent.map(r => `<span class="n${r.t > fresh ? ' new' : ''}">${nm(r)} <span class="small muted">${POWERS[r.power] || ''}, ${who(r)}</span></span>`).join('')}</div></section>`;
+}
+function render(rows) {
+  if (!rows.length) { board.innerHTML = '<p class="msg">No finished games yet. Scores appear here the moment a student finishes.</p>'; return; }
+  const all = rank(rows); const top = all[0];
+  board.innerHTML = `<section class="champ"><div class="lbl">Overall champion · ${finished(all.length)}</div><div class="who">${nm(top)}</div>
+      <div class="meta">${pw(top)} · ${one ? 'period ' + top.period : who(top)} · <span class="score">${fmt(top.score)}</span></div></section>
+    ${ticker(all)}${periods(all)}${powers(all)}${outcomes(all)}`;
+}
+const fail = e => { live.textContent = 'Not connected'; live.classList.add('off'); board.innerHTML = `<p class="msg">The leaderboard couldn’t load. ${esc(e && e.message ? e.message : '')}</p>`; };
+watchScores(rows => { live.textContent = 'Live'; live.classList.remove('off'); render(rows); }, fail).catch(fail);
+</script>
+</body>
+</html>

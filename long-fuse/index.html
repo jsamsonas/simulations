@@ -141,6 +141,8 @@ tr.me td{background:color-mix(in srgb,var(--gold) 14%,transparent);font-weight:6
 .choice span{font-size:12.5px;color:var(--muted)}
 label.chk{display:flex;gap:9px;align-items:flex-start;font-size:14px}
 label.chk input{margin-top:3px}
+main a{color:var(--accent);text-underline-offset:2px}
+input[type=text],select{font:inherit;padding:7px 9px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);color:var(--ink)}
 .map{margin:0;display:flex;flex-direction:column;gap:6px}
 .map svg{width:100%;height:auto;display:block;border-radius:4px}
 .map figcaption{font-size:12.5px;color:var(--muted)}
@@ -170,6 +172,8 @@ label.chk input{margin-top:3px}
 <div class="statusbar" id="statusbar" hidden><div class="wrap" id="statusInner"></div></div>
 <main><div class="wrap" id="app"></div></main>
 
+<script>window.LB_GAME = { collection: 'longFuse', teachers: { sam: 'Mr. Sam' } };</script>
+<script src="../shared/lb-kit.js"></script>
 <script>
 // ===== The Long Fuse engine =====
 const LF = (() => {
@@ -736,17 +740,36 @@ function renderSetup() {
   app.innerHTML = `<div class="stack fade" style="max-width:900px">
     <h1>Europe at Peace, 1890</h1>
     <p class="intro">No Great Power wanted a world war. Yet in August 1914 they all went to war, and nine or ten million soldiers would die. In this game you become the foreign minister of one Great Power, from Bismarck’s fall in 1890 to the July Crisis of 1914. You will make alliances, build armies and fleets, face down rivals or compromise with them, and try to keep your government in office. The other four powers are run by the computer and behave as they really did, unless your choices give them reason to act differently.</p>
+    ${LBKit.playerPanel()}
     <div class="panel"><span class="lbl">Choose your power</span>
       <div class="choices">${IDS.map(id => `<button class="choice" style="--pc:var(--p-${id})" data-power="${id}" aria-pressed="${setup.me === id}"><b>${P[id].name}</b><span>${P[id].blurb}</span></button>`).join('')}</div>
-      <label class="chk"><input type="checkbox" id="desk" ${setup.desk ? 'checked' : ''}><span><b>Show the teacher’s desk each round.</b> <span class="muted">Before each round’s results, choose or accept the events. Leave this off when playing on your own.</span></span></label>
+      <label class="chk"><input type="checkbox" id="desk" ${setup.desk ? 'checked' : ''}><span><b>Show the teacher’s desk each round.</b> <span class="muted">Before each round’s results, choose or accept the events. Leave this off when playing on your own. Games played with the teacher’s desk don’t count for the leaderboard.</span></span></label>
       <div class="row"><button class="btn" id="startBtn">Take office</button><span class="muted small">Your progress saves in this browser.</span></div>
     </div></div>`;
 }
 function startGame() {
-  G = { stage: 'intro', yi: 0, me: setup.me, desk: setup.desk, W: LF.newWorld(), history: [], rounds: [], choice: {}, B: { army: 0, navy: 0 }, cond: null, J: [], jstep: 0, secTrack: {} };
+  const player = LBKit.readPlayer();
+  if (typeof player === 'string') { renderSetup(); showAlert(); return; }
+  G = { stage: 'intro', yi: 0, me: setup.me, desk: setup.desk, player, posted: null, W: LF.newWorld(), history: [], rounds: [], choice: {}, B: { army: 0, navy: 0 }, cond: null, J: [], jstep: 0, secTrack: {} };
   for (const id of IDS) G.secTrack[id] = [LF.security(G.W, id)];
   G.W.Ttrack = [LF.tension(G.W)];
   save(); render();
+}
+function showAlert() { const el = app.querySelector('[role=alert]'); if (el) el.scrollIntoView({ block: 'center' }); }
+// Games started before the leaderboard existed: ask for the student's name before the next decision, while the score is still unknown.
+const needsName = () => G && !('player' in G) && !G.desk && G.stage !== 'end';
+function renderWho() {
+  app.innerHTML = `<div class="stack fade" style="max-width:900px">
+    <div class="yearhead"><span class="era">${P[G.me].name} · Round ${Math.min(G.yi + 1, 6)} of 6</span><h1>The Long Fuse has a leaderboard</h1></div>
+    <p class="intro">Add your name to put this game on the class leaderboard. Your game is saved right where you left off.</p>
+    ${LBKit.playerPanel()}
+    <div class="footer-actions"><button class="btn" id="whoBtn">Continue my game</button></div>
+  </div>`;
+}
+function saveWho() {
+  const player = LBKit.readPlayer();
+  if (typeof player === 'string') { renderWho(); showAlert(); return; }
+  G.player = player; G.posted = null; save(); render(); window.scrollTo(0, 0);
 }
 function voteBar(id) {
   const w = P[id].w;
@@ -1001,6 +1024,41 @@ const OUTCOME = {
   local: { h: 'A third Balkan war', grade: 'B', text: 'Austria-Hungary fought Serbia, but the other powers held back, as they had during the Balkan Wars of 1912–13. This is an alternate history. The alliances, war plans, and arms race all remained. Would the next crisis end the same way?' },
   peace: { h: 'Peace, for now', grade: 'A', text: 'The powers settled the crisis at the conference table. This is an alternate history, and a rare one: in this game, keeping the peace usually takes restraint from several powers at once, built up over many years.' },
 };
+// ---------- leaderboard ----------
+// Each report-card grade becomes 0–100 points that line up with the letter (A = 90s, B = 80s, C = 70s,
+// D = 60s, F below 60), so close games don't tie. Keeping the peace counts twice.
+function peacePoints(out) {
+  const f = out.fuse, c = v => Math.max(0, Math.min(1, v));
+  if (out.kind === 'peace') return 90 + 10 * c((40 - f) / 20);
+  if (out.kind === 'local') return 80 + 9.9 * c((70 - f) / 30);
+  if (out.kind === 'continental') return 60 + 9.9 * c((100 - f) / 42);
+  return 59.9 * c((100 - f) / 42);
+}
+function lbScore() {
+  const id = G.me, p = G.W.P[id], H = G.history; const pts = LBKit.points;
+  const avgT = G.W.Ttrack.slice(0, -1).reduce((s, x) => s + x, 0) / (G.W.Ttrack.length - 1);
+  const parts = [
+    ['Keeping the peace (counts twice)', 2, peacePoints(G.out)],
+    ['Security', 1, pts(LF.security(G.W, id), [75, 62, 50, 38], 0, 100)],
+    ['Prestige', 1, pts(p.prestige, [70, 58, 46, 34], 0, 100)],
+    ['Calming Europe', 1, pts(100 - avgT, [65, 58, 50, 42], 20, 85)],
+    ['Staying in office', 1, LBKit.electionPoints(H.filter(h => h.won).length)],
+  ].map(([k, w, v]) => [k, w, Math.round(v * 10) / 10]);
+  const score = Math.round(parts.reduce((s, [, w, v]) => s + w * v, 0) / parts.reduce((s, [, w]) => s + w, 0) * 10) / 10;
+  return { score, parts: parts.map(([k, , v]) => [k, v]) };
+}
+function lbRefresh() { const el = $('#lbPanel'); if (el && G && G.stage === 'end') el.innerHTML = LBKit.endPanel(G, lbScore()); }
+async function lbPost() {
+  if (!G || !G.player || G.desk || (G.posted && ['posted', 'already', 'sending'].includes(G.posted.status))) return;
+  G.posted = { status: 'sending' };
+  const r = lbScore();
+  try {
+    const lb = await import('./lb.js');
+    G.posted = await lb.postScore(G.player, { power: G.me, outcome: G.out.kind, score: r.score, parts: r.parts.map(x => x[1]) });
+  } catch (e) { G.posted = { status: 'error', msg: e && e.message ? e.message : 'no connection' }; }
+  save(); lbRefresh();
+}
+
 function renderEnd() {
   const id = G.me; const out = G.out; const O = OUTCOME[out.kind]; const H = G.history; const p = G.W.P[id];
   const wins = H.filter(h => h.won).length; const avgT = G.W.Ttrack.slice(0, -1).reduce((s, x) => s + x, 0) / (G.W.Ttrack.length - 1);
@@ -1018,11 +1076,13 @@ function renderEnd() {
   app.innerHTML = `<div class="stack fade">
     <div class="yearhead"><span class="era">August 1914 · Final report</span><h1>${O.h}</h1></div>
     <p class="intro">${O.text}</p>
+    <div id="lbPanel">${LBKit.endPanel(G, lbScore())}</div>
     ${whyBox(H[H.length - 1], H.length > 1 ? H[H.length - 2].support : null, P[id].w, f => fn(f, id))}
     <div class="grid even">
       <div class="panel"><h2>How July unfolded</h2>${fuseBar(out.fuse)}<p class="small">The crisis began with the fuse at <b>${R(LF.fuseBase(G.W))}</b> and ended at <b>${R(out.fuse)}</b>.${out.belgium ? ' Germany’s war plan sent its armies through neutral Belgium.' : ''}</p>${log}</div>
       <div class="stack">
-        <div class="panel"><h2>Report card</h2><div class="grades">${grades.map(([k, g, why]) => `<div class="grade"><span class="lbl">${k}</span><b class="g-${g}">${g}</b><span class="small muted">${why}</span></div>`).join('')}</div></div>
+        <div class="panel"><h2>Report card</h2><div class="grades">${grades.map(([k, g, why]) => `<div class="grade"><span class="lbl">${k}</span><b class="g-${g}">${g}</b><span class="small muted">${why}</span></div>`).join('')}</div>
+          <p class="small muted">Your leaderboard score averages these five grades, with Keeping the peace counted twice. Some powers had far more power to stop the war than others, so the leaderboard also ranks players against others who led the same power.</p></div>
         <div class="panel chart"><h2>Europe’s tension, and the fuse</h2>${lineChart([{ v: T, color: 'var(--red)', w: 3 }], labels.slice(0, T.length), v => v, 'Tension by round')}<p class="small muted">The last point is the July fuse.</p></div>
       </div>
     </div>
@@ -1049,16 +1109,18 @@ function renderEnd() {
 function render() {
   renderChrome();
   if (!G) return renderSetup();
+  if (needsName()) return renderWho();
   if (G.stage === 'intro') return renderIntro();
   if (G.stage === 'plan') return renderPlan();
   if (G.stage === 'desk') return renderDesk();
   if (G.stage === 'results') return renderResults();
   if (G.stage === 'july') return renderJuly();
-  if (G.stage === 'end') return renderEnd();
+  if (G.stage === 'end') { renderEnd(); lbPost(); }
 }
 let confirmArmed = 0;
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (LBKit.handleClick(b, renderSetup)) return;
   if (b.dataset.power) { setup.me = b.dataset.power; setup.desk = $('#desk').checked; renderSetup(); return; }
   if (b.dataset.slot) { G.choice[b.dataset.slot] = b.dataset.opt; b.parentElement.querySelectorAll('.opt').forEach(x => x.setAttribute('aria-pressed', x === b)); save(); if (b.dataset.slot === 'july') { const jb = $('#julyBtn'); if (jb) jb.disabled = false; } else updateAdopt(); return; }
   if (b.dataset.arm) { G.B[b.dataset.arm] = +b.dataset.v; b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); save(); updateAdopt(); return; }
@@ -1071,6 +1133,8 @@ document.addEventListener('click', e => {
     case 'revealBtn': reveal(); break;
     case 'nextBtn': nextRound(); break;
     case 'julyBtn': julyNext(); break;
+    case 'whoBtn': saveWho(); break;
+    case 'lbRetry': G.posted = null; lbPost(); lbRefresh(); break;
     case 'restartBtn2': G = null; try { localStorage.removeItem(KEY); } catch (e) {} render(); window.scrollTo(0, 0); break;
     case 'restartBtn':
       if (Date.now() - confirmArmed < 4000) { G = null; try { localStorage.removeItem(KEY); } catch (e) {} render(); }
@@ -1078,6 +1142,7 @@ document.addEventListener('click', e => {
       break;
   }
 });
+document.addEventListener('input', e => { LBKit.handleInput(e.target); });
 document.addEventListener('change', e => {
   if (G && G.stage === 'desk' && e.target.dataset.ev) { const id = e.target.dataset.ev; G.cond.events = e.target.checked ? [...new Set([...G.cond.events, id])] : G.cond.events.filter(x => x !== id); save(); updateDeskPreview(); }
 });
