@@ -108,6 +108,10 @@ table.grid .money{max-width:none}
 .chk.good{background:var(--accent-soft);color:var(--ok)}
 .chk.warn{background:var(--warn-soft);color:#5b3a00;border-left:4px solid var(--warn)}
 .chk.warn textarea{margin-top:8px;min-height:60px}
+textarea.summary{min-height:340px;font:13.5px/1.5 ui-monospace,"SF Mono",Menlo,Consolas,monospace;background:#fbfaf6}
+.tools-link{display:block;margin:16px 6px 2px;background:none;border:0;padding:0;font:inherit;font-size:12.5px;color:var(--muted);text-decoration:underline;cursor:pointer}
+.tool-row{display:flex;gap:8px;margin:6px 0 14px}.tool-row select{flex:1}
+.overlay .card.tools{max-width:560px;width:100%;max-height:90vh;overflow:auto}
 .chk.warn .ok{font-size:13px;color:var(--ok);font-weight:600}
 #budget{padding:16px}
 #budget h2{font-size:18px;margin-bottom:10px}
@@ -179,7 +183,7 @@ setTimeout(function(){
   var m=document.getElementById('main'); if(!m) return;
   var why = !d.started
     ? '<p><b>The page’s program didn’t start.</b>'+(d.error?' ('+d.error.replace(/[<>&]/g,'')+')':'')+'</p><p>Teacher: the copy of <b>day-in-the-life/index.html</b> on GitHub may be cut off. Its last line must be <code>&lt;/html&gt;</code>. Upload the whole file again.</p>'
-    : '<p><b>The database hasn’t answered yet.</b> Check your internet connection and try again.</p><p>Teacher: if this keeps happening on school devices, ask IT to make sure the web filter allows <b>gstatic.com</b>, <b>firestore.googleapis.com</b> and <b>identitytoolkit.googleapis.com</b>.</p>';
+    : '<p><b>Something went wrong while loading.</b>'+(d.error?' ('+d.error.replace(/[<>&]/g,'')+')':'')+' Reload the page to try again.</p>';
   m.innerHTML='<div class="panel card"><h2>Still loading…</h2>'+why+'<p><a class="btn" href="javascript:location.reload()">Try again</a></p></div>';
 }, 20000);
 </script>
@@ -281,24 +285,21 @@ const TARGET = {giving:10,saving:5,housing:25,transport:10,debt:8,internet:2,hou
   fitness:1,subs:1,clothing:5,ent:8,travel:3,invest:15,gifts:4,pets:1};
 
 /* =====================================================================
-   Server bridge: Firebase (ditl.js) on the class website; a browser-only preview anywhere else
+   Saving: work is kept in this browser (no sign-in). Students turn in the summary at the end through Canvas.
    ===================================================================== */
-const ON_SITE = /(^|\.)(web\.app|firebaseapp\.com)$/.test(location.hostname);
-// Shows "Sign in with Google" in #main if needed; resolves to the Firebase API, or null for the preview.
-const BACKEND = import('./ditl.js')
-  .then(m => { window.DITL = m; return m.start(document.getElementById('main'), { hide: ['#nav', '#budget'] }); })
-  .then(api => { window.DITL_LIVE = !!api; return api; })
-  .catch(e => { if (ON_SITE) throw e; console.warn('Preview mode:', e); return null; });
+const STORE_KEY = 'ditl_saved_work';
+const DEFAULT_PERIODS = ['Period 1','Period 2','Period 3','Period 4','Period 5','Period 6','Period 7','Period 8'];
 const MOCK_RULES = {career:{sides:12,count:3,distinct:true},city:{sides:12,count:3,distinct:true},
   roommates:{sides:6,count:1,reroll:[6]},usedCar:{sides:4,count:1},debt:{sides:4,count:1},
   furniture:{sides:4,count:1,reroll:[4]},clothing:{sides:4,count:1,reroll:[4]},invest:{sides:4,count:1}};
 let memStore = {};
-function mockGet(){ try{ return JSON.parse(localStorage.getItem('ditl_preview')||'{}'); }catch(e){ return memStore; } }
-function mockPut(d){ memStore=d; try{ localStorage.setItem('ditl_preview',JSON.stringify(d)); }catch(e){} }
+function mockGet(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)||'{}'); }catch(e){ return memStore; } }
+function mockPut(d){ memStore=d;
+  try{ localStorage.setItem(STORE_KEY,JSON.stringify(d)); }
+  catch(e){ throw new Error('this browser isn’t letting the page save, so finish today or keep this tab open'); } }
 const MOCK = {
-  loadStudent(){ const d=mockGet(), base={email:'preview@school.example',periods:['Period 1','Period 2','Period 3','Period 4','Period 5','Period 6','Period 7','Period 8']};
-    if(!d.code) return Object.assign(base,{needCode:true});
-    return Object.assign(base,{state:d.state||null, rolls:d.rolls||{}, cls:{code:d.code,name:'Preview class'}, term:'Preview class'}); },
+  loadStudent(){ const d=mockGet();
+    return {email:'',periods:DEFAULT_PERIODS,state:d.state||null,rolls:d.rolls||{}}; },
   joinClass(code){ code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,''); if(code.length<4) throw new Error('That code wasn’t found. Check it with your teacher (letters and numbers only).');
     const d=mockGet(); if(d.code!==code){ d.state=null; d.rolls={}; } d.code=code; mockPut(d); return MOCK.loadStudent(); },
   saveStudent(js){ const d=mockGet(); d.state=JSON.parse(js); mockPut(d); return {savedAt:new Date().toISOString()}; },
@@ -312,8 +313,7 @@ const MOCK = {
     return d.rolls[key]; }
 };
 function call(fn,...args){
-  return BACKEND.then(api => api ? api[fn](...args)
-    : new Promise((res,rej)=>setTimeout(()=>{ try{ res(MOCK[fn](...args)); }catch(e){ rej(e); } },150)));
+  return new Promise((res,rej)=>setTimeout(()=>{ try{ res(MOCK[fn](...args)); }catch(e){ rej(e); } },0));
 }
 
 /* =====================================================================
@@ -459,7 +459,7 @@ function rollPanel(key,title,rows){
       ? `<span class="rolled">${multi?'Your options':(ks.length>1?'Using':'You rolled')}: ${r.join(', ')}</span>`
       : `<button class="btn roll" data-act="roll" data-key="${key}"><span class="die">🎲</span> Roll the dice</button>`}</div>
     <ol class="dice-table">${rows.map(([v,t])=>`<li class="${r&&r.includes(v)?'hit':''}"><span>${v}</span>${esc(t)}</li>`).join('')}</ol>
-    ${r?'':'<p class="small">Rolls are final and are recorded for your teacher.</p>'}`;
+    ${r?'':'<p class="small">Rolls are final. They’re listed in the summary you turn in.</p>'}`;
   if(ks.length>1 && !multi){
     S.rollPick=S.rollPick||{}; if(!ks.includes(S.rollPick[key])) S.rollPick[key]=rollPickKey(key);
     const label=v=>{ const row=rows.find(x=>x[0]===v); return row?row[1]:String(v); };
@@ -1444,7 +1444,9 @@ function renderNav(){
         <span class="ico">${isDone?'✓':locked?'🔒':(s.round<4?s.n:'★')}</span>${esc(s.title)}</button>`; });
   });
   if(max>=STEPS.length) h+=`<div class="nav-rt">Done</div><button class="nav-step ${S.cur>=STEPS.length?'active':''}" data-act="goto" data-i="${STEPS.length}"><span class="ico">🎉</span>Summary</button>`;
+  h+=`<button type="button" class="tools-link" data-act="tools">Teacher tools</button>`;
   $('#nav').innerHTML=h;
+  $('#who').textContent=S.name?S.name+(S.period?' · '+S.period:''):'';
 }
 
 function renderBudget(){
@@ -1492,17 +1494,149 @@ function welcome(){
   const inp=(k,label,ac)=>`<label class="field"><span class="lbl">${label}</span><input type="text" autocomplete="${ac}" data-k="_draft.${k}" value="${esc(d[k])}"></label>`;
   return `<div class="panel card welcome">${editing?'':gradBanner()}<div class="eyebrow">${editing?'Your info':'Welcome'}${TERM?' · '+esc(TERM):''}</div>
     <h2>${editing?'Update your name or class period':S.name?'Tell us your class period':'Ready to live on your own?'}</h2>
-    ${editing?'<p class="lead">Your teacher uses this to put you in the right gradebook section.</p>':`<p class="lead">In this simulation, you've just graduated from college or trade school and you're beginning your life as a working young professional in the real world. Over the next few days you'll choose a career, accept a job offer in a new city, earn your first paycheck, and build a budget for everything you need and want, without going broke.</p><p class="small" style="margin-top:-8px">Your work saves automatically, so you can pick up where you left off any day.</p>`}
+    ${editing?'<p class="lead">Your name and class period go at the top of the summary you turn in on Canvas.</p>':`<p class="lead">In this simulation, you've just graduated from college or trade school and you're beginning your life as a working young professional in the real world. Over the next few days you'll choose a career, accept a job offer in a new city, earn your first paycheck, and build a budget for everything you need and want, without going broke.</p><p class="small" style="margin-top:-8px">Your work saves automatically in this browser, so you can pick up where you left off any day. Use the same Chromebook each time. At the end, you’ll copy a summary and paste it into Canvas.</p>`}
     <div class="two">${inp('first','First name','given-name')}${inp('last','Last name','family-name')}</div>
     <label class="field"><span class="lbl">Class period</span><select data-k="_draft.period"><option value="">Choose…</option>${PERIODS.map(p=>`<option ${p===d.period?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
-    <p class="small">Signed in as ${esc(email)}${CLASS.code?` · Class code ${esc(CLASS.code)}${editing?' · <button type="button" class="linkbtn" data-act="changeClass">Change class code</button>':''}`:''}</p>
     <div class="actions">${editing?'<button class="btn ghost" data-act="cancelInfo">Cancel</button>':'<span></span>'}<button class="btn" data-act="start">${editing?'Save':S.name?'Continue →':'Start the simulation →'}</button></div></div>`;
 }
 
 function finished(){
   return `<div class="panel card"><div class="eyebrow">All done</div><h2>Nice work, ${esc(S.first||S.name.split(' ')[0])}!</h2>
-    <p class="lead">Your simulation and reflection have been submitted to your teacher. You can still go back and review any step.</p>
-    ${facts([['Career',esc(careerName())],['City',esc(C.city)],['Take-home pay',$$(C.net)],['Final monthly balance',`<span class="${C.final<0?'neg':''}">${$$(C.final)}</span>`]])}</div>`;
+    ${facts([['Career',esc(careerName())],['City',esc(C.city)],['Take-home pay',$$(C.net)],['Final monthly balance',`<span class="${C.final<0?'neg':''}">${$$(C.final)}</span>`]])}
+    <div class="eyebrow" style="margin-top:22px">For your Canvas assignment</div>
+    <h3 style="margin-top:4px">Your summary</h3>
+    <p class="lead" style="margin-bottom:10px">Copy your summary and paste it into the Canvas assignment. If you go back and change anything, copy it again.</p>
+    <textarea class="summary" id="sum" readonly aria-label="Summary for Canvas">${esc(canvasReport())}</textarea>
+    <div class="actions"><span class="small" id="copyStatus" role="status"></span><button class="btn" type="button" data-act="copySummary">Copy summary</button></div></div>`;
+}
+
+/* ---------------- Summary for Canvas ---------------- */
+const ROLL_NAMES = [['career','Career'],['city','City'],['roommates','Roommates'],['usedCar','Used car'],['debt','Student loans'],
+  ['furniture','Furniture'],['clothing','Clothing'],['invest','Retirement plan']];
+const NEED_KEYS = ['giving','saving','housing','transport','debt','internet','houseNeeds','groceries','invest'];
+const plain=h=>String(h==null?'':h).replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+function canvasReport(){
+  const c=calc(), sm=summary(), L=[], t=v=>String(v==null?'':v).trim();
+  const line=(k,l)=>`  ${l}: ${fmt(c[k])} (${fmt(c.pct[k],'pct')})`;
+  const done=S.secAt&&S.secAt[4], when=new Date(done||Date.now()).toLocaleString([], {dateStyle:'long',timeStyle:'short'});
+  L.push('DAY IN THE LIFE SIMULATION', `Student: ${t(S.first)} ${t(S.last)}`, `Class period: ${t(S.period)}`,
+    `${done?'Finished':'Copied'}: ${when}`, `Steps completed: ${sm.stepsDone} of ${sm.stepsTotal}`, '');
+  L.push('CAREER AND CITY');
+  L.push(`Career: ${careerName()||'—'}${S.r1.careerMode==='roll'?' (rolled the Dice of Destiny)':''}`);
+  [['url1','sal1'],['url2','sal2']].forEach(([u,v],i)=>L.push(`  Salary source ${i+1}: ${fmt(n(S.r1[v]))} — ${t(S.r1[u])||'no link'}`));
+  L.push(`Starting salary (average): ${fmt(c.gross)} a year, ${fmt(c.grossMonthly)} a month`);
+  L.push(`City: ${c.city||'—'}`);
+  if(S.rolls.city) allRolled('city').forEach(v=>{ const ci=CITIES[v-1], inc=n(get('r1.cityInfo.c'+v+'.income'));
+    L.push(`  Option: ${ci} — median household income ${fmt(inc)}`); });
+  if(t(S.r1.rationale)) L.push(`Why I chose it: ${t(S.r1.rationale)}`);
+  L.push('', 'MONTHLY BUDGET');
+  L.push(`Take-home pay: ${fmt(c.net)}${c.netRatio!=null?` (${fmt(c.netRatio,'pct')} of gross monthly pay)`:''}`);
+  if(R('roommates')) L.push(`Roommates: ${c.roommates}`);
+  L.push('Needs:'); NEED_KEYS.forEach(k=>L.push(line(k,CATS.find(x=>x[0]===k)[1])));
+  L.push('Wants:'); CATS.filter(([k])=>!NEED_KEYS.includes(k)).forEach(([k,l])=>L.push(line(k,l)));
+  L.push(`Left over: ${fmt(c.final)}`);
+  const rule=(ok,label,v)=>`  ${ok?'Yes':'No'} — ${label}${v!=null?` (${fmt(v,'pct')})`:''}`;
+  L.push('', `BUDGET RULES MET: ${sm.rulesMet} of 4`,
+    rule(c.pct.housing!=null&&c.pct.housing<=25.05,'Housing at or under 25% of take-home',c.pct.housing),
+    rule(c.pct.transport!=null&&c.pct.transport<=10.05,'Transportation at or under 10%',c.pct.transport),
+    rule(c.pct.debt!=null&&c.pct.debt<=8,'Debt at or under 8%',c.pct.debt),
+    rule(!!(S.done.balance&&c.final!=null&&Math.abs(c.final)<=1),'Budget balanced to $0',null));
+  L.push('', `MATH CHECKS RIGHT ON THE FIRST TRY: ${sm.mathFirstTry} of ${sm.mathDone}`);
+  const rolls=ROLL_NAMES.filter(([k])=>rollKeys(k).length);
+  if(rolls.length){ L.push('', 'DICE ROLLS');
+    rolls.forEach(([k,l])=>{ const g=rollGranted(k); L.push(`  ${l}: ${rollKeys(k).map(x=>S.rolls[x].join(', ')).join(' then ')}${g?` (${g} extra roll${g>1?'s':''} from the teacher)`:''}`); }); }
+  const flags=[].concat(...Object.values(S.flagLog||{}));
+  if(flags.length){ L.push('', `REALITY CHECKS I EXPLAINED (${flags.length})`);
+    flags.forEach(f=>{ L.push(`  [${f.step}] ${plain(f.msg)}`, `  My explanation: ${t(f.why)}`); }); }
+  const r=S.refl||{};
+  L.push('', 'REFLECTION',
+    '1. What was realistic about this simulation? What was not so realistic?', t(r.q1)||'—', '',
+    '2. What did you learn about the potential of living on your own?', t(r.q2)||'—', '',
+    '3. What did you learn about yourself?', t(r.q3)||'—', '',
+    '4. Two personal finance habits I will start developing now:', `  ${t(r.h1)||'—'}`, `  ${t(r.h2)||'—'}`, '',
+    '5. Dave Ramsey’s 7 Baby Steps:');
+  [1,2,3,4,5,6,7].forEach(i=>L.push(`  ${i}) ${t(r['bs'+i])||'—'}`));
+  const tlog=(S.teacher&&S.teacher.log)||[];
+  if(tlog.length){ L.push('', 'CHANGES MADE BY THE TEACHER'); tlog.forEach(x=>L.push(`  ${new Date(x.at).toLocaleString([], {dateStyle:'short',timeStyle:'short'})}: ${x.what}`)); }
+  return L.join('\n');
+}
+function copySummary(){
+  const report=canvasReport(), st=$('#copyStatus'), ta=$('#sum');
+  const done=ok=>{ st.textContent = ok ? 'Copied. Paste it into your Canvas assignment.' : 'The text is selected. Press Ctrl+C to copy it.'; };
+  const fallback=()=>{ ta.focus(); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(e){} done(ok); };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(report).then(()=>done(true),fallback); else fallback();
+}
+
+/* ---------------- Teacher tools (on the student's device, unlocked with the teacher code) ---------------- */
+// SHA-256 of the teacher code, so the code itself isn't in the page. To change the code, ask for a new fingerprint.
+const TEACHER_CODE_SHA256 = '0cc737e5dee66975ff5b6081d6161ca264aeb7635e572751e51dc3944ef2edeb';
+const ROLL_STEP = {career:'career',city:'city',roommates:'housing',usedCar:'transport',debt:'debt',furniture:'houseNeeds',clothing:'clothing',invest:'invest'};
+let toolsOpen=false, toolsUnlocked=false, toolsErr='';
+async function sha256(s){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
+function stepIndex(id){ return STEPS.findIndex(s=>s.id===id); }
+function reopenFrom(i,andLater){
+  S.done=S.done||{}; S.secAt=S.secAt||{};
+  STEPS.forEach((s,j)=>{ if(j===i||(andLater&&j>i)){ delete S.done[s.id]; delete S.secAt[s.round]; } });
+  S.cur=i; lastCheck=null;
+}
+function teacherLog(what){ S.teacher=S.teacher||{}; S.teacher.log=S.teacher.log||[]; S.teacher.log.push({at:new Date().toISOString(),what}); }
+function renderTools(){
+  let box=document.getElementById('tools');
+  if(!toolsOpen){ if(box) box.remove(); return; }
+  if(!box){ box=document.createElement('div'); box.id='tools'; box.className='overlay'; document.body.appendChild(box); }
+  const rolled=ROLL_NAMES.filter(([k])=>rollKeys(k).length);
+  box.innerHTML=`<div class="panel card tools" role="dialog" aria-labelledby="toolsh"><h2 id="toolsh">Teacher tools</h2>
+    ${!toolsUnlocked?`<p class="lead">For your teacher only. Changes stay on this device and are listed in the student’s Canvas summary.</p>
+      <label class="field"><span class="lbl">Teacher code</span><input type="password" id="tcode" autocomplete="off" class="short"></label>
+      ${toolsErr?`<div class="chk req">${esc(toolsErr)}</div>`:''}
+      <div class="actions"><button class="btn ghost" type="button" data-act="toolsClose">Close</button><button class="btn" type="button" data-act="toolsUnlock">Unlock</button></div>`
+    :`<p class="small" style="margin-top:0">Each change is saved right away and added to the student’s summary.</p>
+      <h3>Give an extra dice roll</h3><p class="small">The student rolls again at that step and chooses which result to keep (for career and city, the new roll adds more options).</p>
+      <div class="tool-row"><select id="tGrant" aria-label="Which roll">${ROLL_NAMES.map(([k,l])=>`<option value="${k}" ${k==='roommates'?'selected':''}>${l}</option>`).join('')}</select><button class="btn" type="button" data-act="toolGrant">Give roll</button></div>
+      <h3>Salary research</h3>
+      <div class="tool-row"><button class="btn ${S.teacher&&S.teacher.salaryOK?'ghost':''}" type="button" data-act="toolSalary">${S.teacher&&S.teacher.salaryOK?'Remove salary approval':'Approve this student’s salary'}</button></div>
+      <h3>Send the student back to one step</h3>
+      <div class="tool-row"><select id="tStep" aria-label="Which step">${STEPS.map((s,i)=>`<option value="${i}">${s.round<4?'R'+s.round+' · ':''}${esc(s.title)}</option>`).join('')}</select><button class="btn" type="button" data-act="toolReopen">Reopen</button></div>
+      <h3>Clear a dice roll</h3><p class="small">The student rolls again; that step and every later step reopen.</p>
+      <div class="tool-row"><select id="tClear" aria-label="Which roll" ${rolled.length?'':'disabled'}>${rolled.length?rolled.map(([k,l])=>`<option value="${k}">${l}</option>`).join(''):'<option>No rolls yet</option>'}</select><button class="btn" type="button" data-act="toolClear" ${rolled.length?'':'disabled'}>Clear roll</button></div>
+      <h3>Start over</h3><p class="small">Erases everything on this device: work, dice rolls and answers.</p>
+      <div class="tool-row"><button class="btn" type="button" data-act="toolReset" style="background:var(--err)">Erase and start over</button></div>
+      <div class="actions"><span></span><button class="btn" type="button" data-act="toolsClose">Done</button></div>`}</div>`;
+  const inp=document.getElementById('tcode'); if(inp){ inp.focus(); inp.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); unlockTools(); } }; }
+}
+async function unlockTools(){
+  const v=(document.getElementById('tcode')||{}).value||'';
+  let ok=false; try{ ok=(await sha256(v.trim().toLowerCase()))===TEACHER_CODE_SHA256; }catch(e){ ok=false; }
+  toolsUnlocked=ok; toolsErr=ok?'':'That code isn’t right.'; renderTools();
+}
+function toolAction(act,btn){
+  if(act==='toolsClose'){ toolsOpen=false; toolsUnlocked=false; toolsErr=''; renderTools(); return; }
+  if(act==='toolsUnlock'){ unlockTools(); return; }
+  if(!toolsUnlocked) return;
+  let msg='';
+  if(act==='toolGrant'){ const k=$('#tGrant').value, l=ROLL_NAMES.find(x=>x[0]===k)[1];
+    S.teacher=S.teacher||{}; S.teacher.extraRolls=S.teacher.extraRolls||{}; S.teacher.extraRolls[k]=(S.teacher.extraRolls[k]||0)+1;
+    const i=stepIndex(ROLL_STEP[k]); if(S.done[ROLL_STEP[k]]) reopenFrom(i,false);
+    msg=`Gave an extra ${l.toLowerCase()} roll; the student rolls again at “${STEPS[i].title}”`; }
+  else if(act==='toolSalary'){ S.teacher=S.teacher||{}; S.teacher.salaryOK=!S.teacher.salaryOK; msg=S.teacher.salaryOK?'Approved the salary research':'Removed the salary approval'; }
+  else if(act==='toolReopen'){ const i=+$('#tStep').value; reopenFrom(i,false); msg=`Reopened “${STEPS[i].title}”`; }
+  else if(act==='toolClear'){
+    if(!btn.dataset.armed){ btn.dataset.armed='1'; btn.textContent='Click again to clear'; return; }
+    const k=$('#tClear').value, l=ROLL_NAMES.find(x=>x[0]===k)[1];
+    Object.keys(S.rolls).forEach(x=>{ if(x.split('#')[0]===k) delete S.rolls[x]; });
+    const d=mockGet(); if(d.rolls) Object.keys(d.rolls).forEach(x=>{ if(x.split('#')[0]===k) delete d.rolls[x]; }); try{ mockPut(d); }catch(e){}
+    if(S.rollPick) delete S.rollPick[k];
+    if(S.teacher&&S.teacher.extraRolls) delete S.teacher.extraRolls[k];
+    const i=stepIndex(ROLL_STEP[k]); reopenFrom(i,true);
+    if(k==='career') delete S.r1.careerPick;
+    if(k==='city'){ delete S.r1.cityPick; S.r1.cityInfo={}; }
+    if(k==='roommates'){ delete S.r2.pick; delete S.r2.yourRent; delete S.r2.rmPick; }
+    msg=`Cleared the ${l.toLowerCase()} roll; the student rolls again at “${STEPS[i].title}”`; }
+  else if(act==='toolReset'){
+    if(!btn.dataset.armed){ btn.dataset.armed='1'; btn.textContent='Click again to erase everything'; return; }
+    try{ localStorage.removeItem(STORE_KEY); }catch(e){} memStore={};
+    S=fresh(); lastCheck=null; toolsOpen=false; toolsUnlocked=false; render(); renderTools(); window.scrollTo(0,0); toast('Erased. Starting over.'); return; }
+  if(msg){ teacherLog(msg); render(); saveNow(); renderTools(); toast(msg); }
 }
 
 /* =====================================================================
@@ -1522,7 +1656,7 @@ function runCheck(){
     S.flagLog[st.id]=warns.map(w=>({step:st.title,msg:w.msg,why:get('justify.'+w.id)}));
     lastCheck=null; S.cur=Math.min(S.cur+1,STEPS.length);
     render(); saveNow(); window.scrollTo({top:0,behavior:'smooth'});
-    toast(st.id==='reflect'?'Submitted! 🎉':'Step complete ✓');
+    toast(st.id==='reflect'?'Finished! Now copy your summary for Canvas 🎉':'Step complete ✓');
   } else {
     if(C.final!=null && C.final < -0.005 && (NO_NEG.includes(st.id)||st.id==='balance')) flashBroke();
     lastCheck={stepId:st.id,items:k.items};
@@ -1570,11 +1704,9 @@ document.addEventListener('click',e=>{
   else if(act==='join') doJoin(el);
   else if(act==='changeClass'){ S.joining=true; S.editInfo=false; S._draft={code:''}; render(); window.scrollTo(0,0); }
   else if(act==='cancelJoin'){ S.joining=false; delete S._draft; render(); }
-  else if(act==='signout'){
-    if(dirty&&!BLOCKED) saveNow();
-    const go=()=>window.DITL.signOut().then(()=>location.reload());
-    if(saving||dirty){ status('Saving before you sign out…'); setTimeout(go,1500); } else go();
-  }
+  else if(act==='copySummary') copySummary();
+  else if(act==='tools'){ toolsOpen=true; toolsErr=''; renderTools(); }
+  else if(act.indexOf('tool')===0) toolAction(act,el);
 });
 
 function teacherUpdated(){
@@ -1597,9 +1729,8 @@ function toast(msg){
 
 /* ---------------- Saving ---------------- */
 let saveTimer=null, saving=false, dirty=false;
-// Typing saves a few seconds after the student pauses, but no more than about three times a minute, so a class
-// stays inside the free database plan. Finishing a step, rolling or leaving the page saves right away.
-const SAVE_PAUSE=3000, SAVE_GAP=20000;
+// Saving to this browser is instant, so the page saves about a second after each change.
+const SAVE_PAUSE=1000, SAVE_GAP=0;
 let lastSaveAt=0, dirtySince=0;
 function status(msg,bad){ const s=$('#status'); s.textContent=msg; s.classList.toggle('bad',!!bad); }
 function scheduleSave(){
@@ -1619,12 +1750,12 @@ function saveNow(){
   const clean=Object.assign({},S); delete clean._draft; delete clean.editInfo; delete clean.joining;
   call('saveStudent',JSON.stringify(clean),summary()).then(()=>{
     saving=false;
-    status('All work saved ✓ '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}));
+    status('Saved on this device ✓ '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}));
     if(dirty) saveNow();
   }).catch(err=>{
     saving=false; dirty=true;
     if(/TEACHER_UPDATED/.test(String(err&&err.message||err))){ teacherUpdated(); return; }
-    status('Not saved — retrying… ('+(err&&err.message||'connection problem')+')',true);
+    status('Not saved: '+(err&&err.message||'unknown problem'),true);
     saveTimer=setTimeout(saveNow,8000);
   });
 }
@@ -1660,7 +1791,6 @@ function summary(){
 }
 
 /* ---------------- Start ---------------- */
-BACKEND.then(api=>{ if(!api) $('#previewBanner').innerHTML='<div class="preview">Preview mode — work is saved in this browser only. Open the simulation at sams-history.web.app/day-in-the-life/ to save to your class.</div>'; }, ()=>{});
 function applyLoad(d){
   email=d.email||''; PERIODS=d.periods||[];
   NEED_CODE=!!d.needCode; CLASS=d.cls||{code:'',name:''}; TERM=CLASS.name||'';
@@ -1672,16 +1802,14 @@ function applyLoad(d){
     if(cfg.otherSalary){ OTHER_SALARY_RANGE[0]=cfg.otherSalary[0]; OTHER_SALARY_RANGE[1]=cfg.otherSalary[1]; }
     if(cfg.cities) Object.keys(cfg.cities).forEach(c=>{ CITY[c]=Object.assign({},CITY[c]||{},cfg.cities[c]); });
   }
-  if(IS_TEACHER&&APP_URL&&!$('.tlink')) $('#who').insertAdjacentHTML('afterend',`<a class="tlink" href="${esc(APP_URL)}teacher/" target="_top">Teacher page</a>`);
-  $('#who').innerHTML=esc(email+(CLASS.name?' · '+CLASS.name:''))+(window.DITL_LIVE&&email?' · <button type="button" class="linkbtn" data-act="signout" style="color:inherit;font-size:13px">Sign out</button>':'');
   S=d.state?Object.assign(fresh(),d.state):fresh();
   S.rolls=Object.assign({},S.rolls||{},d.rolls||{});
   render();
-  status(S.name?'All work saved ✓':'');
+  status(S.name?'Saved on this device ✓':'');
   if(S.needsSync){ delete S.needsSync; saveNow(); }   // a teacher changed this work; refresh the gradebook
 }
 call('loadStudent').then(d=>{ if(window.__ditl) window.__ditl.loaded=true; applyLoad(d); }).catch(err=>{ if(window.__ditl) window.__ditl.loaded=true;
-  $('#main').innerHTML=`<div class="panel card"><h2>Couldn't load your work</h2><p>${esc(err&&err.message||err)}</p><p>Make sure you're signed in with your school Google account, then reload the page.</p></div>`;
+  $('#main').innerHTML=`<div class="panel card"><h2>Couldn't load your work</h2><p>${esc(err&&err.message||err)}</p><p>Reload the page to try again.</p></div>`;
 });
 </script>
 </body>
