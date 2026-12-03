@@ -398,6 +398,8 @@ function calc(){
   c.bonus = n(r3.balMisc)||0;   // Miscellaneous & extra spending money (whatever is left after wants)
   c.giftsDue = (n(r3.giftEach)||0)*2; c.gifts = n(r3.giftMonthly)||0;
   c.pets = n(r3.pets)||0;
+  // Lines the teacher set to $0 (Teacher tools) count as $0, whatever was typed.
+  CATS.forEach(([k])=>{ if(zeroed(k)) c[k]=0; });
   let cum=0; c.after={}; c.pct={};
   CATS.forEach(([k])=>{ cum+=c[k]; c.after[k] = c.net==null?null:net-cum; c.pct[k] = c.net ? c[k]/net*100 : null; });
   c.needs = ['giving','saving','housing','transport','debt','internet','houseNeeds','groceries','invest'].reduce((a,k)=>a+c[k],0);
@@ -1400,7 +1402,7 @@ function render(){
   const st=STEPS[S.cur];
   main.innerHTML=`<div class="panel card">${st.hero?st.hero():''}
     <div class="eyebrow">${ROUNDS[st.round]}${st.round<4?' · Step '+st.n:''}</div>
-    <h2>${st.title}</h2>${st.render()}
+    <h2>${st.title}</h2>${zeroed(st.id)?`<div class="callout">Your teacher set <b>${esc(catLabel(st.id))}</b> to $0 for you, so this step counts as $0 in your budget. Read through it, then click “Check my work & continue.”</div>`:''}${st.render()}
     <div id="checks">${renderChecks(st)}</div>
     <div class="actions">${S.cur>0?'<button class="btn ghost" data-act="back">← Back</button>':'<span></span>'}
       <button class="btn" data-act="check">${st.id==='reflect'?'Check & submit':'Check my work & continue →'}</button></div></div>`;
@@ -1517,7 +1519,7 @@ const NEED_KEYS = ['giving','saving','housing','transport','debt','internet','ho
 const plain=h=>String(h==null?'':h).replace(/<[^>]+>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
 function canvasReport(){
   const c=calc(), sm=summary(), L=[], t=v=>String(v==null?'':v).trim();
-  const line=(k,l)=>`  ${l}: ${fmt(c[k])} (${fmt(c.pct[k],'pct')})`;
+  const line=(k,l)=>`  ${l}: ${fmt(c[k])} (${fmt(c.pct[k],'pct')})${zeroed(k)?' (set to $0 by the teacher)':''}`;
   const done=S.secAt&&S.secAt[4], when=new Date(done||Date.now()).toLocaleString([], {dateStyle:'long',timeStyle:'short'});
   L.push('DAY IN THE LIFE SIMULATION', `Student: ${t(S.first)} ${t(S.last)}`, `Class period: ${t(S.period)}`,
     `${done?'Finished':'Copied'}: ${when}`, `Steps completed: ${sm.stepsDone} of ${sm.stepsTotal}`, '');
@@ -1574,6 +1576,14 @@ const ROLL_STEP = {career:'career',city:'city',roommates:'housing',usedCar:'tran
 let toolsOpen=false, toolsUnlocked=false, toolsErr='';
 async function sha256(s){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function stepIndex(id){ return STEPS.findIndex(s=>s.id===id); }
+// Budget lines a teacher can set to $0. Each has a step with the same id. (Miscellaneous is what's left over, so it isn't here.)
+const ZERO_CATS = CATS.filter(([k])=>k!=='bonus');
+function zeroed(k){ return !!(S.teacher&&S.teacher.zero&&S.teacher.zero[k]); }
+function catLabel(k){ const c=CATS.find(x=>x[0]===k); return c?c[1]:k; }
+// After a line changes, "Balance your budget" and the Reflection have to be done again (the answers are kept).
+function reopenBalance(){
+  ['balance','reflect'].forEach(id=>{ const i=stepIndex(id); if(S.done[id]){ delete S.done[id]; delete S.secAt[STEPS[i].round]; } });
+}
 function reopenFrom(i,andLater){
   S.done=S.done||{}; S.secAt=S.secAt||{};
   STEPS.forEach((s,j)=>{ if(j===i||(andLater&&j>i)){ delete S.done[s.id]; delete S.secAt[s.round]; } });
@@ -1593,6 +1603,9 @@ function renderTools(){
     :`<p class="small" style="margin-top:0">Each change is saved right away and added to the student’s summary.</p>
       <h3>Give an extra dice roll</h3><p class="small">The student rolls again at that step and chooses which result to keep (for career and city, the new roll adds more options).</p>
       <div class="tool-row"><select id="tGrant" aria-label="Which roll">${ROLL_NAMES.map(([k,l])=>`<option value="${k}" ${k==='roommates'?'selected':''}>${l}</option>`).join('')}</select><button class="btn" type="button" data-act="toolGrant">Give roll</button></div>
+      <h3>Set a budget line to $0</h3><p class="small">For a student who won’t pay for something (for example, living at home or having no car). The line counts as $0, and its step passes without its math checks. If the budget was already balanced, the student balances it again.</p>
+      ${ZERO_CATS.filter(([k])=>zeroed(k)).map(([k,l])=>`<div class="tool-row" style="align-items:center"><span style="flex:1"><b>${esc(l)}</b> is set to $0</span><button class="btn ghost" type="button" data-act="toolUnzero" data-cat="${k}">Undo</button></div>`).join('')}
+      ${ZERO_CATS.some(([k])=>!zeroed(k))?`<div class="tool-row"><select id="tZero" aria-label="Which budget line">${ZERO_CATS.filter(([k])=>!zeroed(k)).map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}</select><button class="btn" type="button" data-act="toolZero">Set to $0</button></div>`:''}
       <h3>Salary research</h3>
       <div class="tool-row"><button class="btn ${S.teacher&&S.teacher.salaryOK?'ghost':''}" type="button" data-act="toolSalary">${S.teacher&&S.teacher.salaryOK?'Remove salary approval':'Approve this student’s salary'}</button></div>
       <h3>Send the student back to one step</h3>
@@ -1618,6 +1631,14 @@ function toolAction(act,btn){
     S.teacher=S.teacher||{}; S.teacher.extraRolls=S.teacher.extraRolls||{}; S.teacher.extraRolls[k]=(S.teacher.extraRolls[k]||0)+1;
     const i=stepIndex(ROLL_STEP[k]); if(S.done[ROLL_STEP[k]]) reopenFrom(i,false);
     msg=`Gave an extra ${l.toLowerCase()} roll; the student rolls again at “${STEPS[i].title}”`; }
+  else if(act==='toolZero'){ const k=$('#tZero').value;
+    S.teacher=S.teacher||{}; S.teacher.zero=S.teacher.zero||{}; S.teacher.zero[k]=true;
+    if(S.done.balance){ reopenBalance(); S.cur=stepIndex('balance'); }
+    lastCheck=null; msg=`Set ${catLabel(k)} to $0`; }
+  else if(act==='toolUnzero'){ const k=btn.dataset.cat;
+    if(S.teacher&&S.teacher.zero) delete S.teacher.zero[k];
+    reopenBalance(); reopenFrom(stepIndex(k),false);
+    msg=`Put ${catLabel(k)} back in the budget; the student fills in “${STEPS[stepIndex(k)].title}” again`; }
   else if(act==='toolSalary'){ S.teacher=S.teacher||{}; S.teacher.salaryOK=!S.teacher.salaryOK; msg=S.teacher.salaryOK?'Approved the salary research':'Removed the salary approval'; }
   else if(act==='toolReopen'){ const i=+$('#tStep').value; reopenFrom(i,false); msg=`Reopened “${STEPS[i].title}”`; }
   else if(act==='toolClear'){
@@ -1644,7 +1665,7 @@ function toolAction(act,btn){
    ===================================================================== */
 function runCheck(){
   const st=STEPS[S.cur]; C=calc();
-  const k=collector(); st.check(k,C);
+  const k=collector(); if(!zeroed(st.id)) st.check(k,C);
   k.items.filter(i=>i.t==='math').forEach(i=>{ S.mathSeen[i.id]=true; if(!i.ok) S.miss[i.id]=(S.miss[i.id]||0)+1; });
   const blocking=k.items.filter(i=>i.t==='req'||(i.t==='math'&&!i.ok));
   const warns=k.items.filter(i=>i.t==='warn');

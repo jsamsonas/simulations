@@ -15,6 +15,7 @@ A personal-finance simulation: students roll for a career and a city, research a
 The **Teacher tools** link at the bottom of the left-hand step list opens a panel on the student's device. It asks for the teacher code. Only a fingerprint of the code is in the page, so students can't read it from the page source. The tools can:
 
 - give an extra dice roll (for example, another roommate roll after choosing an expensive city)
+- set a budget line to $0 (for example, a student living at home pays no rent). The line counts as $0 and its step passes without its math checks. If the budget was already balanced, the student balances it again. **Undo** puts the line back, and the student fills in that step again.
 - approve a student's salary research
 - send the student back to one step
 - clear a dice roll so the student rolls again
