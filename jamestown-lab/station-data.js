@@ -465,7 +465,7 @@ function mount(el, ctx){
       <span class="when">When and where: mostly Virginia and Maryland in the mid-to-late 1600s. Early Jamestown had almost no children to count.</span>
 
       <div class="turn">
-        <label for="dl-d3">Compare the two places at one age, using a number from each. Then use your notes: why was the Chesapeake so much deadlier?</label>
+        <label for="dl-d3">Compare the two places at one age, using a number from each. Then use your notes: why was the Chesapeake (Virginia &amp; Maryland) so much deadlier?</label>
         <textarea id="dl-d3" data-key="d3"></textarea>
       </div>
     </div>

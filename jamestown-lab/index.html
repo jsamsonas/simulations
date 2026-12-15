@@ -18,6 +18,9 @@
   --ok:#2E7D4F;
   /* chart colors (validated as a set for color-blind safety on these surfaces) */
   --va:#A63A2A; --ne:#2464A8; --atk:#B07D0B;
+  /* map colors: empires (Spain, France, England, Netherlands) and Powhatan towns, validated the same way */
+  --sp:#B07D0B; --fr:#2464A8; --en:#A63A2A; --nl:#6B4FA0; --pw:#008A7A;
+  --land:#EFE6CF; --water:#D6E3E8; --coast:#9AA3AE; --river:#6E9CC0; --river-ink:#3F6A8C;
   --f-head:"Libre Caslon Text", Georgia, "Times New Roman", serif;
   --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   color-scheme:light;
@@ -29,6 +32,8 @@
     --rule:rgba(242,237,221,.14); --shadow:0 8px 24px rgba(0,0,0,.4); --sel:rgba(201,162,39,.16);
     --ok:#5FBF86;
     --va:#D9705A; --ne:#4F8FD6; --atk:#B8901F;
+    --sp:#B8901F; --fr:#4F8FD6; --en:#D9705A; --nl:#A68BD9; --pw:#3FB0A3;
+    --land:#223352; --water:#0E1B30; --coast:#56657F; --river:#4F7FA8; --river-ink:#8FB4D6;
     color-scheme:dark;
   }
 }
@@ -38,6 +43,8 @@
   --rule:rgba(242,237,221,.14); --shadow:0 8px 24px rgba(0,0,0,.4); --sel:rgba(201,162,39,.16);
   --ok:#5FBF86;
   --va:#D9705A; --ne:#4F8FD6; --atk:#B8901F;
+  --sp:#B8901F; --fr:#4F8FD6; --en:#D9705A; --nl:#A68BD9; --pw:#3FB0A3;
+  --land:#223352; --water:#0E1B30; --coast:#56657F; --river:#4F7FA8; --river-ink:#8FB4D6;
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -214,6 +221,8 @@ details.src li{margin:.25rem 0}
 </div>
 
 <!-- Each station lives in its own file. Add new ones here as they're built. -->
+<script src="maps-data.js"></script>
+<script src="station-maps.js"></script>
 <script src="station-data.js"></script>
 
 <script>
