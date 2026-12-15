@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Powhatan Town, 1607</title>
+<link rel="stylesheet" href="vendor/psv-core.css">
+<link rel="stylesheet" href="vendor/psv-markers.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<!-- The viewer from the War of 1812 tour (Photo Sphere Viewer 5.15.1, stored in vendor/),
+     cut down to one stop, in the Jamestown Lab's navy and gold. The words are in tour-data.js. -->
+<style>
+  :root {
+    --ink: #1B2A4A; --ink-soft: #4C5874;
+    --paper: #F5F0E1; --paper-2: #EDE4CC; --rule: #D9CCAB; --btn-border: #C8B48F;
+    --gold: #C9A227; --gold-ink: #7A6012; --done: #2E7D4F;
+    --bar: #14213A; --bar-2: #1B2A4A; --bar-3: #26385E; --bar-line: #34466B;
+    --bar-ink: #F2EDDD; --bar-muted: #B7BFCF;
+    --photo: #2F6690; --ai: #7B4E99;
+    --serif: "Libre Caslon Text", Georgia, "Times New Roman", serif;
+    --sans: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bar); color: var(--ink); font-family: var(--sans); }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+
+  header {
+    display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap;
+    padding: 8px 14px; background: var(--bar); color: var(--bar-ink); border-bottom: 2px solid var(--gold);
+  }
+  .titles { display: flex; flex-direction: column; min-width: 0; }
+  .tour-name { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+  header h1 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(1.05rem, 2.4vw, 1.35rem); line-height: 1.2; }
+  header .spacer { flex: 1; }
+  .progress { font-size: .9rem; color: var(--bar-muted); white-space: nowrap; }
+  .progress b { color: #fff; }
+  .btn {
+    font: inherit; font-size: .9rem; cursor: pointer; border-radius: 6px;
+    padding: 6px 12px; border: 1px solid var(--bar-line); background: var(--bar-2); color: var(--bar-ink);
+  }
+  .btn:hover, .btn:focus-visible { background: var(--bar-3); outline: none; border-color: var(--gold); }
+  .views[hidden] { display: none; }
+  .views { display: flex; border: 1px solid var(--bar-line); border-radius: 6px; overflow: hidden; }
+  .views button {
+    font: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; padding: 6px 16px; border: 0;
+    background: var(--bar-2); color: var(--bar-ink);
+  }
+  .views button + button { border-left: 1px solid var(--bar-line); }
+  .views button[aria-pressed="true"] { background: var(--gold); color: var(--ink); }
+  .views button:hover:not([aria-pressed="true"]), .views button:focus-visible { background: var(--bar-3); outline: none; }
+
+  #viewer { flex: 1; min-height: 0; position: relative; }
+  .srctag {
+    position: absolute; z-index: 90; left: 10px; top: 10px; pointer-events: none;
+    font: 700 .75rem/1.3 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: #fff;
+    padding: 4px 10px; border-radius: 999px; box-shadow: 0 2px 6px rgba(0,0,0,.35);
+  }
+  .srctag.ai { background: var(--ai); }
+  .srctag.photo { background: var(--photo); }
+
+  /* Hotspot markers: gold with navy numbers */
+  .hs {
+    width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+    font: 700 15px/1 var(--sans); color: var(--ink); background: var(--gold); border: 2px solid #fff;
+    box-shadow: 0 0 0 0 rgba(201, 162, 39, .75), 0 2px 6px rgba(0,0,0,.5);
+    animation: pulse 2.2s infinite; transition: transform .15s;
+  }
+  .hs:hover { transform: scale(1.15); }
+  .hs.visited { background: var(--done); color: #fff; animation: none; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(201, 162, 39, .75), 0 2px 6px rgba(0,0,0,.5); }
+    70% { box-shadow: 0 0 0 14px rgba(201, 162, 39, 0), 0 2px 6px rgba(0,0,0,.5); }
+    100% { box-shadow: 0 0 0 0 rgba(201, 162, 39, 0), 0 2px 6px rgba(0,0,0,.5); }
+  }
+  @media (prefers-reduced-motion: reduce) { .hs { animation: none; } }
+
+  /* Side panel */
+  .psv-panel { background: var(--paper) !important; color: var(--ink) !important; }
+  .psv-panel-content { padding: 0 !important; }
+  .psv-panel-close-button { color: var(--ink) !important; }
+  .psv-panel-resizer { background: var(--bar-line) !important; }
+  .card { padding: 22px 22px 28px; font-size: 1rem; line-height: 1.55; color: var(--ink); }
+  .card p, .card li { color: var(--ink); }
+  .card .kicker { font: 700 .75rem/1.3 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--gold-ink); margin-bottom: 8px; }
+  .card h2 { font-family: var(--serif); font-weight: 400; font-size: 1.45rem; line-height: 1.2; margin: 0 0 12px; color: var(--ink); }
+  .card p { margin: 0 0 12px; }
+  .card ul { padding-left: 1.1em; margin: 0 0 12px; }
+  .card ul li { margin-bottom: 8px; }
+  .card .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; margin-right: 4px;
+    font: 700 .7rem/1.4 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: #fff;
+  }
+  .card .pill.photo { background: var(--photo); }
+  .card .pill.ai { background: var(--ai); }
+  .card blockquote {
+    margin: 0 0 12px; padding: 10px 14px; background: #fff; border-left: 4px solid var(--gold);
+    border-radius: 0 6px 6px 0; font-family: var(--serif); font-size: .98rem; line-height: 1.5;
+  }
+  .card blockquote cite { display: block; margin-top: 6px; font: italic .82rem/1.3 var(--sans); color: var(--ink-soft); }
+  .card .connect {
+    margin-top: 16px; padding: 12px 14px; background: var(--paper-2);
+    border-left: 4px solid var(--ink); border-radius: 0 6px 6px 0; font-size: .95rem;
+  }
+  .card .think { margin-top: 16px; font-style: italic; color: var(--ink-soft); }
+  .card .nav { display: flex; gap: 8px; margin-top: 20px; }
+  .card .nav button {
+    flex: 1; font: 700 .9rem var(--sans); padding: 9px 10px; cursor: pointer; border-radius: 6px;
+    border: 1px solid var(--btn-border); background: #fff; color: var(--ink); text-align: center;
+  }
+  .card .nav button:hover, .card .nav button:focus-visible { border-color: var(--ink); outline: none; }
+  .card .nav button.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .card .note { font-size: .85rem; color: var(--ink-soft); border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 16px; }
+  .card .start {
+    display: block; width: 100%; margin-top: 8px; padding: 11px; font: 700 1rem var(--sans); text-align: center;
+    color: #fff; background: var(--ink); border: 0; border-radius: 6px; cursor: pointer; text-decoration: none;
+  }
+  .card .start:hover, .card .start:focus-visible { background: #0F1A2E; outline: none; }
+  .card button.jump {
+    font: inherit; font-weight: 700; color: var(--gold-ink); background: none; border: 0; padding: 0;
+    cursor: pointer; text-decoration: underline; text-underline-offset: 2px;
+  }
+  .card .diagram { margin: 4px 0 12px; }
+  .card .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 6px; font-family: var(--sans); }
+  .card .diagram figcaption { font-size: .82rem; color: var(--ink-soft); margin-top: 4px; }
+  .in-frame .standalone-only { display: none; }
+  .psv-tooltip { font-family: var(--sans); }
+
+  @media (max-width: 640px) { header { padding: 6px 10px; } .progress { display: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="titles">
+    <span class="tour-name">The Jamestown Lab · 360° view</span>
+    <h1 id="title"></h1>
+  </div>
+  <span class="spacer"></span>
+  <div class="views" id="viewSwitch" role="group" aria-label="Choose a view"></div>
+  <span class="progress" id="progress" aria-live="polite"></span>
+  <button class="btn" id="infoBtn" type="button">About</button>
+</header>
+<div id="viewer"><span class="srctag" id="srcTag"></span></div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.min.js",
+    "@photo-sphere-viewer/core": "./vendor/psv-core.module.js",
+    "@photo-sphere-viewer/markers-plugin": "./vendor/psv-markers.module.js"
+  }
+}
+</script>
+<script type="module">
+import { Viewer } from '@photo-sphere-viewer/core';
+import { MarkersPlugin } from '@photo-sphere-viewer/markers-plugin';
+import { TITLE, VIEWS, INTRO, END, HOTSPOTS, LAB_KEY } from './tour-data.js';
+HOTSPOTS.forEach((h) => { if (h.view == null) h.view = 0; });   // one-view tours can leave out view:
+
+const $ = (id) => document.getElementById(id);
+const inFrame = window.parent !== window;
+if (inFrame) document.documentElement.classList.add('in-frame');
+
+// Visited hotspots: read from the lab's saved answers; the lab page (the parent) does the saving.
+const visited = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem('jamestown-lab-v1') || '{}');
+  String(saved[LAB_KEY + 'Seen'] || '').split(',').filter((id) => HOTSPOTS.some((h) => h.id === id)).forEach((id) => visited.add(id));
+} catch (e) { /* storage blocked: start fresh */ }
+function report() {
+  if (!inFrame) return;
+  try { window.parent.postMessage({ lab: LAB_KEY, seen: [...visited], total: HOTSPOTS.length }, location.origin); } catch (e) {}
+}
+
+let currentView = 0;
+let loading = false;
+$('title').textContent = TITLE;
+$('viewSwitch').innerHTML = VIEWS.map((v, vi) =>
+  `<button type="button" data-view="${vi}" aria-pressed="${vi === 0}">${v.label}</button>`).join('');
+if (VIEWS.length < 2) $('viewSwitch').hidden = true;
+
+function srcTag(vi) {
+  const v = VIEWS[vi], el = $('srcTag');
+  el.className = 'srctag ' + v.source;
+  el.textContent = v.tag || (v.source === 'photo' ? 'Real 360° photo' : 'AI picture');
+}
+
+// ---------- Cards ----------
+function cardHtml(hi) {
+  const h = HOTSPOTS[hi];
+  const prev = hi > 0 ? `<button type="button" data-goto="${hi - 1}">← ${HOTSPOTS[hi - 1].title}</button>` : '';
+  const next = hi < HOTSPOTS.length - 1
+    ? `<button type="button"${HOTSPOTS[hi + 1].view !== h.view ? ' class="primary"' : ''} data-goto="${hi + 1}">${HOTSPOTS[hi + 1].view !== h.view ? 'Next: switch to ' + VIEWS[HOTSPOTS[hi + 1].view].label + ' →' : HOTSPOTS[hi + 1].title + ' →'}</button>`
+    : '<button type="button" class="primary" data-end="1">Finish →</button>';
+  return `
+    <div class="card">
+      <div class="kicker">${hi + 1} of ${HOTSPOTS.length} · ${h.kicker}</div>
+      <h2>${h.title}</h2>
+      ${h.body}
+      ${h.connect ? `<div class="connect">${h.connect}</div>` : ''}
+      ${h.think ? `<p class="think">${h.think}</p>` : ''}
+      <div class="nav">${prev}${next}</div>
+    </div>`;
+}
+const markerId = (h) => 'hs-' + h.id;
+function markersFor(vi) {
+  return HOTSPOTS.map((h, hi) => ({ h, hi })).filter(({ h }) => h.view === vi).map(({ h, hi }) => ({
+    id: markerId(h),
+    position: { textureX: h.x, textureY: h.y },
+    html: `<div class="hs${visited.has(h.id) ? ' visited' : ''}" id="el-${h.id}" role="button" aria-label="${hi + 1}. ${h.title}">${hi + 1}</div>`,
+    size: { width: 34, height: 34 },
+    anchor: 'center center',
+    tooltip: { content: `${hi + 1}. ${h.title}`, position: 'top center' },
+    listContent: `${hi + 1}. ${h.title}`,
+    content: cardHtml(hi),
+    data: { hi },
+  }));
+}
+
+// ---------- Viewer ----------
+const viewer = new Viewer({
+  container: $('viewer'),
+  panorama: 'scenes/' + VIEWS[0].file,
+  caption: VIEWS[0].caption,
+  defaultYaw: 0,
+  defaultPitch: -0.05,
+  defaultZoomLvl: 0,
+  maxFov: 100,
+  touchmoveTwoFingers: false,
+  mousewheelCtrlKey: false,
+  navbar: ['zoom', 'move', 'markersList', 'caption', 'fullscreen'],
+  plugins: [[MarkersPlugin, { markers: markersFor(0) }]],
+});
+const markers = viewer.getPlugin(MarkersPlugin);
+srcTag(0);
+
+function updateChrome() {
+  $('progress').innerHTML = `Explored <b>${visited.size}</b> of ${HOTSPOTS.length}`;
+  document.querySelectorAll('#viewSwitch button').forEach((b, vi) => b.setAttribute('aria-pressed', String(vi === currentView)));
+}
+
+function markVisited(hi) {
+  const h = HOTSPOTS[hi];
+  if (!visited.has(h.id)) {
+    visited.add(h.id);
+    const el = document.getElementById('el-' + h.id);   // restyle in place; updating the marker would close its card
+    if (el) el.classList.add('visited');
+    report();
+  }
+  updateChrome();
+}
+
+function showPanel(id, content) { viewer.panel.show({ id, content, width: '420px' }); }
+
+// Switch images but keep facing the same way: both images face the river at their center.
+async function showView(vi, { hidePanel = true } = {}) {
+  if (loading || vi === currentView) return;
+  loading = true;
+  try {
+    const pos = viewer.getPosition();
+    if (hidePanel) viewer.panel.hide();
+    markers.clearMarkers();
+    currentView = vi;
+    updateChrome();
+    srcTag(vi);
+    await viewer.setPanorama('scenes/' + VIEWS[vi].file, {
+      position: { yaw: pos.yaw, pitch: pos.pitch },
+      zoom: viewer.getZoomLevel(),
+      transition: { speed: 600, rotation: false, effect: 'fade' },
+      caption: VIEWS[vi].caption,
+    });
+    markers.setMarkers(markersFor(vi));
+  } finally { loading = false; }
+}
+
+async function gotoHotspot(hi) {
+  const h = HOTSPOTS[hi];
+  if (h.view !== currentView) await showView(h.view, { hidePanel: false });
+  markers.gotoMarker(markerId(h), 900);
+  markers.showMarkerPanel(markerId(h));
+  markVisited(hi);
+}
+
+markers.addEventListener('select-marker', ({ marker }) => {
+  if (!marker.data) return;
+  markVisited(marker.data.hi);
+  markers.gotoMarker(marker.id, 900);
+});
+
+// Keep the view out of the stretched top and bottom of the AI image.
+viewer.addEventListener('position-updated', ({ position }) => {
+  if (Math.abs(position.pitch) > 1.2) viewer.rotate({ yaw: position.yaw, pitch: Math.sign(position.pitch) * 1.2 });
+});
+
+document.addEventListener('click', (e) => {
+  const g = e.target.closest('[data-goto]');
+  if (g) { gotoHotspot(Number(g.dataset.goto)); return; }
+  const v = e.target.closest('[data-view]');
+  if (v) { showView(Number(v.dataset.view), { hidePanel: !e.target.closest('.psv-panel') }); return; }
+  if (e.target.closest('[data-end]')) { showPanel('end', END); return; }
+});
+$('infoBtn').addEventListener('click', () => showPanel('intro', INTRO));
+
+updateChrome();
+viewer.addEventListener('ready', () => { showPanel('intro', INTRO); report(); }, { once: true });
+</script>
+</body>
+</html>
