@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>James Fort, summer 1607</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F0E1; --panel:#FBF8EF; --stage-a:#EEF0E6; --stage-b:#D6DBCB;
+  --ink:#1B2A4A; --ink-soft:#4C5874; --gold:#C9A227; --gold-ink:#7A6012;
+  --rule:rgba(27,42,74,.16); --card-shadow:0 10px 30px rgba(27,42,74,.18);
+  --pin-bg:#1B2A4A; --pin-fg:#F5F0E1;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1A2E; --panel:#14213A; --stage-a:#1A2A47; --stage-b:#0F1A2E;
+    --ink:#F2EDDD; --ink-soft:#B7BFCF; --gold:#C9A227; --gold-ink:#E3C55E;
+    --rule:rgba(242,237,221,.14); --card-shadow:0 10px 30px rgba(0,0,0,.45);
+    --pin-bg:#C9A227; --pin-fg:#0F1A2E;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1A2E; --panel:#14213A; --stage-a:#1A2A47; --stage-b:#0F1A2E;
+  --ink:#F2EDDD; --ink-soft:#B7BFCF; --gold:#C9A227; --gold-ink:#E3C55E;
+  --rule:rgba(242,237,221,.14); --card-shadow:0 10px 30px rgba(0,0,0,.45);
+  --pin-bg:#C9A227; --pin-fg:#0F1A2E;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;background:var(--paper);color:var(--ink);
+  font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.6}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,"Times New Roman",serif;font-weight:400;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100%}
+.stage{position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 42%,var(--stage-a) 0%,var(--stage-b) 78%)}
+.stage.eye{background:linear-gradient(#b9cfdf 0%,#dfe7e6 55%,#cfd6c4 100%)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;top:14px;left:16px;right:16px;max-width:30em;font-size:.85rem;
+  color:var(--ink-soft);pointer-events:none;margin:0}
+.stage.eye .hint{color:#1B2A4A}
+.caption{position:absolute;top:14px;right:16px;width:min(360px,calc(100% - 32px));background:var(--panel);
+  border-left:4px solid var(--gold);box-shadow:var(--card-shadow);padding:10px 14px;font-size:.95rem;border-radius:2px}
+.caption[hidden]{display:none}
+.caption .n{display:block;font-size:.8rem;color:var(--gold-ink);font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;letter-spacing:.02em}
+.caption button{margin-top:8px;background:var(--ink);color:var(--panel);border:0;border-radius:3px;padding:5px 12px;cursor:pointer;font-size:.88rem}
+
+.pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;border:0;padding:0;background:none;
+  display:flex;align-items:center;gap:6px;cursor:pointer;transform:translate(-9px,-9px)}
+.pin .dot{width:18px;height:18px;border-radius:50%;background:var(--pin-bg);
+  border:2px solid var(--gold);box-shadow:0 1px 4px rgba(0,0,0,.35);flex:none}
+.pin .lbl{font-size:.8rem;white-space:nowrap;background:var(--panel);color:var(--ink);
+  padding:2px 8px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.25);
+  opacity:0;transition:opacity .15s}
+.pin:hover .lbl,.pin:focus-visible .lbl,.pin.on .lbl{opacity:1}
+.pin.on .dot{background:var(--gold)}
+.pin.seen .dot{background:#2E7D4F}
+.pin.on.seen .dot{background:var(--gold)}
+.pins.off .pin:not(.on){display:none}
+
+.card{position:absolute;left:16px;bottom:16px;width:min(460px,calc(100% - 32px));
+  max-height:64%;overflow:auto;background:var(--panel);border-left:4px solid var(--gold);
+  box-shadow:var(--card-shadow);padding:18px 22px 20px;border-radius:2px}
+.card[hidden]{display:none}
+.card h2{font-size:1.4rem;line-height:1.2;margin-bottom:.55rem;padding-right:3.5rem}
+.card p{margin:0 0 .75rem;max-width:62ch}
+.card .close{position:absolute;top:12px;right:12px;background:none;border:1px solid var(--rule);
+  border-radius:3px;padding:2px 10px;font-size:.85rem;cursor:pointer;color:var(--ink-soft)}
+.card .close:hover{color:var(--ink);border-color:var(--ink-soft)}
+.card blockquote{margin:.4rem 0 .9rem;padding:.2rem 0 .2rem 1rem;border-left:2px solid var(--gold);font-style:italic}
+.card blockquote cite{display:block;font-style:normal;font-size:.85rem;color:var(--ink-soft);margin-top:.25rem}
+.card .after{font-size:.95rem;border-left:3px solid var(--ink-soft);padding-left:.8rem}
+.card .fact{font-size:.9rem;color:var(--ink-soft);border-top:1px solid var(--rule);padding-top:.6rem;margin-top:.2rem}
+.card .go{background:none;border:0;padding:0;color:var(--gold-ink);font-weight:700;text-decoration:underline;cursor:pointer}
+
+.panel{background:var(--panel);border-left:1px solid var(--rule);overflow:auto;padding:26px 24px 40px}
+.panel h1{font-size:1.75rem;line-height:1.15;margin-bottom:.35rem}
+.panel .sub{font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;color:var(--ink-soft);margin:0 0 1rem}
+.panel p{margin:0 0 1rem}
+.note{border:1px solid var(--rule);border-left:3px solid var(--gold);padding:12px 14px;font-size:.92rem;margin:0 0 1.2rem}
+.note p{margin:0}
+.panel h3{font-size:1.05rem;margin:1.4rem 0 .5rem;color:var(--gold-ink)}
+.run{display:grid;gap:.5rem}
+.run button{background:var(--ink);color:var(--panel);border:0;border-radius:3px;padding:9px 14px;cursor:pointer;text-align:left;font-size:.95rem}
+.run button:hover{opacity:.9}
+.run button[aria-pressed="true"]{outline:2px solid var(--gold);outline-offset:1px}
+.run .small{font-size:.85rem;color:var(--ink-soft);margin:0}
+.toggles{display:grid;gap:.45rem;margin:0}
+.toggles label{display:flex;gap:.6rem;align-items:center;cursor:pointer;font-size:.95rem}
+.toggles input{width:18px;height:18px;accent-color:var(--gold);margin:0}
+.reset{margin-top:.8rem;background:none;border:1px solid var(--ink-soft);border-radius:3px;
+  padding:5px 14px;cursor:pointer;font-size:.92rem}
+.reset:hover{background:var(--ink);color:var(--panel)}
+.parts{list-style:none;margin:0;padding:0}
+.parts li{margin:0}
+.parts button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;
+  border-bottom:1px solid var(--rule);padding:7px 2px;cursor:pointer;font-size:.97rem}
+.parts button:hover{color:var(--gold-ink)}
+.parts button[aria-current="true"]{color:var(--gold-ink);font-weight:700}
+.parts button .ck{color:#2E7D4F;font-weight:700}
+.about-btn{margin-top:1.4rem;display:block;width:100%;text-align:left;background:none;
+  border:1px solid var(--rule);border-left:3px solid var(--gold);padding:10px 14px;cursor:pointer}
+.about-btn strong{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:1.05rem;display:block}
+.about-btn span{font-size:.88rem;color:var(--ink-soft)}
+.fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:2rem;text-align:center}
+
+@media (max-width: 860px){
+  html,body{height:auto}
+  .app{grid-template-columns:1fr;height:auto}
+  .stage{height:64svh;min-height:380px}
+  .panel{border-left:0;border-top:1px solid var(--rule);overflow:visible;padding:22px 18px 36px}
+  .card{left:10px;right:10px;bottom:10px;width:auto;max-height:52%;padding:14px 16px 16px}
+  .card h2{font-size:1.22rem}
+  .hint{font-size:.8rem}
+  .caption{top:auto;bottom:10px;left:10px;right:10px;width:auto;font-size:.88rem}
+  .pin .dot{width:13px;height:13px;border-width:2px}
+}
+@media (prefers-reduced-motion: reduce){ .pin .lbl{transition:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage" id="stage" aria-label="3D model of James Fort at Jamestown, Virginia, in the summer of 1607">
+    <p class="hint" id="hint">Drag to turn the model. Scroll or pinch to zoom. Tap any part to learn about it.</p>
+    <div class="pins" id="pins"></div>
+    <div class="caption" id="caption" hidden aria-live="polite"><span class="n" id="capN"></span><span id="capT"></span><br><button type="button" id="capBack">Back to the bird's-eye view</button></div>
+    <section class="card" id="card" hidden aria-live="polite">
+      <button class="close" id="closeCard" type="button">Close</button>
+      <div id="cardBody"></div>
+    </section>
+  </main>
+
+  <aside class="panel">
+    <h1>James Fort, summer 1607</h1>
+    <p class="sub">Jamestown, Virginia, built to the colonists' own measurements</p>
+    <p>In May 1607, about 104 English colonists landed on a swampy island in the James River and built this fort. By the end of the summer, half of them were dead.</p>
+    <div class="note"><p>Everything in this model is to scale: the walls, the buildings, and the people, who are each about 5½ feet tall.</p></div>
+
+    <h3>Look around</h3>
+    <div class="run">
+      <button type="button" id="vEye" aria-pressed="false">Stand in the middle of the fort</button>
+      <button type="button" id="vOver" aria-pressed="true">Bird's-eye view</button>
+      <p class="small">Standing in the middle, you see what a colonist saw at eye level. Drag to look around.</p>
+    </div>
+
+    <h3>Compare</h3>
+    <div class="toggles">
+      <label><input type="checkbox" id="tField"> Lay a football field over the fort</label>
+      <label><input type="checkbox" id="tPins" checked> Show markers</label>
+    </div>
+    <button class="reset" id="reset" type="button">Reset view</button>
+
+    <h3>The fort</h3>
+    <ul class="parts" data-group="fort"></ul>
+    <h3>Life inside, summer 1607</h3>
+    <ul class="parts" data-group="life"></ul>
+    <h3>Outside the walls</h3>
+    <ul class="parts" data-group="out"></ul>
+    <h3>How we know</h3>
+    <ul class="parts" data-group="know"></ul>
+
+    <button class="about-btn" type="button" data-key="about">
+      <strong>About this model</strong>
+      <span>What is measured, and what is a best guess</span>
+    </button>
+  </aside>
+</div>
+
+<!-- three.js r128 and OrbitControls, shared with the Brooks tour on this site -->
+<script src="../../brooks-ship/lib/three.min.js"></script>
+<script src="../../brooks-ship/lib/OrbitControls.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ---------------- Content ----------------
+   Quotes from Percy and Smith use modern spelling. */
+const INFO = {
+  shape:{group:"fort",title:"How big was it?",body:[
+    "William Strachey described the fort in 1610. It was a triangle. The side along the river was about 420 feet long, and the two land sides were about 300 feet each. Inside was a little over an acre.",
+    "Turn on the football field in the side panel. A football field with its end zones is 360 feet long, so the river wall was longer than a whole field. The fort covered about three-quarters as much ground as a field.",
+    "Then try “Stand in the middle of the fort.” From the middle, the nearest wall is about 90 feet away."],
+    fact:"Archaeologists have uncovered the walls of the fort, and Strachey's measurements turned out to be right within a few feet."},
+  walls:{group:"fort",title:"A wall built in a hurry",body:[
+    "The colonists landed on May 14, 1607. Twelve days later, about 200 Powhatan warriors attacked, killing two colonists and wounding at least ten. The colonists rushed to finish their wall, and by June 15 the fort was done.",
+    "The wall was made of logs and heavy planks of young oak and walnut, set upright side by side about four feet into the ground. It stood 14 or 15 feet tall, more than twice the height of a man. In this model it is 14½ feet."],
+    after:"Stand in the middle of the fort. Can you see the river over the wall?"},
+  bulwark:{group:"fort",title:"Cannons on the corners",body:[
+    "A bulwark was a rounded platform of earth at a corner of the fort, about 50 feet across. Cannons on top could fire out over the land and the river, and along the outside of the walls at anyone trying to climb them."],
+    quote:{text:"…triangle-wise, having three bulwarks at every corner like a half moon, and four or five pieces of artillery mounted in them.",cite:"George Percy, describing the finished fort in June 1607 (modern spelling)"},
+    after:"Why fear Spain? In 1565 the Spanish wiped out the French settlement at Fort Caroline in Florida. Find it on Map 1 in the Map Room.",
+    fact:"Archaeologists found the curved trench of one bulwark's wall, with a ditch dug outside it. Exactly how the cannons sat on top isn't known; this model shows one possibility."},
+  gate:{group:"fort",title:"The gate to the river",body:[
+    "The fort's main gate faced the James River. The water here was deep enough for ships to tie up right at the bank. Percy wrote that the ships were “moored to the trees in six fathom water.” Six fathoms is 36 feet deep.",
+    "Deep water was one of the Virginia Company's rules for choosing a site, and Jamestown passed that test."],
+    after:"Look back at the Map Room scorecard. Which of the Company's rules did Jamestown fail?",
+    fact:"No one knows exactly where along the river wall the gate stood. This model puts it in the middle."},
+
+  sick:{group:"life",title:"The dying time",body:[
+    "That summer, many colonists still slept in canvas tents. By August, the tents were full of sick men. George Percy described what he saw:"],
+    quote:{text:"Our men were killed by terrible diseases, like swelling, dysentery, and burning fevers. Some died in the fighting, and some died suddenly. But most of them died simply of hunger.",cite:"George Percy, 1607 (adapted)"},
+    after:"About half of the 104 settlers died during the summer and early fall of 1607. This is Document 1 at the Document Desk. In the Data Lab, find this drop on your population graph."},
+  water:{group:"life",title:"Something in the water",body:[
+    "There was no well inside the fort yet. The colonists drank water straight from the river."],
+    quote:{text:"At high tide it was very salty, and at low tide it was full of slime and filth. That water was the death of many of our men.",cite:"George Percy, 1607 (adapted)"},
+    after:"Historians think the dirty water spread diseases like dysentery and typhoid, and the salt made people sick too. Tree rings show that 1606 to 1612 was the worst drought here in about 770 years. Less rain meant less fresh water flowing down the river, which likely made the water at Jamestown even saltier.",
+    fact:"The Virginia Company had warned, “Neither must you plant in a low or moist place, because it will prove unhealthful.” Were they right?"},
+  houses:{group:"life",title:"Mud-and-stud houses",body:[
+    "These houses are “earthfast”: their posts were set right into the dirt. The walls were woven sticks covered with clay, and the roofs were thatched with reeds. They went up fast, but the posts rotted, and thatch caught fire easily.",
+    "In this model, one house is finished, one is getting its clay, and one is still a bare frame."],
+    fact:"On January 7, 1608, a fire burned nearly every building in the fort."},
+  church:{group:"life",title:"Church under a sail",body:[
+    "The colonists' first church had no building at all. John Smith remembered it years later:"],
+    quote:{text:"When I first went to Virginia, I well remember, we did hang an awning (which is an old sail) to three or four trees… our walls were rails of wood, our seats unhewed trees, till we cut planks, our pulpit a bar of wood nailed to two neighboring trees.",cite:"John Smith, Advertisements for the Unexperienced Planters (1631), modern spelling"},
+    fact:"No one knows where inside the fort this shelter stood. Its place in the model is a guess."},
+  people:{group:"life",title:"Gentlemen and boys",body:[
+    "The man in the tall hat and red doublet is a gentleman. John Smith's list of the first settlers names far more gentlemen than laborers. Gentlemen weren't used to hard physical work, and that became a real problem when the colony needed food, firewood, and walls.",
+    "In 1608, after Smith took charge, he made a new rule: “He that will not work shall not eat.”",
+    "Smith's list also names four boys: Samuel Collier, Nathaniel Peacock, James Brunfield, and Richard Mutton. One of them could be the boy carrying firewood."],
+    after:"Look around the fort. Who is working, and who isn't?"},
+
+  ship:{group:"out",title:"The Discovery",body:[
+    "By late summer 1607, only one ship was left at Jamestown: the Discovery, a small ship about 38 feet long on deck. On June 22, the two big ships, the Susan Constant and the Godspeed, had sailed home to England for more supplies and colonists.",
+    "No supply ship came back until January 1608. Until then, the colonists were on their own."],
+    fact:"The masts and sails in this model are a best guess."},
+  land:{group:"out",title:"Whose land?",body:[
+    "Jamestown Island lay in the territory of the Paspahegh, one of the nations in Powhatan's chiefdom. Indians sometimes camped on the island, but no town stood here. It was swampy and hard to farm.",
+    "The Paspahegh were among the groups who attacked the fort in May. But in September, when the colonists were starving, Powhatan's people brought food."],
+    quote:{text:"It pleased God, after a while, to send those people which were our mortal enemies to relieve us with victuals, as bread, corn, fish, and flesh in great plenty.",cite:"George Percy, September 1607 (modern spelling)"},
+    after:"Visit the Powhatan Town station to see how they lived."},
+
+  dig:{group:"know",title:"How do we know?",body:[
+    "For a long time, people believed James Fort had washed into the river. Accounts from 1837 said it was underwater, and the river really was eating the island away. A seawall was built in 1902 to stop it.",
+    "In 1994, archaeologist William Kelso started digging anyway. Within three digging seasons, his team proved the fort was on dry land.",
+    "Wooden posts rot away, but they leave clues. Where the colonists dug the trench for their wall, the soil shows up as a dark stain in the clay, with the outline of every post. That's how archaeologists know the exact shape of the fort and its curved bulwarks."],
+    fact:"The dig is still going. Archaeologists have found more than 4 million artifacts."},
+
+  about:{group:null,title:"About this model",body:[
+    "This model shows James Fort in late summer 1607. It is built to the colonists' own descriptions and to what archaeologists have found, and everything in it is to scale.",
+    "From the sources: the triangle and its size (Strachey, 1610, confirmed by archaeology); the wall's height and how it was built (Smith and Strachey); three half-moon bulwarks with cannons (Percy); the main gate facing the river; a ship moored to trees (Percy); tents and mud-and-stud houses; the church under a sail (Smith).",
+    "Best guesses: where the gate, tents, houses and church stood; how the cannons sat on the bulwarks; the Discovery's masts and sails; and the shoreline, which has moved since 1607.",
+    "Sources: National Park Service, “Summary of Documentary Information about James Fort”; Historic Jamestowne (Jamestown Rediscovery), “Timeline,” “Palisades,” “East Bulwark,” and “History of Jamestown Rediscovery”; Colonial Williamsburg, “James Fort, Lost and Found”; National Park Service, “What Happened to the Three Ships?” and “The First Residents of Jamestown”; George Percy, “Observations” (1607); John Smith, Advertisements for the Unexperienced Planters (1631); Encyclopedia Virginia."]}
+};
+const ORDER=["shape","walls","bulwark","gate","sick","water","houses","church","people","ship","land","dig"];
+
+/* ---------------- Visited parts (the lab page saves them) ---------------- */
+const inFrame = window.parent !== window;
+const seen = new Set();
+try{ const s=JSON.parse(localStorage.getItem("jamestown-lab-v1")||"{}"); String(s.fort3dSeen||"").split(",").forEach(k=>{ if(ORDER.includes(k)) seen.add(k); }); }catch(e){}
+function report(){ if(!inFrame) return; try{ window.parent.postMessage({lab:"fort3d",seen:[...seen],total:ORDER.length},location.origin); }catch(e){} }
+
+/* ---------------- Fallback ---------------- */
+const stage=document.getElementById("stage");
+function fail(msg){ const d=document.createElement("div"); d.className="fallback"; d.textContent=msg; stage.appendChild(d); }
+if(!window.THREE || !THREE.OrbitControls){ fail("The 3D model could not load. Try reloading the page. The descriptions in the side panel still work."); }
+
+/* ---------------- Plan (units: feet; the river is to the south, +z) ----------------
+   Strachey: river side about 420 ft, land sides about 300 ft. The origin is the
+   middle of the triangle, the point the same distance (about 88 ft) from all three walls. */
+const HALF=210, SIDE=300, TRI_H=Math.sqrt(SIDE*SIDE-HALF*HALF);   // 214.2 ft deep
+const INR=(HALF*TRI_H)/(HALF+SIDE);                                // 88.2 ft
+const ZB=INR, ZA=INR-TRI_H;                                         // river wall z, back corner z
+const CORNERS=[[-HALF,ZB],[HALF,ZB],[0,ZA]];
+const WALL_H=14.5, BULW_R=25, PLAT_H=7, GATE_HALF=6;
+const SHORE=ZB+55, WL=-3;
+const X0=-330, X1=330, Z0=-300, Z1=300, BOT=-22;
+const sm=t=>{ t=Math.max(0,Math.min(1,t)); return t*t*(3-2*t); };
+function rng(seed){ return ()=>{ seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function halfW(z){ return HALF*(z-ZA)/(ZB-ZA); }
+function inTri(x,z,m){ m=m||0; return z<=ZB-m && z>=ZA+m && Math.abs(x)<=halfW(z)-m*1.4; }
+function segDist(px,pz,ax,az,bx,bz){ const dx=bx-ax,dz=bz-az; let t=((px-ax)*dx+(pz-az)*dz)/(dx*dx+dz*dz); t=Math.max(0,Math.min(1,t)); return Math.hypot(px-ax-t*dx,pz-az-t*dz); }
+function triDist(x,z){ if(inTri(x,z)) return 0; let d=1e9; for(let i=0;i<3;i++){ const a=CORNERS[i], b=CORNERS[(i+1)%3]; d=Math.min(d,segDist(x,z,a[0],a[1],b[0],b[1])); } return d; }
+function G(x,z){
+  let y=0.25*Math.sin(x*0.031+1.3)*Math.cos(z*0.027)+0.15*Math.sin(x*0.11+z*0.07);
+  if(inTri(x,z,4)) y*=0.3;
+  CORNERS.forEach(([cx,cz])=>{ const r=Math.hypot(x-cx,z-cz); if(r>27&&r<34&&!inTri(x,z)) y-=1.6*Math.sin((r-27)/7*Math.PI); });
+  if(z>SHORE){ const t=sm((z-SHORE)/14); y=y*(1-t)-9*t; }
+  return y;
+}
+function regionAt(p){
+  if(p.y<WL+0.4 && p.z>SHORE-4) return "water";
+  if(inTri(p.x,p.z)) return null;
+  return "land";
+}
+
+if(window.THREE && THREE.OrbitControls) build();
+
+function build(){
+let renderer;
+try{ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); }
+catch(e){ fail("Your browser could not start 3D graphics (WebGL). Try a different browser or device."); return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setClearColor(0x000000,0);
+stage.insertBefore(renderer.domElement, stage.firstChild);
+
+const scene=new THREE.Scene();
+const FOV_MODEL=38, FOV_EYE=64;
+const camera=new THREE.PerspectiveCamera(FOV_MODEL,1,0.5,4000);
+const HOME={pos:new THREE.Vector3(), target:new THREE.Vector3(0,0,8)};
+const HOME_DIR=new THREE.Vector3(0.42,0.78,0.9).normalize();
+function fitHome(){
+  const w=stage.clientWidth||1000, h=stage.clientHeight||700, asp=w/h, t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  const d=Math.max((asp<0.9?250:300)/(t*asp), 190/t);
+  HOME.pos.copy(HOME.target).addScaledVector(HOME_DIR,d);
+}
+fitHome(); camera.position.copy(HOME.pos);
+const controls=new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.copy(HOME.target);
+controls.enableDamping=true; controls.dampingFactor=0.08;
+controls.minDistance=25; controls.maxDistance=1500;
+controls.maxPolarAngle=Math.PI*0.47;
+controls.update();
+
+scene.add(new THREE.HemisphereLight(0xfffbe8,0x4a3f2a,0.8));
+const sun=new THREE.DirectionalLight(0xffffff,0.75); sun.position.set(160,260,220); scene.add(sun);
+const fillLight=new THREE.DirectionalLight(0xffffff,0.25); fillLight.position.set(-180,90,-160); scene.add(fillLight);
+
+const COL={wood:0x7a6146, woodDark:0x4f3d2b, post:0x8a7a62, earth:0x9c8158, canvas:0xe6dcc4, daub:0xb8a07a, thatch:0xbf9f5c,
+  iron:0x3a3a3a, ink:0x221a12, gold:0xc9a227, water:0x5d7f86, skin:0xd9a77e};
+const pickables=[], byKey={};
+function tag(obj,key){ obj.userData.key=key; (byKey[key]=byKey[key]||[]).push(obj); if(obj.isMesh) pickables.push(obj); return obj; }
+function mat(color,opts){ return new THREE.MeshStandardMaterial(Object.assign({color,roughness:0.9,metalness:0},opts||{})); }
+const inkLine=new THREE.LineBasicMaterial({color:COL.ink,transparent:true,opacity:0.35});
+function edges(m,th){ const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,th||25),inkLine); e.raycast=()=>{}; m.add(e); return m; }
+function box(w,h,d,color,x,y,z,key,opts){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,opts)); m.position.set(x,y,z); if(key) tag(m,key); return m; }
+function cyl(rt,rb,h,color,x,y,z,key,opts,seg){ const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||10),mat(color,opts)); m.position.set(x,y,z); if(key) tag(m,key); return m; }
+function prism(w,h,d){
+  const s=new THREE.Shape(); s.moveTo(-w/2,0); s.lineTo(w/2,0); s.lineTo(0,h); s.lineTo(-w/2,0);
+  const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}); g.translate(0,0,-d/2); return g;
+}
+function between(a,b,r,color,key){   // a pole from point a to point b
+  const A=new THREE.Vector3(...a), B=new THREE.Vector3(...b), L=A.distanceTo(B);
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,6),mat(color)); m.position.copy(A).add(B).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize()); if(key) tag(m,key); return m;
+}
+
+/* ---- terrain ---- */
+const DX=3, NX=Math.round((X1-X0)/DX), NZ=Math.round((Z1-Z0)/DX);
+const HGT=new Float32Array((NX+1)*(NZ+1));
+(function(){
+  const nv=(NX+1)*(NZ+1), pos=new Float32Array(nv*3), idx=[];
+  for(let j=0;j<=NZ;j++) for(let i=0;i<=NX;i++){ const k=j*(NX+1)+i, x=X0+i*DX, z=Z0+j*DX, y=G(x,z); HGT[k]=y; pos[k*3]=x; pos[k*3+1]=y; pos[k*3+2]=z; }
+  for(let j=0;j<NZ;j++) for(let i=0;i<NX;i++){ const a=j*(NX+1)+i, b=a+1, c=a+NX+1, d=c+1; idx.push(a,c,b, b,c,d); }
+  const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals();
+  const col=new Float32Array(nv*3);
+  const DUST=new THREE.Color(0xa69676), DUST2=new THREE.Color(0x978564), DRY=new THREE.Color(0x9d9a62), GRASS=new THREE.Color(0x6f8748),
+        GRASS2=new THREE.Color(0x60793f), DITCH=new THREE.Color(0x6b5a40), MUD=new THREE.Color(0x6b5b45), c=new THREE.Color();
+  for(let k=0;k<nv;k++){
+    const x=pos[k*3], y=pos[k*3+1], z=pos[k*3+2];
+    const v=0.5+0.5*Math.sin(x*0.05+z*0.04)*Math.cos(z*0.07);
+    if(inTri(x,z)) c.copy(DUST).lerp(DUST2,v);
+    else { const d=triDist(x,z); c.copy(GRASS).lerp(GRASS2,v); c.lerp(DRY,1-sm((d-25)/60)); }
+    if(y<-0.6 && z<SHORE) c.copy(DITCH);
+    if(z>SHORE-3) c.lerp(MUD,sm((z-SHORE+3)/8));
+    col[k*3]=c.r; col[k*3+1]=c.g; col[k*3+2]=c.b;
+  }
+  g.setAttribute("color",new THREE.BufferAttribute(col,3));
+  const m=new THREE.Mesh(g,mat(0xffffff,{vertexColors:true,roughness:1})); m.userData.region=true; pickables.push(m); scene.add(m);
+})();
+function hAt(x,z){
+  const fi=Math.max(0,Math.min(NX-1e-4,(x-X0)/DX)), fj=Math.max(0,Math.min(NZ-1e-4,(z-Z0)/DX));
+  const i=Math.floor(fi), j=Math.floor(fj), u=fi-i, v=fj-j, k=j*(NX+1)+i;
+  return (HGT[k]*(1-u)+HGT[k+1]*u)*(1-v)+(HGT[k+NX+1]*(1-u)+HGT[k+NX+2]*u)*v;
+}
+/* soil sides of the block */
+(function(){
+  const pos=[],col=[]; const top=new THREE.Color(0x4a3826), deep=new THREE.Color(0x8b6b46);
+  function strip(P,a0,a1,hf){
+    for(let a=a0;a<a1;a+=6){ const b=Math.min(a+6,a1), t0=hf(a), t1=hf(b);
+      [[BOT,BOT,Math.min(t0,t1)-1.5,Math.min(t0,t1)-1.5,deep],[Math.min(t0,t1)-1.5,Math.min(t0,t1)-1.5,t0,t1,top]].forEach(([ya,yb,yc,yd,cc])=>{
+        const q=[P(a,ya),P(b,yb),P(b,yd),P(a,ya),P(b,yd),P(a,yc)]; q.forEach(v=>{pos.push(...v); col.push(cc.r,cc.g,cc.b);});
+      });
+    }
+  }
+  strip((a,y)=>[X0,y,a],Z0,Z1,a=>hAt(X0,a)); strip((a,y)=>[X1,y,a],Z0,Z1,a=>hAt(X1,a));
+  strip((a,y)=>[a,y,Z0],X0,X1,a=>hAt(a,Z0)); strip((a,y)=>[a,y,Z1],X0,X1,a=>hAt(a,Z1));
+  const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3)); g.setAttribute("color",new THREE.Float32BufferAttribute(col,3)); g.computeVertexNormals();
+  scene.add(new THREE.Mesh(g,mat(0xffffff,{vertexColors:true,side:THREE.DoubleSide,roughness:1})));
+})();
+/* the river */
+(function(){
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(X1-X0,Z1-SHORE+2),mat(COL.water,{roughness:0.55,transparent:true,opacity:0.92}));
+  m.rotation.x=-Math.PI/2; m.position.set(0,WL,(SHORE-2+Z1)/2); tag(m,"water"); scene.add(m);
+  const side=new THREE.Mesh(new THREE.PlaneGeometry(X1-X0,WL-BOT),mat(0x4d6b72,{side:THREE.DoubleSide}));
+  side.position.set(0,(WL+BOT)/2,Z1); side.raycast=()=>{}; scene.add(side);
+})();
+
+/* ---- the palisade (instanced posts) ---- */
+const postGeo=new THREE.CylinderGeometry(0.5,0.56,1,7); postGeo.translate(0,0.5,0);
+function postField(list,color,key){
+  const im=new THREE.InstancedMesh(postGeo,mat(color),list.length), d=new THREE.Object3D();
+  list.forEach(([x,z,h,r],i)=>{ d.position.set(x,hAt(x,z)-0.3,z); d.scale.set(r||1,h+0.3,r||1); d.rotation.y=(x*7.1+z*3.3)%6.28; d.updateMatrix(); im.setMatrixAt(i,d.matrix); });
+  tag(im,key); scene.add(im); return im;
+}
+const R=rng(7);
+const wallPosts=[], buttress=[];
+for(let i=0;i<3;i++){
+  const a=CORNERS[i], b=CORNERS[(i+1)%3], L=Math.hypot(b[0]-a[0],b[1]-a[1]), ux=(b[0]-a[0])/L, uz=(b[1]-a[1])/L;
+  let nx=-uz, nz=ux; if(nx*(0-a[0])+nz*(0-a[1])<0){ nx=-nx; nz=-nz; }   // inward normal
+  for(let s=BULW_R; s<=L-BULW_R; s+=1.02){
+    const x=a[0]+ux*s, z=a[1]+uz*s;
+    if(i===0 && Math.abs(x)<GATE_HALF+0.6) continue;
+    wallPosts.push([x,z,WALL_H+(R()-0.5)*1.1]);
+  }
+  for(let s=BULW_R+10; s<=L-BULW_R-5; s+=20){
+    const x=a[0]+ux*s+nx*1.1, z=a[1]+uz*s+nz*1.1;
+    if(i===0 && Math.abs(x)<GATE_HALF+3) continue;
+    buttress.push([x,z,WALL_H-1.5,1.5]);
+  }
+}
+postField(wallPosts,COL.post,"walls");
+postField(buttress,0x6f5f48,"walls");
+
+/* ---- three half-moon bulwarks ---- */
+const BULW=[];   // {cx,cz,bx,bz} with the inward bisector
+CORNERS.forEach(([cx,cz],i)=>{
+  const p=CORNERS[(i+2)%3], n=CORNERS[(i+1)%3];
+  const u1=new THREE.Vector2(p[0]-cx,p[1]-cz).normalize(), u2=new THREE.Vector2(n[0]-cx,n[1]-cz).normalize();
+  const bis=u1.clone().add(u2).normalize(), half=Math.acos(Math.max(-1,Math.min(1,u1.dot(u2))))/2;
+  BULW.push({cx,cz,bx:bis.x,bz:bis.y,half});
+});
+const GUNS=[ // corner index, direction (degrees from the outward direction), for 5 cannons in all
+  [0,-55],[0,35],[1,55],[1,-35],[2,0]];
+(function(){
+  const k="bulwark", ring=[], embr=[];
+  GUNS.forEach(([ci,deg])=>{ const b=BULW[ci], a=Math.atan2(-b.bz,-b.bx)+THREE.MathUtils.degToRad(deg); embr.push([ci,a]); });
+  BULW.forEach((b,ci)=>{
+    const bisA=Math.atan2(b.bz,b.bx);
+    for(let a=0;a<Math.PI*2;a+=1.0/BULW_R){
+      let da=Math.abs(((a-bisA+Math.PI*3)%(Math.PI*2))-Math.PI);           // angle from the inward bisector
+      if(da<b.half+0.04) continue;                                         // inside the fort: no wall
+      const x=b.cx+Math.cos(a)*BULW_R, z=b.cz+Math.sin(a)*BULW_R;
+      let h=WALL_H+(R()-0.5)*1.1;
+      embr.forEach(([ec,ea])=>{ if(ec===ci){ let d=Math.abs(((a-ea+Math.PI*3)%(Math.PI*2))-Math.PI); if(d*BULW_R<2.6) h=PLAT_H+1.2; } });
+      ring.push([x,z,h]);
+    }
+    // earthen platform
+    const plat=new THREE.Mesh(new THREE.CylinderGeometry(BULW_R-3,BULW_R-0.7,PLAT_H,40),mat(COL.earth));
+    plat.position.set(b.cx,PLAT_H/2-0.2,b.cz); tag(plat,k); scene.add(plat);
+    const top=new THREE.Mesh(new THREE.CircleGeometry(BULW_R-3,40),mat(0x8d8a55)); top.rotation.x=-Math.PI/2; top.position.set(b.cx,PLAT_H-0.15,b.cz); tag(top,k); scene.add(top);
+    // ladder up from inside the fort
+    const lx=b.cx+b.bx*(BULW_R+3.5), lz=b.cz+b.bz*(BULW_R+3.5), tx=b.cx+b.bx*(BULW_R-4), tz=b.cz+b.bz*(BULW_R-4);
+    const px=-b.bz, pz=b.bx;
+    [-1,1].forEach(s=>scene.add(between([lx+px*s,0,lz+pz*s],[tx+px*s,PLAT_H+1.5,tz+pz*s],0.18,COL.wood,k)));
+    for(let t=0.1;t<0.95;t+=0.12){ const x=lx+(tx-lx)*t, z=lz+(tz-lz)*t, y=(PLAT_H+1.5)*t; scene.add(between([x-px,y,z-pz],[x+px,y,z+pz],0.12,COL.wood,k)); }
+  });
+  postField(ring,COL.post,k);
+  // cannons
+  embr.forEach(([ci,a])=>{
+    const b=BULW[ci], r=BULW_R-6, x=b.cx+Math.cos(a)*r, z=b.cz+Math.sin(a)*r;
+    const g=new THREE.Group(); g.position.set(x,PLAT_H,z); g.rotation.y=-a+Math.PI/2;
+    g.add(box(2.4,1.1,4.2,COL.woodDark,0,0.9,0,k));
+    [[-1.3,1.4],[1.3,1.4],[-1.3,-1.4],[1.3,-1.4]].forEach(([wx,wz])=>{ const w=cyl(0.75,0.75,0.4,0x3b2e22,wx,0.75,wz,k,null,12); w.rotation.z=Math.PI/2; g.add(w); });
+    const barrel=cyl(0.38,0.55,7.5,COL.iron,0,1.9,1.8,k,{metalness:0.4,roughness:0.6},12); barrel.rotation.x=Math.PI/2+0.05; g.add(barrel);
+    scene.add(g);
+  });
+})();
+
+/* ---- the main gate ---- */
+(function(){
+  const k="gate";
+  [-1,1].forEach(s=>{
+    scene.add(cyl(0.9,0.95,WALL_H+2.5,COL.woodDark,s*(GATE_HALF+0.4),(WALL_H+2.5)/2,ZB,k));
+    const piv=new THREE.Group(); piv.position.set(s*GATE_HALF,0,ZB);
+    for(let i=0;i<6;i++) piv.add(box(0.98,12.5,0.5,0x6d5a42,-s*(0.5+i),6.5,0,k));
+    [3,9.5].forEach(y=>piv.add(box(6,0.7,0.35,0x4f3d2b,-s*3,y,-0.4,k)));
+    piv.rotation.y=s>0? -1.25 : 1.25;
+    scene.add(piv);
+  });
+  scene.add(box(GATE_HALF*2+2.6,0.9,0.9,COL.woodDark,0,WALL_H+1.6,ZB,k));
+  // a worn path from the gate down to the river
+  const path=new THREE.Mesh(new THREE.PlaneGeometry(9,SHORE-ZB+4),mat(0xa48d63,{roughness:1}));
+  path.rotation.x=-Math.PI/2; path.position.set(0,0.12,(ZB+SHORE)/2); path.raycast=()=>{}; scene.add(path);
+})();
+
+/* ---- people (each about 5 1/2 feet tall) ---- */
+function person(o){
+  const k=o.key||"people", g=new THREE.Group(), sc=o.scale||1;
+  const legs=o.legs||0x4a4236, shirt=o.shirt||0xe4dccb;
+  if(o.pose==="lie"){
+    g.add(box(1.5,0.7,5.2,shirt,0,0.45,0,k)); g.add(box(1.4,0.6,2.4,legs,0,0.4,3.6,k));
+    const hd=new THREE.Mesh(new THREE.SphereGeometry(0.42,10,8),mat(COL.skin)); hd.position.set(0,0.6,-2.9); tag(hd,k); g.add(hd);
+  }else{
+    const kneel=o.pose==="kneel", lh=kneel?1.2:2.6;
+    g.add(box(1.0,lh,0.6,legs,0,lh/2,0,k));
+    g.add(box(1.5,2.1,0.8,shirt,0,lh+1.05,0,k));
+    [-1,1].forEach(s=>g.add(box(0.36,1.95,0.42,shirt,s*0.95,lh+1.0,0,k)));
+    const hd=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),mat(COL.skin)); hd.position.set(0,lh+2.55,0); tag(hd,k); g.add(hd);
+    const hy=lh+2.9;
+    if(o.hat==="tall"){ g.add(cyl(0.38,0.46,1.0,0x1a1a1a,0,hy+0.35,0,k)); g.add(cyl(0.78,0.78,0.08,0x1a1a1a,0,hy-0.12,0,k)); }
+    if(o.hat==="cap"){ const c=new THREE.Mesh(new THREE.SphereGeometry(0.47,10,6,0,Math.PI*2,0,Math.PI/2),mat(o.capColor||0x6b4f3a)); c.position.set(0,hy-0.28,0); tag(c,k); g.add(c); }
+    if(o.hat==="helmet"){ const c=new THREE.Mesh(new THREE.SphereGeometry(0.55,12,8,0,Math.PI*2,0,Math.PI/2),mat(0x9aa0a6,{metalness:0.5,roughness:0.4})); c.position.set(0,hy-0.25,0); tag(c,k); g.add(c);
+      g.add(cyl(0.85,0.85,0.06,0x9aa0a6,0,hy-0.25,0,k,{metalness:0.5,roughness:0.4})); }
+    if(o.carry==="wood") g.add(box(1.7,0.55,0.75,0x7b5a3a,0,lh+1.3,0.75,k));
+    if(o.carry==="bucket") g.add(cyl(0.45,0.38,0.8,0x6b5235,1.15,lh-0.2,0,k));
+    if(o.carry==="musket") g.add(box(0.16,5.2,0.16,0x3d2f22,1.25,lh+0.6,0.1,k));
+  }
+  g.scale.setScalar(sc); g.position.set(o.x,(o.y!=null?o.y:hAt(o.x,o.z)),o.z); g.rotation.y=o.ry||0;
+  scene.add(g); return g;
+}
+
+/* ---- tents and the sick ---- */
+(function(){
+  const k="sick", cv=mat(COL.canvas);
+  [[-140,62],[-124,62],[-108,62],[-140,42],[-124,42],[-108,42],[-92,42],[-60,20],[-75,20]].forEach(([x,z],i)=>{
+    const t=new THREE.Mesh(prism(8,6.2,10),cv); t.position.set(x,hAt(x,z),z); t.rotation.y=i%2?0.08:-0.05; tag(t,k); edges(t); scene.add(t);
+  });
+  // open-sided shade for the sick
+  const sx=-82, sz=62;
+  [[-6,-5],[6,-5],[-6,5],[6,5]].forEach(([dx,dz])=>scene.add(cyl(0.2,0.2,8,COL.wood,sx+dx,4,sz+dz,k)));
+  const roof=new THREE.Mesh(prism(13,2.2,11),cv); roof.position.set(sx,7.8,sz); tag(roof,k); scene.add(roof);
+  scene.add(box(10,0.3,8,0xc9b36e,sx,0.15,sz,k));     // straw
+  [-3.2,0,3.2].forEach(dx=>person({x:sx+dx,z:sz+0.5,y:0.3,pose:"lie",key:k,shirt:0xd8cfbb}));
+  person({x:sx+4.6,z:sz-3.6,pose:"kneel",key:k,ry:-0.6,hat:"cap"});
+  [[-118,52],[-100,52],[-92,30]].forEach(([x,z])=>scene.add(cyl(1.0,1.0,2.8,0x8a6a44,x,1.4,z,k)));
+})();
+
+/* ---- mud-and-stud houses ---- */
+function wattleTex(){
+  const c=document.createElement("canvas"); c.width=128; c.height=128; const x=c.getContext("2d");
+  x.fillStyle="#6f5a40"; x.fillRect(0,0,128,128); x.strokeStyle="#a88b62"; x.lineWidth=5;
+  for(let y=6;y<128;y+=12){ x.beginPath(); for(let i=0;i<=128;i+=4) x.lineTo(i,y+3*Math.sin(i/16*Math.PI)); x.stroke(); }
+  x.fillStyle="#4f3d2b"; for(let i=8;i<128;i+=32) x.fillRect(i,0,5,128);
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(3,1.5); return t;
+}
+(function(){
+  const k="houses", W=16, D=12, H=7, wat=mat(0xffffff,{map:wattleTex()});
+  function frame(g,roof){
+    [[-W/2,-D/2],[W/2,-D/2],[-W/2,D/2],[W/2,D/2],[0,-D/2],[0,D/2]].forEach(([x,z])=>g.add(box(0.7,H+0.6,0.7,COL.woodDark,x,(H+0.6)/2-0.3,z,k)));
+    [-D/2,D/2].forEach(z=>g.add(box(W+0.8,0.6,0.7,COL.woodDark,0,H,z,k)));
+    [-W/2,W/2].forEach(x=>g.add(box(0.7,0.6,D+0.8,COL.woodDark,x,H,0,k)));
+    if(roof==="rafters") for(let x=-W/2;x<=W/2+0.1;x+=4){ [-1,1].forEach(s=>g.add(between([x,H,s*D/2],[x,H+8,0],0.22,COL.wood,k))); }
+  }
+  function house(x,z,stage){
+    const g=new THREE.Group(); g.position.set(x,hAt(x,z),z); g.rotation.y=0.04*(x%3);
+    frame(g, stage==="done"?null:"rafters");
+    if(stage==="done"){
+      g.add(edges(box(W,H,D,COL.daub,0,H/2,0,k)));
+      const r=new THREE.Mesh(prism(D+2.4,8.5,W+2.4),mat(COL.thatch)); r.rotation.y=Math.PI/2; r.position.y=H; tag(r,k); edges(r); g.add(r);
+      g.add(box(3,5.2,0.2,0x2f241a,2,2.6,D/2+0.05,k));
+    }
+    if(stage==="daub"){
+      const wl=new THREE.Mesh(new THREE.BoxGeometry(W,H,D),wat); wl.position.y=H/2; tag(wl,k); g.add(wl);
+      g.add(box(W+0.12,H*0.45,D+0.12,COL.daub,0,H*0.225,0,k));
+    }
+    scene.add(g); return g;
+  }
+  house(78,44,"done"); house(102,44,"daub"); house(126,40,"frame");
+  person({x:95,z:52,ry:Math.PI,shirt:0xd8cfbb,key:k,hat:"cap"});
+  person({x:108,z:52.5,ry:Math.PI+0.3,shirt:0xcfc4ab,key:k});
+  [[90,56],[93,57]].forEach(([x,z])=>scene.add(cyl(1,0.9,1.6,0x6b5235,x,0.8,z,k)));
+})();
+
+/* ---- church under a sail, with trees ---- */
+const TREES_IN=[[-14,-46],[14,-46],[-14,-70],[14,-70]];
+(function(){
+  const k="church";
+  TREES_IN.forEach(([x,z])=>{ scene.add(cyl(0.9,1.3,26,0x4b3a29,x,13,z,k)); const c=new THREE.Mesh(new THREE.SphereGeometry(9,10,8),mat(0x55703f)); c.position.set(x,31,z); c.scale.set(1,0.8,1); tag(c,k); scene.add(c); });
+  const sail=new THREE.Mesh(new THREE.PlaneGeometry(30,26,6,6),mat(0xe9e0c8,{side:THREE.DoubleSide}));
+  const p=sail.geometry.getAttribute("position"); for(let i=0;i<p.count;i++){ const x=p.getX(i), y=p.getY(i); p.setZ(i,-1.6*Math.cos(x/30*Math.PI)*Math.cos(y/26*Math.PI)); } sail.geometry.computeVertexNormals();
+  sail.rotation.x=-Math.PI/2; sail.position.set(0,12,-58); tag(sail,k); scene.add(sail);
+  // rails for walls, logs for seats, a bar between two trees for the pulpit
+  [[-16,-44],[16,-44],[16,-72],[-16,-72]].forEach((a,i,arr)=>{ const b=arr[(i+1)%4]; if(i===0) return; scene.add(between([a[0],2.6,a[1]],[b[0],2.6,b[1]],0.2,COL.wood,k)); });
+  [-52,-56,-60].forEach(z=>{ const l=cyl(0.7,0.7,14,0x5d4630,0,0.7,z,k,null,8); l.rotation.z=Math.PI/2; scene.add(l); });
+  scene.add(between([-14,4,-70],[14,4,-70],0.35,COL.woodDark,k));
+  person({x:0,z:-67,ry:0,shirt:0x2a2a2a,legs:0x2a2a2a,key:k});
+})();
+
+/* ---- the people around the yard ---- */
+const gent=person({x:-16,z:22,ry:0.4,shirt:0x7a2430,legs:0x222222,hat:"tall"});
+person({x:-11,z:24,ry:-1.6,shirt:0x6b6b5e,legs:0x5a4a3a,hat:"helmet",carry:"musket"});
+person({x:-24,z:30,ry:0.9,shirt:0xd2c8b0,scale:0.83,carry:"wood",hat:"cap",capColor:0x5a4a3a});
+person({x:-104,z:30,ry:2.2,shirt:0xcfc4ab,hat:"cap"});
+person({x:32,z:-10,ry:-0.8,shirt:0xd8cfbb});
+person({x:4,z:70,ry:Math.PI,shirt:0xd8cfbb,carry:"bucket",key:"water"});
+BULW.forEach((b,i)=>person({x:b.cx+b.bx*10,z:b.cz+b.bz*10,y:PLAT_H,ry:Math.atan2(-b.bx,-b.bz),shirt:0x6b6b5e,hat:"helmet",carry:"musket",key:"bulwark"}));
+
+/* ---- cooking fire, stumps, firewood ---- */
+(function(){
+  const fx=22, fz=12;
+  [[0,1],[0.87,-0.5],[-0.87,-0.5]].forEach(([dx,dz])=>scene.add(between([fx+dx*3,0,fz+dz*3],[fx,6.5,fz],0.15,COL.wood)));
+  const pot=new THREE.Mesh(new THREE.SphereGeometry(1.1,12,10),mat(0x2b2b2b,{metalness:0.4})); pot.position.set(fx,2.6,fz); scene.add(pot);
+  const fire=new THREE.Mesh(new THREE.ConeGeometry(1.1,1.8,8),new THREE.MeshBasicMaterial({color:0xe07a2a})); fire.position.set(fx,0.9,fz); scene.add(fire);
+  const RS=rng(21), st=[];
+  while(st.length<26){ const x=-150+RS()*300, z=ZA+30+RS()*(ZB-ZA-40); if(!inTri(x,z,12)) continue; if(Math.hypot(x,z)<14) continue; st.push([x,z]); }
+  const im=new THREE.InstancedMesh(new THREE.CylinderGeometry(1.1,1.4,1.4,8),mat(0x6e5640),st.length), d=new THREE.Object3D();
+  st.forEach(([x,z],i)=>{ d.position.set(x,0.6,z); d.updateMatrix(); im.setMatrixAt(i,d.matrix); }); im.raycast=()=>{}; scene.add(im);
+  [[-40,30],[60,58]].forEach(([x,z])=>{ for(let i=0;i<6;i++){ const l=cyl(0.45,0.45,6,0x7b5a3a,x+(i%3)*0.95,0.45+Math.floor(i/3)*0.85,z,null,null,7); l.rotation.x=Math.PI/2; scene.add(l); } });
+})();
+
+/* ---- the Discovery, tied to trees at the bank ---- */
+const SHIP={x:62,z:SHORE+16};
+(function(){
+  const k="ship", g=new THREE.Group(); g.position.set(SHIP.x,WL,SHIP.z);
+  const s=new THREE.Shape(); s.moveTo(-19,-6); s.lineTo(12,-6.5); s.quadraticCurveTo(20,-4,23,0); s.quadraticCurveTo(20,4,12,6.5); s.lineTo(-19,6); s.lineTo(-20,0); s.lineTo(-19,-6);
+  const hg=new THREE.ExtrudeGeometry(s,{depth:8,bevelEnabled:false,curveSegments:10}); hg.rotateX(-Math.PI/2); hg.translate(0,-3.5,0);
+  const hull=new THREE.Mesh(hg,mat(0x4a3324)); tag(hull,k); edges(hull,30); g.add(hull);
+  g.add(box(30,0.3,11,0x8a6a48,-1,4.55,0,k));
+  g.add(edges(box(9,4,12,0x5a3e2a,-15,6.5,0,k)));
+  [[1,34,0.55],[13,26,0.45]].forEach(([x,h,r])=>{
+    g.add(cyl(r*0.7,r,h,0x5d4630,x,4.5+h/2,0,k));
+    [0.62,0.9].forEach(f=>{ const y=4.5+h*f; const yd=cyl(0.22,0.22,h*0.42,0x5d4630,x,y,0,k); yd.rotation.x=Math.PI/2; g.add(yd); g.add(box(1.1,1.2,h*0.4,0xe9e0c8,x+0.4,y-0.6,0,k)); });
+  });
+  const bs=between([18,5,0],[31,11,0],0.35,0x5d4630,k); g.add(bs);
+  scene.add(g);
+  // the bank trees and the mooring lines
+  const lines=[];
+  [[SHIP.x-30,SHORE-8,SHIP.x-19],[SHIP.x+34,SHORE-9,SHIP.x+22]].forEach(([tx,tz,sx])=>{
+    scene.add(cyl(1.1,1.5,30,0x4b3a29,tx,15+hAt(tx,tz),tz,k)); const c=new THREE.Mesh(new THREE.ConeGeometry(8,24,8),mat(0x4f6b3b)); c.position.set(tx,36+hAt(tx,tz),tz); tag(c,k); scene.add(c);
+    lines.push(tx,hAt(tx,tz)+5,tz, sx,WL+5,SHIP.z);
+  });
+  const lg=new THREE.BufferGeometry(); lg.setAttribute("position",new THREE.Float32BufferAttribute(lines,3));
+  const l=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x2b2118})); l.raycast=()=>{}; scene.add(l);
+})();
+
+/* ---- the woods outside ---- */
+(function(){
+  const RT=rng(11), P=[], D=[];
+  let n=0, tries=0;
+  while(n<170 && tries<6000){ tries++;
+    const x=X0+8+RT()*(X1-X0-16), z=Z0+8+RT()*(Z1-Z0-16);
+    if(z>SHORE-14) continue;
+    if(triDist(x,z)<70) continue;
+    (RT()<0.62?P:D).push([x,z,0.8+RT()*0.5]); n++;
+  }
+  const d=new THREE.Object3D();
+  function inst(list,geo,color,fn){ const m=new THREE.InstancedMesh(geo,mat(color),list.length); list.forEach((t,i)=>{ fn(d,t); d.updateMatrix(); m.setMatrixAt(i,d.matrix); }); tag(m,"land"); scene.add(m); }
+  inst(P,new THREE.CylinderGeometry(0.8,1.2,24,6),0x4b3a29,(o,[x,z,s])=>{ o.position.set(x,hAt(x,z)+12*s,z); o.scale.set(s,s,s); });
+  inst(P,new THREE.ConeGeometry(8,30,7),0x4a6638,(o,[x,z,s])=>{ o.position.set(x,hAt(x,z)+36*s,z); o.scale.set(s,s,s); });
+  inst(D,new THREE.CylinderGeometry(0.9,1.3,16,6),0x4b3a29,(o,[x,z,s])=>{ o.position.set(x,hAt(x,z)+8*s,z); o.scale.set(s,s,s); });
+  inst(D,new THREE.SphereGeometry(12,9,7),0x5f7a43,(o,[x,z,s])=>{ o.position.set(x,hAt(x,z)+24*s,z); o.scale.set(s,s*0.85,s); });
+})();
+
+/* ---- football field (toggle) ---- */
+const field=new THREE.Group(); field.visible=false;
+(function(){
+  const L=360, Wd=160, cz=ZB-4-Wd/2;
+  const fm=new THREE.MeshBasicMaterial({color:0x3f8f3f,transparent:true,opacity:0.5,depthWrite:false});
+  const em=new THREE.MeshBasicMaterial({color:0x2a6b2a,transparent:true,opacity:0.6,depthWrite:false});
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(300,Wd),fm); f.rotation.x=-Math.PI/2; f.position.set(0,1.2,cz); f.raycast=()=>{}; field.add(f);
+  [-1,1].forEach(s=>{ const e=new THREE.Mesh(new THREE.PlaneGeometry(30,Wd),em); e.rotation.x=-Math.PI/2; e.position.set(s*165,1.2,cz); e.raycast=()=>{}; field.add(e); });
+  const pts=[];
+  for(let x=-150;x<=150;x+=30){ pts.push(x,1.3,cz-Wd/2, x,1.3,cz+Wd/2); }
+  [[-L/2,L/2]].forEach(([a,b])=>{ pts.push(a,1.3,cz-Wd/2, b,1.3,cz-Wd/2, a,1.3,cz+Wd/2, b,1.3,cz+Wd/2, a,1.3,cz-Wd/2, a,1.3,cz+Wd/2, b,1.3,cz-Wd/2, b,1.3,cz+Wd/2); });
+  const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));
+  const ln=new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:0xffffff})); ln.raycast=()=>{}; field.add(ln);
+  scene.add(field);
+})();
+
+/* ---------------- Markers ---------------- */
+const A0=BULW[0];
+const ANCHORS={
+  shape:[0,3,-28], walls:[-HALF/2-3,WALL_H+2,(ZB+ZA)/2], bulwark:[A0.cx,PLAT_H+9,A0.cz], gate:[0,WALL_H+4,ZB],
+  sick:[-82,11,62], water:[24,1.5,SHORE+2], houses:[78,17,44], church:[0,14,-58], people:[-16,8.5,22],
+  ship:[SHIP.x,WL+42,SHIP.z], land:[-150,48,-210], dig:[HALF*0.62,3,ZB-(ZB-ZA)*0.38]
+};
+const pinsEl=document.getElementById("pins"), pins={};
+ORDER.forEach(k=>{
+  const b=document.createElement("button"); b.type="button"; b.className="pin"+(seen.has(k)?" seen":"");
+  b.innerHTML='<span class="dot"></span><span class="lbl"></span>'; b.querySelector(".lbl").textContent=INFO[k].title;
+  b.setAttribute("aria-label",INFO[k].title); b.addEventListener("click",e=>{e.stopPropagation(); select(k,true);});
+  pinsEl.appendChild(b); pins[k]={el:b,v:new THREE.Vector3(...ANCHORS[k])};
+});
+
+/* ---------------- Part list ---------------- */
+document.querySelectorAll(".parts").forEach(ul=>{
+  ORDER.filter(k=>INFO[k].group===ul.dataset.group).forEach(k=>{
+    const li=document.createElement("li"), b=document.createElement("button"); b.type="button"; b.dataset.key=k;
+    b.innerHTML='<span></span><span class="ck" aria-hidden="true"></span>'; b.firstChild.textContent=INFO[k].title;
+    b.addEventListener("click",()=>select(k,true)); li.appendChild(b); ul.appendChild(li);
+  });
+});
+function markSeen(){
+  document.querySelectorAll(".parts button").forEach(b=>{ const s=seen.has(b.dataset.key); b.querySelector(".ck").textContent=s?"✓":""; b.setAttribute("aria-label",INFO[b.dataset.key].title+(s?" (visited)":"")); });
+  Object.entries(pins).forEach(([k,p])=>p.el.classList.toggle("seen",seen.has(k)));
+}
+markSeen();
+document.querySelector(".about-btn").addEventListener("click",()=>select("about",false));
+
+/* ---------------- Card ---------------- */
+const card=document.getElementById("card"), cardBody=document.getElementById("cardBody");
+document.getElementById("closeCard").addEventListener("click",()=>select(null));
+function el(t,text,cls){ const e=document.createElement(t); if(text!=null) e.textContent=text; if(cls) e.className=cls; return e; }
+function renderCard(k){
+  cardBody.innerHTML=""; const d=INFO[k];
+  cardBody.appendChild(el("h2",d.title));
+  d.body.forEach(t=>cardBody.appendChild(el("p",t)));
+  if(d.quote){ const q=el("blockquote"); q.appendChild(el("span",d.quote.text)); q.appendChild(el("cite",d.quote.cite)); cardBody.appendChild(q); }
+  if(d.after) cardBody.appendChild(el("p",d.after,"after"));
+  if(d.fact) cardBody.appendChild(el("p",d.fact,"fact"));
+  card.scrollTop=0;
+}
+
+/* ---------------- Selection ---------------- */
+let selected=null, hovered=null;
+const GOLD=new THREE.Color(COL.gold), BLACK=new THREE.Color(0x000000);
+function setGlow(k,amt){ (byKey[k]||[]).forEach(o=>{ if(o.material&&o.material.emissive){ o.material.emissive.copy(amt?GOLD:BLACK); o.material.emissiveIntensity=amt||0; } }); }
+const prefersReduced=window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+let tween=null, userMoved=false, eye=false;
+const BIG={walls:1,land:1,water:1,bulwark:1,sick:1};
+function select(k,fly){
+  if(selected) setGlow(selected,0);
+  selected=k;
+  document.querySelectorAll(".parts button").forEach(b=>b.setAttribute("aria-current",b.dataset.key===k?"true":"false"));
+  Object.entries(pins).forEach(([pk,p])=>p.el.classList.toggle("on",pk===k));
+  if(!k){ card.hidden=true; return; }
+  if(k!=="about"){ setGlow(k, BIG[k]?0.18:0.42); if(!seen.has(k)){ seen.add(k); markSeen(); report(); } }
+  renderCard(k); card.hidden=false;
+  if(k==="shape" && !tField.checked){ tField.checked=true; field.visible=true; }
+  if(fly) userMoved=true;
+  if(window.innerWidth<=860){ const r=stage.getBoundingClientRect(); if(r.bottom<80||r.top<-r.height*0.4) stage.scrollIntoView({behavior:prefersReduced?"auto":"smooth",block:"start"}); }
+  const a=pins[k]?pins[k].v:null;
+  if(eye){ if(a) lookAt(a); return; }
+  if(fly && a){
+    let to=a.clone(); to.y=Math.min(to.y,12);
+    const from=controls.target.clone(); const offset=camera.position.clone().sub(from);
+    { const len=Math.max(150,Math.min(offset.length(),360)); const hz=new THREE.Vector3(offset.x,0,offset.z); if(hz.lengthSq()<1e-6) hz.set(0.5,0,0.9);
+      const el2=Math.max(0.45,Math.min(1.1,Math.asin(Math.max(-1,Math.min(1,offset.y/offset.length())))));
+      hz.setLength(Math.cos(el2)*len); offset.set(hz.x,Math.sin(el2)*len,hz.z); }
+    const tanH=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+    if(window.innerWidth<=860){ const up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion); to.addScaledVector(up,-0.45*offset.length()*tanH); }
+    else { const right=new THREE.Vector3().crossVectors(offset.clone().negate(),new THREE.Vector3(0,1,0)).normalize(); to.addScaledVector(right,-0.42*offset.length()*tanH*camera.aspect); }   // keep the part clear of the card
+    if(prefersReduced){ controls.target.copy(to); camera.position.copy(to.clone().add(offset)); }
+    else tween={t0:performance.now(),dur:650,from,to,camFrom:camera.position.clone(),camTo:to.clone().add(offset)};
+  }
+}
+
+/* ---------------- Eye level ---------------- */
+const EYE=new THREE.Vector3(0,5.3,0);
+const capEl=document.getElementById("caption"), capN=document.getElementById("capN"), capT=document.getElementById("capT");
+const vEye=document.getElementById("vEye"), vOver=document.getElementById("vOver"), hint=document.getElementById("hint");
+function lookAt(p){   // turn the head toward a point
+  const dir=p.clone().sub(EYE); dir.y=Math.max(-0.4*dir.length(),Math.min(0.3*dir.length(),dir.y)); dir.normalize();
+  const to=EYE.clone().addScaledVector(dir,0.6);
+  if(prefersReduced){ controls.target.copy(to); camera.position.copy(EYE); }
+  else tween={t0:performance.now(),dur:600,from:controls.target.clone(),to,camFrom:camera.position.clone(),camTo:EYE.clone()};
+}
+function enterEye(){
+  eye=true; tween=null; userMoved=true;
+  stage.classList.add("eye");
+  camera.fov=FOV_EYE; camera.updateProjectionMatrix();
+  camera.position.copy(EYE); controls.target.set(EYE.x,EYE.y,EYE.z+0.6);
+  controls.minDistance=0.6; controls.maxDistance=0.6; controls.enableZoom=false; controls.enablePan=false;
+  controls.minPolarAngle=Math.PI*0.32; controls.maxPolarAngle=Math.PI*0.62; controls.rotateSpeed=-0.35;
+  controls.update();
+  vEye.setAttribute("aria-pressed","true"); vOver.setAttribute("aria-pressed","false");
+  hint.textContent="You're standing in the middle of the fort, at eye level. Drag to look around.";
+  capN.textContent="Eye level";
+  capT.textContent="The river wall, with its gate, is about 90 feet ahead, and the wall is 14½ feet tall. Can you see the river over it?";
+  capEl.hidden=false;
+}
+function leaveEye(){
+  if(eye){
+    eye=false; stage.classList.remove("eye");
+    camera.fov=FOV_MODEL; camera.updateProjectionMatrix();
+    controls.minDistance=25; controls.maxDistance=1500; controls.enableZoom=true; controls.enablePan=true;
+    controls.minPolarAngle=0; controls.maxPolarAngle=Math.PI*0.47; controls.rotateSpeed=1;
+    camera.position.copy(EYE).add(new THREE.Vector3(0,60,-120)); controls.target.copy(EYE);
+  }
+  capEl.hidden=true;
+  vEye.setAttribute("aria-pressed","false"); vOver.setAttribute("aria-pressed","true");
+  hint.textContent="Drag to turn the model. Scroll or pinch to zoom. Tap any part to learn about it.";
+  fitHome();
+  if(prefersReduced){ camera.position.copy(HOME.pos); controls.target.copy(HOME.target); }
+  else tween={t0:performance.now(),dur:900,from:controls.target.clone(),to:HOME.target.clone(),camFrom:camera.position.clone(),camTo:HOME.pos.clone()};
+}
+vEye.addEventListener("click",enterEye);
+vOver.addEventListener("click",leaveEye);
+document.getElementById("capBack").addEventListener("click",leaveEye);
+
+/* ---------------- Toggles ---------------- */
+const tPins=document.getElementById("tPins"), tField=document.getElementById("tField");
+tPins.addEventListener("change",()=>pinsEl.classList.toggle("off",!tPins.checked));
+tField.addEventListener("change",()=>{ field.visible=tField.checked; });
+document.getElementById("reset").addEventListener("click",leaveEye);
+
+/* ---------------- Picking ---------------- */
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+function pick(ev){
+  const r=renderer.domElement.getBoundingClientRect();
+  ndc.set(((ev.clientX-r.left)/r.width)*2-1, -((ev.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc,camera);
+  const hits=ray.intersectObjects(pickables,false);
+  if(!hits.length) return null;
+  return hits[0].object.userData.region ? regionAt(hits[0].point) : hits[0].object.userData.key;
+}
+let down=null;
+renderer.domElement.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY};});
+renderer.domElement.addEventListener("pointerup",e=>{ if(!down) return; const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y); down=null; if(mv>6) return; select(pick(e),false); });
+renderer.domElement.addEventListener("pointermove",e=>{
+  if(e.pointerType!=="mouse") return;
+  const k=pick(e);
+  if(k!==hovered){ if(hovered&&hovered!==selected) setGlow(hovered,0); hovered=k; if(k&&k!==selected) setGlow(k,BIG[k]?0.08:0.2); renderer.domElement.style.cursor=k?"pointer":"grab"; }
+});
+renderer.domElement.addEventListener("pointerleave",()=>{ if(hovered&&hovered!==selected) setGlow(hovered,0); hovered=null; });
+
+/* ---------------- Resize + loop ---------------- */
+function resize(){
+  const w=stage.clientWidth, h=stage.clientHeight; if(!w||!h) return;
+  renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+  if(!userMoved && !eye){ fitHome(); camera.position.copy(HOME.pos); controls.target.copy(HOME.target); }
+}
+controls.addEventListener("start",()=>{userMoved=true; tween=null;});
+new ResizeObserver(resize).observe(stage); resize();
+
+const v=new THREE.Vector3();
+function updatePins(){
+  const w=stage.clientWidth, h=stage.clientHeight;
+  Object.values(pins).forEach(p=>{
+    v.copy(p.v).project(camera);
+    if(v.z>1 || v.x<-1.1 || v.x>1.1 || v.y<-1.1 || v.y>1.1){ p.el.style.display="none"; return; }
+    p.el.style.display="";
+    const o=window.innerWidth<=860?6.5:9; p.el.style.transform=`translate(${(v.x*0.5+0.5)*w-o}px,${(-v.y*0.5+0.5)*h-o}px)`;
+  });
+}
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function loop(now){
+  if(tween){ const t=Math.min((now-tween.t0)/tween.dur,1), e=ease(t); controls.target.lerpVectors(tween.from,tween.to,e); camera.position.lerpVectors(tween.camFrom,tween.camTo,e); if(t>=1) tween=null; }
+  controls.update();
+  renderer.render(scene,camera);
+  updatePins();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+report();
+window.__fort={select,enterEye,leaveEye,controls,camera,field,seen,ANCHORS:pins};
+}
+})();
+</script>
+</body>
+</html>
