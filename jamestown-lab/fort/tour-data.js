@@ -69,14 +69,14 @@ const DIAGRAM = `
 
 export const HOTSPOTS = [
   // ---------------- 1607 (AI reconstruction) ----------------
-  { id: 'wall', view: 0, x: 175, y: 335, kicker: 'Defense · AI check', title: 'A wall built in a hurry',
+  { id: 'wall', view: 0, x: 160, y: 375, kicker: 'Defense · AI check', title: 'A wall built in a hurry',
     body: `
       <p>The colonists landed on May 14, 1607. Twelve days later, about 200 Powhatan warriors attacked, killing two Englishmen and wounding eleven. The colonists rushed to finish this wall, and by June 15 the fort was done.</p>
       <p>The wall was made of logs and heavy planks of young oak and walnut, set upright side by side about four feet into the ground.</p>
-      <p><b>AI check:</b> This picture makes the wall too short. Written accounts say the real wall stood 14 or 15 feet high, more than twice as tall as a man. Here it's only about one and a half times as tall as the soldiers.</p>`,
+      <p><b>AI check:</b> This picture makes the wall too short. Written accounts say the real wall stood 14 or 15 feet high, more than twice as tall as a man. Here it's only about one and a half times as tall as a man.</p>`,
     connect: '<b>Connect:</b> The Powhatan were defending their own land. Map 3 in the Map Room shows how many Powhatan towns surrounded Jamestown.' },
 
-  { id: 'bulwark', view: 0, x: 338, y: 352, kicker: 'Defense', title: 'Cannons on the corners',
+  { id: 'bulwark', view: 0, x: 350, y: 374, kicker: 'Defense', title: 'Cannons on the corners',
     body: `
       <p>George Percy wrote that the fort was built “triangle-wise,” with a bulwark at every corner “like a half moon” and “four or five pieces of artillery mounted in them.” A bulwark was a raised platform of earth where cannons could shoot over the wall.</p>
       <p>From inside the fort, you see the back of the platform. The rounded, half-moon side faced outward.</p>
@@ -84,20 +84,20 @@ export const HOTSPOTS = [
     connect: '<b>Connect:</b> Why fear Spain? In 1565 the Spanish wiped out the French settlement at Fort Caroline in Florida. Find it on Map 1 in the Map Room.',
     think: 'Want to see the whole triangle? Open <button class="jump" data-goto="8">the fort from above</button> in the Today view.' },
 
-  { id: 'gate', view: 0, x: 708, y: 395, kicker: 'The river', title: 'The gate to the river',
+  { id: 'gate', view: 0, x: 700, y: 404, kicker: 'The river', title: 'The gate to the river',
     body: `
       <p>The fort's main gate faced the James River. The water here was deep enough for ships to tie up right at the bank. Percy wrote that the ships were “moored to the trees in six fathom water.” Six fathoms is 36 feet deep.</p>
       <p>By late summer, only one small ship was left at Jamestown, the <i>Discovery</i>. On June 22, the two big ships, the <i>Susan Constant</i> and the <i>Godspeed</i>, had sailed home to England for more supplies. No supply ship came back until January 1608.</p>`,
     connect: '<b>Connect:</b> Deep water was one of the Virginia Company\'s rules for choosing a site, and Jamestown passed that test on the Map Room scorecard. Which rule did it fail?' },
 
-  { id: 'sick', view: 0, x: 240, y: 425, kicker: 'Disease', title: 'The dying time',
+  { id: 'sick', view: 0, x: 265, y: 440, kicker: 'Disease', title: 'The dying time',
     body: `
       <p>This picture shows late summer 1607. George Percy described what he saw:</p>
       <blockquote>“Our men were killed by terrible diseases, like swelling, dysentery, and burning fevers. Some died in the fighting, and some died suddenly. But most of them died simply of hunger.”<cite>George Percy, 1607 (adapted)</cite></blockquote>
       <p>About half of the 104 settlers died during the summer and early fall of 1607.</p>`,
     connect: '<b>Connect:</b> This is Document 1 at the Document Desk. In the Data Lab, find this drop on your population graph.' },
 
-  { id: 'water', view: 0, x: 748, y: 420, kicker: 'Disease', title: 'Something in the water',
+  { id: 'water', view: 0, x: 746, y: 432, kicker: 'Disease', title: 'Something in the water',
     body: `
       <p>The colonists drank water straight from the river.</p>
       <blockquote>“At high tide it was very salty, and at low tide it was full of slime and filth. That water was the death of many of our men.”<cite>George Percy, 1607 (adapted)</cite></blockquote>
@@ -105,13 +105,13 @@ export const HOTSPOTS = [
       <p>Tree rings show that 1606 to 1612 was the worst drought here in about 770 years. Less rain meant less fresh water flowing down the river, which likely made the water at Jamestown even saltier.</p>`,
     connect: '<b>Connect:</b> The Virginia Company warned, “Neither must you plant in a low or moist place, because it will prove unhealthful.” Were they right?' },
 
-  { id: 'houses', view: 0, x: 905, y: 372, kicker: 'Building · AI check', title: 'Mud-and-stud houses',
+  { id: 'houses', view: 0, x: 995, y: 372, kicker: 'Building · AI check', title: 'Mud-and-stud houses',
     body: `
       <p>These houses are “earthfast”: their posts were set right into the dirt. The walls were woven sticks covered with clay, and the roofs were thatched with reeds. They went up fast, but the posts rotted, and thatch caught fire easily.</p>
       <p>On January 7, 1608, a fire burned nearly every building in the fort.</p>
-      <p><b>AI check:</b> The first version of this picture put a log cabin here. English colonists didn't build log cabins. Swedes and Finns brought log building to America in 1638, and the English didn't adopt it until the 1700s. The AI had to be told to fix it.</p>` },
+      <p><b>AI check:</b> An early AI version of this picture put a log cabin here. English colonists didn't build log cabins. Swedes and Finns brought log building to America in 1638, and the English didn't adopt it until the 1700s. The AI had to be told to fix it.</p>` },
 
-  { id: 'people', view: 0, x: 1005, y: 468, kicker: 'People', title: 'Gentlemen and boys',
+  { id: 'people', view: 0, x: 598, y: 452, kicker: 'People', title: 'Gentlemen and boys',
     body: `
       <p>The man in the tall hat is dressed as a gentleman. John Smith's list of the first settlers names far more gentlemen than laborers. Gentlemen weren't used to hard physical work, and that became a real problem when the colony needed food, firewood, and walls.</p>
       <p>In 1608, after Smith took charge, he made a new rule: “He that will not work shall not eat.”</p>
