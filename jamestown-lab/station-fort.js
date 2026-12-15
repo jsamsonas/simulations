@@ -54,7 +54,7 @@ function mount(el, ctx){
     <h1>James Fort: Then and Now</h1>
     <p class="lede">Stand inside James Fort in the summer of 1607, then switch to the same spot today. Drag to look around, and click the numbered markers to find out what you're looking at.</p>
     <div class="ft-key" aria-label="Two kinds of views">
-      <span><i style="background:#7B4E99"></i><b>1607</b>: an AI reconstruction, checked against the sources but not perfect</span>
+      <span><i style="background:#7B4E99"></i><b>1607</b>: an AI reconstruction built from the sources</span>
       <span><i style="background:#2F6690"></i><b>Today</b>: a real 360° photo of the fort site</span>
     </div>
     <p class="minidq">Lab question: <b>Jamestown almost died. Why, and what saved it?</b> This station helps most with <b>why it almost died</b>.</p>
@@ -73,15 +73,14 @@ function mount(el, ctx){
     <header><span class="n">After you explore</span><h2>What did you find?</h2></header>
     ${turn("fq1", "In the 1607 view, find two things that made James Fort a dangerous place to live in the summer of 1607. For each one, explain why it was dangerous.")}
     ${turn("fq2", "Historians know about James Fort from two kinds of evidence: written accounts (like Percy's and Strachey's) and archaeology. Give one thing we know from each kind. Why does it help to have both?")}
-    ${turn("fq3", "The AI picture got some things wrong. Name one mistake you learned about. What should you do before you trust a picture like this one?")}
+    ${turn("fq3", "No one photographed James Fort in 1607. What does the AI picture help you see or understand that the written descriptions alone don't? What is one detail you'd still check against the sources?")}
     <details class="src">
       <summary>Where this information comes from</summary>
       <ul>
-        <li>The 1607 view is an AI-generated image (Google Gemini), made from a description based on the sources below and then corrected: early versions showed a log cabin, stone-looking corner platforms, and a dock. Its wall is still too short. The Today view is a 360° photo from Google Maps.</li>
+        <li>The 1607 view is an AI-generated image (Google Gemini), made from a description based on the sources below and checked against them. The Today view is a 360° photo from Google Maps.</li>
         <li>Wall height, depth and wood: National Park Service, “Summary of Documentary Information about James Fort, 1607–1610” (from John Smith and William Strachey). Bulwarks: George Percy, quoted there and in Historic Jamestowne, “East Bulwark.” Fort measurements: William Strachey (1610), in Colonial Williamsburg, “James Fort, Lost and Found.”</li>
         <li>The May 26 attack, the fort's completion, half the settlers dying, and the January 1608 fire: Historic Jamestowne, “Timeline.” The ships: National Park Service, “What Happened to the Three Ships?” The first settlers: National Park Service, “The First Residents of Jamestown.”</li>
         <li>Percy's words (adapted): see the Document Desk. Drought: Stahle and others, <i>Science</i> (1998). Water and disease: Carville Earle, “Environment, Disease, and Mortality in Early Virginia” (1979).</li>
-        <li>Log cabins: Encyclopedia of Greater Philadelphia, “Log Cabins.”</li>
         <li>The site today: Historic Jamestowne, “Palisades,” “Reconstructing James Fort,” “History of Jamestown Rediscovery,” “John Smith Statue,” and “17th-Century Church Tower”; Williamsburg Yorktown Daily, “Jamestown Dedicates Reconstructed Palisade” (2023).</li>
       </ul>
     </details>
@@ -116,7 +115,7 @@ function lines(){
     "Markers explored in the 360° viewer: " + seen() + " of " + TOTAL,
     "Two things that made the fort dangerous in 1607:", a("fq1"),
     "What we know from written accounts and from archaeology:", a("fq2"),
-    "Checking the AI picture:", a("fq3")
+    "What the AI picture adds, and what to check:", a("fq3")
   ];
 }
 
