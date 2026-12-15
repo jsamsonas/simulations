@@ -31,7 +31,7 @@ export const INTRO = `
     <h2>${TITLE}</h2>
     <p>You're standing inside James Fort, facing the James River. Use the <b>1607</b> and <b>Today</b> buttons at the top to switch between two views of the same place. You'll keep facing the same way when you switch.</p>
     <ul>
-      <li><span class="pill ai">AI · 1607</span> A reconstruction of the fort in late summer 1607, the colony's first “dying time.” It was checked against what historians know, but its details are approximate, and the hotspots point out what it gets wrong.</li>
+      <li><span class="pill ai">AI · 1607</span> A reconstruction of the fort in late summer 1607, the colony's first “dying time.” It was built from the colonists' own descriptions and what archaeologists have found, so you can see a place no camera ever recorded. Some details are approximate.</li>
       <li><span class="pill photo">Photo · today</span> A real 360° photo of the fort site at Historic Jamestowne, where archaeologists are still digging.</li>
     </ul>
     <p>Drag to look around, and click the numbered markers. There are 12, on both views. Visited markers turn green.</p>
@@ -69,17 +69,17 @@ const DIAGRAM = `
 
 export const HOTSPOTS = [
   // ---------------- 1607 (AI reconstruction) ----------------
-  { id: 'wall', view: 0, x: 160, y: 375, kicker: 'Defense · AI check', title: 'A wall built in a hurry',
+  { id: 'wall', view: 0, x: 160, y: 375, kicker: 'Defense', title: 'A wall built in a hurry',
     body: `
       <p>The colonists landed on May 14, 1607. Twelve days later, about 200 Powhatan warriors attacked, killing two Englishmen and wounding eleven. The colonists rushed to finish this wall, and by June 15 the fort was done.</p>
       <p>The wall was made of logs and heavy planks of young oak and walnut, set upright side by side about four feet into the ground.</p>
-      <p><b>AI check:</b> This picture makes the wall too short. Written accounts say the real wall stood 14 or 15 feet high, more than twice as tall as a man. Here it's only about one and a half times as tall as a man.</p>`,
+      <p><b>Picture it taller:</b> Written accounts say the real wall stood 14 or 15 feet high, more than twice as tall as a man, and taller than the wall in this picture.</p>`,
     connect: '<b>Connect:</b> The Powhatan were defending their own land. Map 3 in the Map Room shows how many Powhatan towns surrounded Jamestown.' },
 
   { id: 'bulwark', view: 0, x: 350, y: 374, kicker: 'Defense', title: 'Cannons on the corners',
     body: `
       <p>George Percy wrote that the fort was built “triangle-wise,” with a bulwark at every corner “like a half moon” and “four or five pieces of artillery mounted in them.” A bulwark was a raised platform of earth where cannons could shoot over the wall.</p>
-      <p>From inside the fort, you see the back of the platform. The rounded, half-moon side faced outward.</p>
+      <p>There were three: one at each corner on the river side, and one behind you, where the two back walls meet. From inside the fort, you see the back of each platform. The rounded, half-moon side faced outward.</p>
       <p>The cannons guarded against two enemies: Powhatan warriors on land, and Spanish warships on the river.</p>`,
     connect: '<b>Connect:</b> Why fear Spain? In 1565 the Spanish wiped out the French settlement at Fort Caroline in Florida. Find it on Map 1 in the Map Room.',
     think: 'Want to see the whole triangle? Open <button class="jump" data-goto="8">the fort from above</button> in the Today view.' },
@@ -105,11 +105,10 @@ export const HOTSPOTS = [
       <p>Tree rings show that 1606 to 1612 was the worst drought here in about 770 years. Less rain meant less fresh water flowing down the river, which likely made the water at Jamestown even saltier.</p>`,
     connect: '<b>Connect:</b> The Virginia Company warned, “Neither must you plant in a low or moist place, because it will prove unhealthful.” Were they right?' },
 
-  { id: 'houses', view: 0, x: 995, y: 372, kicker: 'Building · AI check', title: 'Mud-and-stud houses',
+  { id: 'houses', view: 0, x: 995, y: 372, kicker: 'Building', title: 'Mud-and-stud houses',
     body: `
       <p>These houses are “earthfast”: their posts were set right into the dirt. The walls were woven sticks covered with clay, and the roofs were thatched with reeds. They went up fast, but the posts rotted, and thatch caught fire easily.</p>
-      <p>On January 7, 1608, a fire burned nearly every building in the fort.</p>
-      <p><b>AI check:</b> An early AI version of this picture put a log cabin here. English colonists didn't build log cabins. Swedes and Finns brought log building to America in 1638, and the English didn't adopt it until the 1700s. The AI had to be told to fix it.</p>` },
+      <p>On January 7, 1608, a fire burned nearly every building in the fort.</p>` },
 
   { id: 'people', view: 0, x: 598, y: 452, kicker: 'People', title: 'Gentlemen and boys',
     body: `
