@@ -78,24 +78,10 @@ function mount(el, ctx){
   </section>
 
   <section class="card foot">
-    <header><span class="n">Save your work</span><h2>Copy your Powhatan Town answers</h2></header>
-    <p class="muted" style="font-size:.92rem">Your answers also go into your Lab Report automatically. Copy them here only if Mr. Sam asks you to turn in this station by itself.</p>
-    <div class="idrow">
-      <div class="turn" style="margin:0"><label for="tw-name">Your name</label><input type="text" id="tw-name" data-key="name" autocomplete="name"></div>
-      <div class="turn" style="margin:0"><label for="tw-period">Class period</label><input type="text" id="tw-period" data-key="period" inputmode="numeric"></div>
-    </div>
-    <div class="row"><button class="btn primary" type="button" id="tw-copy">Copy my Powhatan Town answers</button><a class="btn" href="#">Back to the lab</a><span class="status" id="tw-copystatus" aria-live="polite"></span></div>
-    <textarea class="out" id="tw-out" readonly hidden aria-label="Your Powhatan Town answers"></textarea>
+    <div data-finish></div>
   </section>
   </div>`;
   showSeen();
-  el.querySelector("#tw-copy").addEventListener("click", () => {
-    const out = el.querySelector("#tw-out"); out.hidden = false;
-    const txt = LAB.header("THE JAMESTOWN LAB: A Powhatan Town").concat(lines()).join("\n");
-    const blanks = KEYS.concat("name").filter(k => !LAB.filled(k)).length;
-    LAB.copy(txt, el.querySelector("#tw-copystatus"), out,
-      blanks ? `Copied. Heads up: ${blanks} answer${blanks > 1 ? "s are" : " is"} still blank.` : "Copied! Now paste it into Canvas.");
-  });
 }
 
 /* ---------- for the hub and the lab report ---------- */

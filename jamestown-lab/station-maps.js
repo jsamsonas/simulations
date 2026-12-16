@@ -650,14 +650,7 @@ function mount(el, ctx){
   </section>
 
   <section class="card foot">
-    <header><span class="n">Save your work</span><h2>Copy your Map Room answers</h2></header>
-    <p class="muted" style="font-size:.92rem">Your answers also go into your Lab Report automatically. Copy them here only if Mr. Sam asks you to turn in this station by itself.</p>
-    <div class="idrow">
-      <div class="turn" style="margin:0"><label for="mp-name">Your name</label><input type="text" id="mp-name" data-key="name" autocomplete="name"></div>
-      <div class="turn" style="margin:0"><label for="mp-period">Class period</label><input type="text" id="mp-period" data-key="period" inputmode="numeric"></div>
-    </div>
-    <div class="row"><button class="btn primary" type="button" id="mp-copy">Copy my Map Room answers</button><a class="btn" href="#">Back to the lab</a><span class="status" id="mp-copystatus" aria-live="polite"></span></div>
-    <textarea id="mp-out" class="out" readonly aria-label="Your Map Room answers, ready to paste" hidden></textarea>
+    <div data-finish></div>
     <details class="src">
       <summary>Where this information comes from</summary>
       <ul>
@@ -675,13 +668,6 @@ function mount(el, ctx){
 
   mountNA(el); mountPick(el); mountLand(el);
 
-  el.querySelector("#mp-copy").addEventListener("click", () => {
-    const out = el.querySelector("#mp-out"); out.hidden = false;
-    const txt = LAB.header("THE JAMESTOWN LAB: Map Room").concat(lines()).join("\n");
-    const blanks = ["m1","m2","m3","m4","m5","name"].filter(k => !LAB.filled(k)).length;
-    LAB.copy(txt, el.querySelector("#mp-copystatus"), out,
-      blanks ? `Copied. Heads up: ${blanks} answer${blanks > 1 ? "s are" : " is"} still blank.` : "Copied! Now paste it into Canvas.");
-  });
 }
 
 /* ---------- for the hub and the lab report ---------- */

@@ -89,6 +89,24 @@ a.st:hover,a.st:focus-visible{transform:translateY(-2px);box-shadow:var(--shadow
 .chip.ready{background:var(--ink);border-color:var(--ink);color:var(--panel)}
 .chip.done{background:transparent;border-color:var(--ok);color:var(--ok);font-weight:700}
 .st.report{border-top-color:var(--ink)}
+.st{position:relative}
+.st.done{border-top-color:var(--ok);background:color-mix(in srgb, var(--ok) 6%, var(--panel))}
+.st .badge{position:absolute;top:-14px;right:12px;width:32px;height:32px;border-radius:50%;background:var(--ok);color:var(--panel);
+  display:grid;place-items:center;font-size:1.1rem;font-weight:700;box-shadow:0 0 0 3px var(--paper)}
+.sec .prog{font-family:var(--f-body);font-size:.9rem;font-weight:700;color:var(--ink-soft);margin-left:10px;white-space:nowrap}
+.sec .prog.all{color:var(--ok)}
+.finish{display:grid;gap:10px}
+.finish .fs{display:flex;gap:10px;align-items:center;font-weight:700}
+.finish .fs .ic{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid var(--ink-soft);color:var(--ink-soft)}
+.finish .fs.ok{color:var(--ok)}
+.finish .fs.ok .ic{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.finish p{font-size:.92rem;color:var(--ink-soft)}
+.turnin .out{min-height:340px;font-size:.9rem;line-height:1.5}
+.turnin .copyrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.turnin .btn.big{font-size:1.05rem;padding:10px 22px}
+.turnin ol{margin:0;padding-left:1.3rem;font-size:.95rem}
+.turnin ol li{margin:.2rem 0}
+.warn{font-size:.92rem;font-weight:700;color:var(--gold-ink)}
 .note{margin-top:22px;font-size:.92rem;color:var(--ink-soft);max-width:70ch}
 
 /* ---------- station + report shared ---------- */
@@ -161,7 +179,7 @@ details.src li{margin:.25rem 0}
       </div>
     </div>
 
-    <h2 class="sec">Stations</h2>
+    <h2 class="sec">Stations<span class="prog" id="hubProg"></span></h2>
     <ul class="stations" id="stationList"></ul>
 
     <p class="note">Your answers save in this browser as you type, so use the same Chromebook each time. Nothing is sent anywhere until you copy it into Canvas.</p>
@@ -204,16 +222,22 @@ details.src li{margin:.25rem 0}
           <textarea id="r-reasoning" data-key="reasoning" style="min-height:120px"></textarea>
         </div>
       </section>
-      <section class="card foot">
+      <section class="card foot turnin">
         <header><span class="n">Turn it in</span><h2>Copy your whole lab into Canvas</h2></header>
         <div class="idrow">
           <div class="turn" style="margin:0"><label for="r-name">Your name</label><input type="text" id="r-name" data-key="name" autocomplete="name"></div>
           <div class="turn" style="margin:0"><label for="r-period">Class period</label><input type="text" id="r-period" data-key="period" inputmode="numeric"></div>
         </div>
-        <div class="row"><button class="btn primary" id="copyAll" type="button">Copy my whole lab</button><span class="status" id="copyAllStatus" aria-live="polite"></span></div>
-        <p class="muted" style="font-size:.9rem">Then open the Canvas assignment and paste (Ctrl+V). If copying doesn't work, your answers are in the box below: select them and press Ctrl+C.</p>
-        <label class="muted" for="allOut" style="font-size:.9rem">Your answers, ready to paste:</label>
+        <p class="warn" id="unfinished" hidden></p>
+        <label class="lbl" for="allOut">All your answers from every station, ready to paste:</label>
         <textarea id="allOut" class="out" readonly></textarea>
+        <div class="copyrow"><button class="btn primary big" id="copyAll" type="button">Copy</button><span class="status" id="copyAllStatus" aria-live="polite"></span></div>
+        <ol>
+          <li>Click <b>Copy</b>.</li>
+          <li>Open the Jamestown Lab assignment in Canvas and click in its text box.</li>
+          <li>Paste with <b>Ctrl+V</b>, then submit.</li>
+        </ol>
+        <p class="muted" style="font-size:.9rem">If the Copy button doesn't work, click in the box above, press <b>Ctrl+A</b> to select everything, then <b>Ctrl+C</b> to copy it.</p>
       </section>
     </div>
   </main>
@@ -286,6 +310,28 @@ const STATIONS = [
    blurb:"HIPP what the colonists, a king, and Powhatan said, and find out how one plant, tobacco, turned Jamestown around."}
 ];
 
+function isDone(s){ const mod = LAB.stations[s.id]; return !!(mod && mod.done && mod.done()); }
+function finishedCount(){ return STATIONS.filter(isDone).length; }
+function unfinishedNote(){
+  const left = STATIONS.filter(s => !isDone(s)).map(s => s.name);
+  $("unfinished").hidden = !left.length;
+  $("unfinished").textContent = left.length ? "Not finished yet: " + left.join(", ") + ". You can still copy, but finish these first if you can." : "";
+}
+
+/* The end of every station: is it finished, and where to go next. */
+function renderFinish(root, meta){
+  const box = root.querySelector("[data-finish]"); if (!box) return;
+  const done = isDone(meta), left = STATIONS.length - finishedCount();
+  box.className = "finish";
+  box.innerHTML = `<div class="fs${done ? " ok" : ""}"><span class="ic" aria-hidden="true">${done ? "✓" : ""}</span><span>${done
+      ? "You've finished " + meta.name + "!"
+      : "Answer every question on this page to finish " + meta.name + "."}</span></div>
+    <p>Your answers save automatically. ${done && left === 0
+      ? "All five stations are done. Open the Lab Report to answer the lab question and copy everything into Canvas."
+      : "When every station is finished, you'll copy all your answers into Canvas at once, from the Lab Report."}</p>
+    <div class="row"><a class="btn primary" href="#">Back to the lab</a>${done && left === 0 ? '<a class="btn" href="#report">Go to the Lab Report</a>' : ""}</div>`;
+}
+
 function renderHub(){
   const list = $("stationList");
   list.innerHTML = "";
@@ -294,11 +340,15 @@ function renderHub(){
     const li = document.createElement("li");
     const ready = !!mod;
     const done = ready && mod.done && mod.done();
-    const chip = done ? '<span class="chip done">✓ Done</span>' : ready ? '<span class="chip ready">Open</span>' : '<span class="chip">Coming soon</span>';
-    const inner = `<span class="kind"><span>Station ${i+1} · ${s.kind}</span></span><span class="nm">${s.name}</span><span class="bl">${s.blurb}</span>${chip}`;
-    li.innerHTML = ready ? `<a class="st" href="#${s.id}">${inner}</a>` : `<div class="st soon" aria-disabled="true">${inner}</div>`;
+    const chip = done ? '<span class="chip done">✓ Finished</span>' : ready ? '<span class="chip ready">Open</span>' : '<span class="chip">Coming soon</span>';
+    const badge = done ? '<span class="badge" aria-hidden="true">✓</span>' : "";
+    const inner = `${badge}<span class="kind"><span>Station ${i+1} · ${s.kind}</span></span><span class="nm">${s.name}</span><span class="bl">${s.blurb}</span>${chip}`;
+    li.innerHTML = ready ? `<a class="st${done ? " done" : ""}" href="#${s.id}"${done ? ` aria-label="${s.name}, finished"` : ""}>${inner}</a>` : `<div class="st soon" aria-disabled="true">${inner}</div>`;
     list.appendChild(li);
   });
+  const n = finishedCount(), prog = $("hubProg");
+  prog.textContent = n + " of " + STATIONS.length + " finished";
+  prog.classList.toggle("all", n === STATIONS.length);
   const li = document.createElement("li");
   li.innerHTML = `<a class="st report" href="#report"><span class="kind"><span>Last step</span></span><span class="nm">Lab Report</span><span class="bl">Answer the question with evidence from the stations, then copy your whole lab into Canvas.</span><span class="chip ready">Open</span></a>`;
   list.appendChild(li);
@@ -315,6 +365,7 @@ function renderReport(){
   });
   LAB.bind($("report"));
   $("allOut").value = buildAll();
+  unfinishedNote();
 }
 
 function buildAll(){
@@ -332,7 +383,10 @@ $("copyAll").addEventListener("click", () => {
   LAB.copy(buildAll(), $("copyAllStatus"), $("allOut"),
     blanks ? `Copied. Heads up: ${blanks} box${blanks > 1 ? "es are" : " is"} still blank.` : "Copied! Now paste it into Canvas.");
 });
-LAB.onChange = function(){ if (!$("report").hidden) $("allOut").value = buildAll(); };
+LAB.onChange = function(){
+  if (!$("report").hidden) { $("allOut").value = buildAll(); unfinishedNote(); }
+  if (!$("station").hidden && mounted) renderFinish($("stationBody"), STATIONS.find(s => s.id === mounted));
+};
 
 /* ---------- simple page switching by #address ---------- */
 let mounted = null;
@@ -351,6 +405,7 @@ function route(){
       LAB.bind(body);
       mounted = id;
     }
+    renderFinish(body, meta);
     document.title = meta.name + " · The Jamestown Lab";
   } else if (id === "report") {
     renderReport();

@@ -79,24 +79,10 @@ function mount(el, ctx){
   </section>
 
   <section class="card foot">
-    <header><span class="n">Save your work</span><h2>Copy your James Fort answers</h2></header>
-    <p class="muted" style="font-size:.92rem">Your answers also go into your Lab Report automatically. Copy them here only if Mr. Sam asks you to turn in this station by itself.</p>
-    <div class="idrow">
-      <div class="turn" style="margin:0"><label for="ft-name">Your name</label><input type="text" id="ft-name" data-key="name" autocomplete="name"></div>
-      <div class="turn" style="margin:0"><label for="ft-period">Class period</label><input type="text" id="ft-period" data-key="period" inputmode="numeric"></div>
-    </div>
-    <div class="row"><button class="btn primary" type="button" id="ft-copy">Copy my James Fort answers</button><a class="btn" href="#">Back to the lab</a><span class="status" id="ft-copystatus" aria-live="polite"></span></div>
-    <textarea class="out" id="ft-out" readonly hidden aria-label="Your James Fort answers"></textarea>
+    <div data-finish></div>
   </section>
   </div>`;
   showSeen();
-  el.querySelector("#ft-copy").addEventListener("click", () => {
-    const out = el.querySelector("#ft-out"); out.hidden = false;
-    const txt = LAB.header("THE JAMESTOWN LAB: James Fort in 3D").concat(lines()).join("\n");
-    const blanks = KEYS.concat("name").filter(k => !LAB.filled(k)).length;
-    LAB.copy(txt, el.querySelector("#ft-copystatus"), out,
-      blanks ? `Copied. Heads up: ${blanks} answer${blanks > 1 ? "s are" : " is"} still blank.` : "Copied! Now paste it into Canvas.");
-  });
 }
 
 /* ---------- for the hub and the lab report ---------- */

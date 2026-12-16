@@ -514,14 +514,7 @@ function mount(el, ctx){
   </section>
 
   <section class="card foot">
-    <header><span class="n">Save your work</span><h2>Copy your Data Lab answers</h2></header>
-    <p class="muted" style="font-size:.92rem">Your answers also go into your Lab Report automatically. Copy them here only if Mr. Sam asks you to turn in this station by itself.</p>
-    <div class="idrow">
-      <div class="turn" style="margin:0"><label for="dl-name">Your name</label><input type="text" id="dl-name" data-key="name" autocomplete="name"></div>
-      <div class="turn" style="margin:0"><label for="dl-period">Class period</label><input type="text" id="dl-period" data-key="period" inputmode="numeric"></div>
-    </div>
-    <div class="row"><button class="btn primary" type="button" id="dl-copy">Copy my Data Lab answers</button><a class="btn" href="#">Back to the lab</a><span class="status" id="dl-copystatus" aria-live="polite"></span></div>
-    <textarea id="dl-out" class="out" readonly aria-label="Your Data Lab answers, ready to paste" hidden></textarea>
+    <div data-finish></div>
     <details class="src">
       <summary>Where these numbers come from</summary>
       <ul>
@@ -538,13 +531,6 @@ function mount(el, ctx){
 
   mountPlot(el); mountCalc(el); mountAges(el); mountRatio(el); mountRank(el);
 
-  el.querySelector("#dl-copy").addEventListener("click", () => {
-    const out = el.querySelector("#dl-out"); out.hidden = false;
-    const txt = LAB.header("THE JAMESTOWN LAB: Data Lab").concat(lines()).join("\n");
-    const blanks = ["d1","d2","d3","d4","rankWhy","bridge","name"].filter(k => !LAB.filled(k)).length;
-    LAB.copy(txt, el.querySelector("#dl-copystatus"), out,
-      blanks ? `Copied. Heads up: ${blanks} answer${blanks > 1 ? "s are" : " is"} still blank.` : "Copied! Now paste it into Canvas.");
-  });
 }
 
 /* ---------- for the hub and the lab report ---------- */
