@@ -1,5 +1,7 @@
 /* =====================================================================
-   The Jamestown Lab · Station 2: The Document Desk
+   The Jamestown Lab · Station 5: The Document Desk
+   The last station. Folders 1 and 2 look back at why the colony almost
+   died; Folder 3, the biggest, is about how tobacco saved it and changed it.
    Short primary-source excerpts, read with HIPP. Each document shows in
    modern spelling, with a button to see the original spelling.
    Every original-spelling excerpt was checked word for word against the
@@ -69,32 +71,34 @@ const DOCS = {
             ["curing", "drying the leaves so they can be sold"], ["West Indies", "Spain's Caribbean colonies, which grew the most famous tobacco"],
             ["they", "England's poor farmers, whom Rolfe describes just before this"], ["manure", "farm"]]
   },
-  smith1608: {
-    tag: "Bonus A", title: "Smith's first account (1608)",
-    who: "John Smith, describing his time as Powhatan's prisoner, written within months",
-    src: "A True Relation (1608). Transcription: Encyclopedia Virginia.",
-    adapted: `<p>Powhatan welcomed me kindly, with friendly words and big platters of all kinds of food. He promised me his friendship and said I would be set free within four days.</p>`,
-    orig: `<p>Hee kindly welcomed me with such good wordes, and great Platters of sundrie Victuals, assuring mee his friendship, and my libertie within foure days.</p>`,
-    words: [["Hee", "Powhatan"], ["sundrie Victuals", "many kinds of food"]]
-  },
-  smith1624: {
-    tag: "Bonus B", title: "Smith's later account (1624)",
-    who: "John Smith, telling the same story 16 years later, in a book about his adventures (he writes about himself as “him”)",
-    src: "The Generall Historie of Virginia (1624), Book 3, Chapter 2. Transcription: Encyclopedia Virginia.",
-    adapted: `<p>… Two big stones were brought before Powhatan. Then as many men as could grab Smith dragged him over and laid his head on the stones, ready to beat out his brains with their clubs. Pleading with them did no good, so Pocahontas, the king's favorite daughter, took Smith's head in her arms and laid her own head on top of his to save him from death. After that, Powhatan agreed to let Smith live, so he could make hatchets for Powhatan and bells, beads, and copper for Pocahontas.</p>`,
-    orig: `<p>… two great stones were brought before Powhatan: then as many as could layd hands on him, dragged him to them, and thereon laid his head, and being ready with their clubs, to beate out his braines, Pocahontas the Kings dearest daughter, when no intreaty could prevaile, got his head in her armes, and laid her owne vpon his to saue him from death: whereat the Emperour was contented he should liue to make him hatchets, and her bells, beads, and copper;</p>`,
-    words: [["when no intreaty could prevaile", "when no amount of begging worked"], ["whereat", "after which"], ["the Emperour", "Powhatan"],
-            ["vpon, saue, liue", "upon, save, live (printers then often used u and v the other way around)"]]
+  argall: {
+    tag: "Document 6", title: "Jamestown in 1617",
+    who: "John Smith, describing what the new governor, Samuel Argall, found when he reached Jamestown in May 1617",
+    src: "The Generall Historie of Virginia, New-England, and the Summer Isles (1624), Book 4. Transcription: Project Gutenberg.",
+    adapted: `<p>In Jamestown, Argall found only five or six houses still standing. The church had fallen down, the wall of logs around the fort was broken, the bridge was in pieces, and the freshwater well was ruined. The colonists were using the storehouse as their church. The marketplace, the streets, and every other empty space were planted with tobacco.</p>
+<p>Native people were in the colonists' houses as often as the colonists were. They had become skilled with English guns, and they had many of their own. The colonists were spread out everywhere, planting tobacco.</p>`,
+    orig: `<p>In James towne he found but five or six houses, the Church downe, the Palizado's broken, the Bridge in pieces, the Well of fresh water spoiled; the Store-house they used for the Church, the market-place, and streets, and all other spare places planted with Tobacco, the Salvages as frequent in their houses as themselves, whereby they were become expert in our armes, and had a great many in their custodie and possession, the Colonie dispersed all about, planting Tobacco.</p>`,
+    words: [["Palizado", "palisade, the wall of upright logs around the fort"], ["spare places", "empty spaces"],
+            ["Salvages", "“savages,” an insulting word the English used for Native people"], ["as frequent in their houses as themselves", "in the English houses as often as the English were"],
+            ["expert in our armes", "skilled with English guns"], ["custodie and possession", "they had many guns of their own"], ["dispersed", "spread out"]]
   }
 };
 
-/* ---------------- quick HIPP checks (written for this lab; not from the test bank) ---------------- */
+/* ---------------- quick HIPP checks (written for this lab; not from the test bank) ----------------
+   The right answer is listed first here to keep the code easy to check, but every student
+   sees the choices in a shuffled order (see order() below). */
 const CHECKS = {
   q1: {q:"Look at Document 1. What does Percy say killed the most colonists?",
        opts:[["famine","Hunger"],["war","Fighting with the Powhatan"],["fever","Burning fevers"],["sudden","Dying suddenly with no warning"]],
        right:"famine",
        ok:"Right. Percy lists diseases and fighting, but says most of them “died simply of hunger.” (His real words: “for the most part they died of meere famine.”)",
        no:"Look again for what Percy says killed “most of them.”"},
+  qp: {q:"Document 2: Percy wrote this to defend himself against John Smith's book. Which detail makes Percy look like a strong leader? (Point of view)",
+       opts:[["exec","He had men executed for stealing from the colony's storehouse"],["horse","The colonists ate their horses and other animals"],
+             ["rats","People ate dogs, cats, rats, and mice"],["boots","People ate boots, shoes, and other leather"]],
+       right:"exec",
+       ok:"Right. Percy shows himself keeping order even while everyone was starving. Writing to defend his name, he made sure to include it.",
+       no:"That detail shows how bad things were, not what Percy did. Look for something Percy did himself."},
   q2: {q:"Document 3: What was happening when Powhatan said this? (Historical context)",
        opts:[["corn","The English were short on food and demanding corn from Powhatan's people"],["spain","The English had just defeated a Spanish attack on Jamestown"],
              ["tob","Tobacco had made the colony rich"],["ply","The Pilgrims had just landed at Plymouth"]],
@@ -116,7 +120,15 @@ const CHECKS = {
        opts:[["king","King James I"],["poca","Pocahontas"],["farm","Poor farmers in England"],["spain","Spanish tobacco merchants"]],
        right:"king",
        ok:"Right, the very same king who wrote Document 4. Rolfe had to praise tobacco to a man who hated it.",
-       no:"Read the line above the first paragraph: “To the King's Most Sacred Majesty.”"}
+       no:"Read the line above the first paragraph: “To the King's Most Sacred Majesty.”"},
+  q6: {q:"Document 6: What did Governor Argall find when he reached Jamestown in 1617?",
+       opts:[["tob","Tobacco planted everywhere, even in the streets, while the town fell apart"],
+             ["new","A growing town with new houses, a strong wall, and a new church"],
+             ["empty","An empty town, because the colonists had sailed home"],
+             ["pw","Tobacco growing only in Powhatan fields, far from the fort"]],
+       right:"tob",
+       ok:"Right. The colonists were so busy growing tobacco to sell that they let the town fall apart, and planted it in the marketplace and the streets.",
+       no:"Reread the middle of Document 6: what was planted in the marketplace and streets, and what shape was the town in?"}
 };
 
 /* ---------------- station styles ---------------- */
@@ -158,7 +170,9 @@ const CSS = `
 .dk-hipp b{color:var(--gold-ink)}
 .dk-pair{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
 .dk-pair .dk-doc{margin-top:0}
-.dk-opt-tag{display:inline-block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--panel);background:var(--gold-ink);border-radius:3px;padding:1px 6px;margin-left:8px;vertical-align:middle}
+.dk-tl{list-style:none;margin:12px 0 4px;padding:0;border-left:3px solid var(--gold);display:grid;gap:6px}
+.dk-tl li{padding-left:12px;font-size:.95rem}
+.dk-tl b{display:inline-block;min-width:3.2em;font-variant-numeric:tabular-nums;color:var(--gold-ink)}
 `;
 
 /* ---------------- helpers ---------------- */
@@ -192,10 +206,22 @@ function wireDocs(root){
     show(false);
   });
 }
+// Each student gets the choices in a random order. The order is saved, so it stays
+// the same if the student reloads the page or comes back later.
+function order(id){
+  const c = CHECKS[id], ids = c.opts.map(o => o[0]), key = "dko_" + id;
+  let saved = String(st()[key] || "").split(",");
+  if (saved.length !== ids.length || !ids.every(i => saved.includes(i))) {
+    saved = ids.slice();
+    for (let i = saved.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [saved[i], saved[j]] = [saved[j], saved[i]]; }
+    st()[key] = saved.join(","); save();
+  }
+  return saved.map(i => c.opts.find(o => o[0] === i));
+}
 function checkHTML(id){
   const c = CHECKS[id];
   return `<div class="dk-q" data-q="${id}"><p class="qq">${c.q}</p><div class="dk-opts">${
-    c.opts.map(o => `<button class="dk-opt" type="button" data-o="${o[0]}"><span class="mk" aria-hidden="true"></span><span>${o[1]}</span></button>`).join("")
+    order(id).map(o => `<button class="dk-opt" type="button" data-o="${o[0]}"><span class="mk" aria-hidden="true"></span><span>${o[1]}</span></button>`).join("")
   }</div><p class="dk-fb" aria-live="polite"></p></div>`;
 }
 function wireChecks(root){
@@ -240,19 +266,19 @@ function mount(el, ctx){
     <h1>The Document Desk</h1>
     <p class="lede">Historians don't just read what a document says. They ask who wrote it, for whom, and why. Read each document, then HIPP it. Each one has been adapted into plain English so it's easier to read. Tap “Original” to see the author's real words and compare the two.</p>
     ${HIPP}
-    <p class="minidq">Lab question: <b>Jamestown almost died. Why, and what saved it?</b> Folders 1 and 2 help with <b>why it almost died</b>. Folder 3 helps with <b>what saved it</b>.</p>
+    <p class="minidq">Lab question: <b>Jamestown almost died. Why, and what saved it?</b> This last station finishes the story. Folders 1 and 2 look back at <b>why it almost died</b>. Folder 3, the biggest, shows <b>what saved it</b>: tobacco, and how tobacco changed the colony.</p>
   </div>
   <div class="col">
 
   <section class="card">
-    <header><span class="n">Folder 1 of 3 · 1607–1610</span><h2>The dying time</h2></header>
+    <header><span class="n">Folder 1 of 3 · 1607–1610</span><h2>Before tobacco: the dying time</h2></header>
     <p class="intro">George Percy came over on the first ships in 1607 and stayed until 1612. He wrote two accounts of what he saw.</p>
     ${docHTML("percy1")}
     ${checkHTML("q1")}
     ${turn("dk1", "Percy blames hunger the most. The Data Lab pointed to disease. Use what Percy says about the drinking water to explain how hunger and disease could <i>both</i> be killers.")}
     ${docHTML("percy2")}
     <p class="tip"><b>Point of view.</b> Percy was in charge of the colony during the Starving Time. He wrote this account in the 1620s to answer John Smith's 1624 book, which Percy believed was full of “untruths” and made Percy look bad.</p>
-    ${turn("dk2", "How might Percy's point of view shape what he wrote? Find one thing in Document 2 that makes Percy look like a strong leader.")}
+    ${checkHTML("qp")}
   </section>
 
   <section class="card">
@@ -266,20 +292,23 @@ function mount(el, ctx){
   </section>
 
   <section class="card">
-    <header><span class="n">Folder 3 of 3 · 1604 and 1616</span><h2>The weed that saved Virginia</h2></header>
-    <p class="intro">Your notes say tobacco saved Jamestown. Here is what two very different people wrote about it.</p>
+    <header><span class="n">Folder 3 of 3 · 1604–1619</span><h2>The weed that saved Virginia</h2></header>
+    <p class="intro">In 1610 Jamestown almost died. Ten years later, ships full of new colonists were arriving every year. What changed? One plant. In the Data Lab you guessed why people kept coming. This folder tests your guess.</p>
+    <ol class="dk-tl" aria-label="How tobacco changed Virginia">
+      <li><b>1612</b> John Rolfe grows a sweeter kind of tobacco in Virginia, from seeds that came from Spain's colonies in the Caribbean and South America.</li>
+      <li><b>1613</b> The first samples of Rolfe's tobacco reach England.</li>
+      <li><b>1614</b> Rolfe marries Pocahontas. Peace with the Powhatans gives the colonists years to plant.</li>
+      <li><b>1617</b> Virginia ships about 20,000 pounds of tobacco to England. The next year, it ships about 40,000.</li>
+      <li><b>1618</b> The Virginia Company starts giving 50 acres of land for each person a colonist pays to bring over. More tobacco means needing more land and more workers.</li>
+      <li><b>1619</b> The first Africans known to come to Virginia arrive at Point Comfort. They had been captured and enslaved, and the colonists traded food for them.</li>
+    </ol>
     <div class="dk-pair">${docHTML("king")}${docHTML("rolfe")}</div>
     ${checkHTML("q5")}
     ${turn("dk4", "Rolfe admits that people think of tobacco as “just a weed” (his real words: “an esteemed weed”), and then he praises it. Why would he choose his words so carefully when writing to this king? What did Rolfe want the King to think about Virginia? (Purpose and intended audience)")}
-    ${turn("dk5", "King James called smoking disgusting and dangerous, yet tobacco saved his colony. Using both documents and your notes, explain how tobacco saved Jamestown.")}
-  </section>
-
-  <section class="card">
-    <header><span class="n">Bonus case file<span class="dk-opt-tag">Optional</span></span><h2>Did Pocahontas really save John Smith?</h2></header>
-    <p class="intro">In December 1607, Powhatan's warriors captured John Smith and brought him to Werowocomoco. Smith wrote about it twice. In 1608, Pocahontas was about ten years old. By 1624 she had become famous in England, and she had died there in 1617.</p>
-    <div class="dk-pair">${docHTML("smith1608")}${docHTML("smith1624")}</div>
-    <p class="tip"><b>Something to notice.</b> Smith's 1608 account never mentions Pocahontas saving his life. Historians still disagree about what really happened. Some think the rescue never happened, some think it did, and some think Smith didn't understand a ceremony he was part of.</p>
-    ${turn("dkB", "Which account do you trust more? Use HIPP: when was each one written, who would read it, and what had happened to Pocahontas by 1624?")}
+    ${docHTML("argall")}
+    <p class="tip"><b>Point of view.</b> John Smith wasn't there. He left Virginia in 1609 and never went back, so he wrote this part of his book from reports by people who were.</p>
+    ${checkHTML("q6")}
+    ${turn("dk5", "King James hated tobacco, yet it saved his colony. Use at least two documents in this folder to explain how tobacco saved Jamestown. Then use Document 6 or the timeline to explain one way tobacco <i>changed</i> the colony.", 150)}
   </section>
 
   <section class="card foot">
@@ -298,7 +327,8 @@ function mount(el, ctx){
         <li>Document 3: John Smith, <i>The Generall Historie of Virginia</i> (1624), Book 3, Chapter 8, from Project Gutenberg.</li>
         <li>Document 4: King James I, <i>A Counterblaste to Tobacco</i> (1604), from Renascence Editions.</li>
         <li>Document 5: John Rolfe, <i>A True Relation of the State of Virginia</i> (1616–1617), from Encyclopedia Virginia.</li>
-        <li>Bonus: John Smith, <i>A True Relation</i> (1608) and <i>The Generall Historie</i> (1624), Book 3, Chapter 2, from Encyclopedia Virginia.</li>
+        <li>Document 6: John Smith, <i>The Generall Historie</i> (1624), Book 4, the section on Samuel Argall's government (1617), from Project Gutenberg (eBook #56347).</li>
+        <li>Timeline: Encyclopedia Virginia, “Tobacco in Colonial Virginia” (Rolfe's seeds, the 1613 samples, and the 1617 and 1618 shipments), “Pocahontas,” “Instructions to George Yeardley by the Virginia Company of London (November 18, 1618)” (headrights), and “First Africans in Virginia.”</li>
         <li>The “Adapted” versions retell each excerpt in plain, modern English. They keep the author's meaning but not the exact words, so quote the “Original” when you need the author's real words. “…” marks words left out.</li>
       </ul>
     </details>
@@ -310,7 +340,7 @@ function mount(el, ctx){
   el.querySelector("#dk-copy").addEventListener("click", () => {
     const out = el.querySelector("#dk-out"); out.hidden = false;
     const txt = LAB.header("THE JAMESTOWN LAB: Document Desk").concat(lines()).join("\n");
-    const blanks = ["dk1","dk2","dk3","dk4","dk5","name"].filter(k => !LAB.filled(k)).length;
+    const blanks = ["dk1","dk3","dk4","dk5","name"].filter(k => !LAB.filled(k)).length;
     LAB.copy(txt, el.querySelector("#dk-copystatus"), out,
       blanks ? `Copied. Heads up: ${blanks} answer${blanks > 1 ? "s are" : " is"} still blank.` : "Copied! Now paste it into Canvas.");
   });
@@ -320,7 +350,7 @@ function mount(el, ctx){
 function done(){
   const s = st();
   return Object.keys(CHECKS).every(id => s["dk_" + id] === CHECKS[id].right) &&
-    ["dk1","dk2","dk3","dk4","dk5"].every(k => LAB.filled(k));
+    ["dk1","dk3","dk4","dk5"].every(k => LAB.filled(k));
 }
 function lines(){
   const s = st(), a = LAB.ans;
@@ -329,19 +359,17 @@ function lines(){
     return s["dk_" + id] === CHECKS[id].right ? (tries <= 1 ? "correct on the first try" : "correct after " + tries + " tries") : "not answered yet";
   };
   const out = [
-    "FOLDER 1. The dying time (George Percy)",
-    "Quick check, what killed the most: " + qc("q1"),
-    "How hunger and disease could both be killers:", a("dk1"),
-    "Percy's point of view:", a("dk2"), "",
+    "FOLDER 1. Before tobacco: the dying time (George Percy)",
+    "Quick checks: what killed the most " + qc("q1") + "; Percy's point of view " + qc("qp"),
+    "How hunger and disease could both be killers:", a("dk1"), "",
     "FOLDER 2. Powhatan's speech, as written down by John Smith",
     "Quick checks: context " + qc("q2") + "; audience " + qc("q3") + "; purpose " + qc("q4"),
     "Point of view, and how much I trust it:", a("dk3"), "",
-    "FOLDER 3. King James and John Rolfe on tobacco",
-    "Quick check, Rolfe's audience: " + qc("q5"),
+    "FOLDER 3. The weed that saved Virginia (King James, John Rolfe, and Jamestown in 1617)",
+    "Quick checks: Rolfe's audience " + qc("q5") + "; Jamestown in 1617 " + qc("q6"),
     "Why Rolfe chose his words carefully:", a("dk4"),
-    "How tobacco saved Jamestown:", a("dk5")
+    "How tobacco saved Jamestown, and how it changed the colony:", a("dk5")
   ];
-  if (LAB.filled("dkB")) out.push("", "BONUS. Did Pocahontas really save John Smith?", a("dkB"));
   return out;
 }
 

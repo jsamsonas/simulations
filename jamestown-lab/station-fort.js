@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Jamestown Lab · Station 3: James Fort in 3D
+   The Jamestown Lab · Station 2: James Fort in 3D
    A 3D model (the fort3d/ folder) built to Strachey's measurements.
    The model reports which parts a student has opened; this page saves
    that with the rest of the lab.

@@ -224,6 +224,16 @@ svg.map .scale text{font:12px var(--f-body);fill:var(--ink)}
 .legend .k.boom{background:var(--ink)}
 .legend .k.line{width:22px;height:0;border:none;border-top:2px dashed var(--sp);border-radius:0;box-shadow:none}
 .legend .k.fall{width:22px;height:0;border:none;border-top:2px dotted var(--ink-soft);border-radius:0;box-shadow:none}
+.mp-pop{position:absolute;z-index:2;width:min(300px,calc(100% - 16px));background:var(--panel);border:1px solid var(--rule);border-left:4px solid var(--gold);border-radius:4px;box-shadow:var(--shadow);padding:10px 34px 10px 14px;font-size:.95rem;line-height:1.45}
+.mp-pop[hidden]{display:none}
+.mp-pop h3{font-family:var(--f-body);font-size:1rem;font-weight:700}
+.mp-pop .sub{font-size:.85rem;color:var(--ink-soft)}
+.mp-pop p + p{margin-top:4px}
+.mp-pop .btn{margin-top:8px}
+.mp-pop .x{position:absolute;top:4px;right:4px;appearance:none;border:0;background:transparent;color:var(--ink-soft);font-size:1.3rem;line-height:1;width:28px;height:28px;border-radius:4px;cursor:pointer}
+.mp-pop .x:hover{background:var(--sel);color:var(--ink)}
+.mp-hint{margin-top:8px;font-size:.88rem;color:var(--ink-soft)}
+@media (max-width:620px){ .mp-pop{position:relative;width:auto;box-shadow:none;border-width:1px 0 0 4px;border-radius:0} }
 .info{margin-top:10px;border-left:4px solid var(--gold);padding:8px 14px;background:var(--paper);border-radius:0 6px 6px 0;min-height:3em}
 .info h3{font-family:var(--f-body);font-size:1rem;font-weight:700}
 .info .sub{font-size:.85rem;color:var(--ink-soft)}
@@ -302,12 +312,50 @@ function onPick(g, fn){
   g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } });
 }
 
+/* The description of a clicked place pops up on the map, next to the place,
+   so students see it without scrolling. On phones it sits right under the map. */
+function popper(svg){
+  const wrap = svg.parentNode;
+  const pop = document.createElement("div");
+  pop.className = "mp-pop"; pop.hidden = true; pop.setAttribute("aria-live", "polite");
+  wrap.appendChild(pop);
+  let at = null, onClose = null;
+  function place(){
+    if (pop.hidden || !at) return;
+    if (getComputedStyle(pop).position !== "absolute") { pop.style.left = pop.style.top = ""; return; }
+    const vb = svg.viewBox.baseVal, r = svg.getBoundingClientRect(), k = r.width / vb.width;
+    const px = at[0] * k, py = at[1] * k, W = r.width, H = r.height, pw = pop.offsetWidth, ph = pop.offsetHeight, gap = 20;
+    let left = px + gap;
+    if (left + pw > W - 8) left = px - gap - pw;
+    if (left < 8) left = Math.max(8, Math.min(W - pw - 8, px - pw / 2));
+    const top = Math.max(8, Math.min(H - ph - 8, py - ph / 2));
+    pop.style.left = left + "px"; pop.style.top = top + "px";
+  }
+  function show(x, y, html, closeFn){
+    if (onClose) onClose();          // un-highlight the place shown before; callers highlight the new one after
+    at = [x, y]; onClose = closeFn;
+    pop.innerHTML = `<button class="x" type="button" aria-label="Close">×</button>` + html;
+    pop.hidden = false; place();
+    if (pop.scrollIntoView) pop.scrollIntoView({block:"nearest", behavior:"smooth"});
+  }
+  function hide(){
+    if (pop.hidden) return;
+    pop.hidden = true; at = null;
+    if (onClose) { const f = onClose; onClose = null; f(); }
+  }
+  pop.addEventListener("click", e => { if (e.target.closest(".x")) hide(); });
+  pop.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+  svg.addEventListener("click", e => { if (!e.target.closest(".mk")) hide(); });
+  window.addEventListener("resize", place);
+  return {show, hide, el: pop};
+}
+
 /* =====================================================================
    Map 1: who else was here?
    ===================================================================== */
 function mountNA(root){
   const m = window.LAB_MAPS.na, P = projector(m);
-  const svg = root.querySelector("#mp-na"), cap = root.querySelector("#mp-na-cap"), info = root.querySelector("#mp-na-info");
+  const svg = root.querySelector("#mp-na"), cap = root.querySelector("#mp-na-cap");
   const yrs = root.querySelector("#mp-years"), stBtn = root.querySelector("#mp-states");
   const states = {};
   base(svg, m, {states, na:true});
@@ -334,13 +382,14 @@ function mountNA(root){
     onPick(mk.g, () => select(p.id));
     return {p, ...mk, x1, lab};
   });
+  const pop = popper(svg);
   let sel = null;
   function select(id){
+    const p = NA_PLACES.find(q => q.id === id), k = marks.find(q => q.p.id === id);
+    pop.show(k.x, k.y, `<h3>${p.nm}</h3><p class="sub">${EMPIRES[p.e].nm} · founded ${p.from}${p.end ? " · " + p.endWord + " " + p.end : ""}</p><p>${p.txt}</p>`,
+      () => { sel = null; marks.forEach(q => q.g.classList.remove("sel")); });
     sel = id;
-    const p = NA_PLACES.find(q => q.id === id), y = YEARS[cur].y;
-    marks.forEach(k => k.g.classList.toggle("sel", k.p.id === id));
-    const gone = p.end && y > p.end;
-    info.innerHTML = `<h3>${p.nm}</h3><p class="sub">${EMPIRES[p.e].nm} · founded ${p.from}${p.end ? " · " + p.endWord + " " + p.end : ""}</p><p>${p.txt}</p>`;
+    marks.forEach(q => q.g.classList.toggle("sel", q.p.id === id));
   }
   let cur = st().mYear != null ? st().mYear : 0;
   yrs.innerHTML = `<button class="yr arrow" type="button" data-step="-1" aria-label="Earlier year">◂</button>` +
@@ -365,7 +414,7 @@ function mountNA(root){
       k.lab.textContent = k.p.nm + (gone ? ` (${k.p.endWord} ${k.p.end})` : "");
     });
     cap.innerHTML = `<b>${y}.</b> ${YEARS[cur].cap}`;
-    if (sel) { const p = NA_PLACES.find(q => q.id === sel); if (p.from > y) { sel = null; info.innerHTML = '<p class="muted">Click or tap a place on the map to read about it.</p>'; marks.forEach(k => k.g.classList.remove("sel")); } }
+    if (sel && NA_PLACES.find(q => q.id === sel).from > y) pop.hide();
   }
   function setStates(on){
     stBtn.setAttribute("aria-pressed", on ? "true" : "false");
@@ -401,8 +450,9 @@ function mountPick(root){
   const {P} = vaBase(svg, true);
   const today = [["Richmond today", -77.43, 37.60, "middle"], ["Norfolk today", -76.28, 36.82, "start"]];
   today.forEach(t => { const [x, y] = P(t[1], t[2]); svg.appendChild(sv("text", {class:"lab sm dim", x, y, "text-anchor":t[3], "font-style":"italic"}, t[0])); });
-  const info = root.querySelector("#mp-site-info"), btns = root.querySelector("#mp-sites");
-  const pickBtn = root.querySelector("#mp-pick"), after = root.querySelector("#mp-after"), revealBtn = root.querySelector("#mp-reveal");
+  const btns = root.querySelector("#mp-sites");
+  const after = root.querySelector("#mp-after"), revealBtn = root.querySelector("#mp-reveal");
+  const pop = popper(svg);
   const reveal = root.querySelector("#mp-revealed");
   root.querySelector("#mp-rules").innerHTML = RULES.map((r, i) =>
     `<div class="rule"><div class="t">Rule ${i + 1}: ${r.t}</div><div class="q">${r.q}</div><div class="m">${r.m}</div></div>`).join("");
@@ -416,29 +466,29 @@ function mountPick(root){
     g.appendChild(real);
     svg.appendChild(g);
     onPick(g, () => look(s.id));
-    return {s, g, real};
+    return {s, g, real, x, y};
   });
   btns.innerHTML = SITES.map(s => `<button class="site" type="button" data-s="${s.id}" aria-pressed="false">Site ${s.id}<span class="mine"></span></button>`).join("");
   btns.addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (b) look(b.dataset.s); });
   let viewing = null;
   function look(id){
+    const s = SITES.find(q => q.id === id), k = pins.find(q => q.s.id === id), shown = !!st().mRevealed, pick = st().mPick;
+    const action = !pick ? `<button class="btn primary" type="button" data-pick="${id}">I'd build at Site ${id}</button>`
+      : pick === id && !shown ? `<p class="sub" style="margin-top:6px"><b>Your pick.</b> Answer the question below the map.</p>` : "";
+    pop.show(k.x, k.y, `<h3>Site ${s.id}${shown ? ": " + s.real : ""}</h3><p>${s.txt}</p>${shown ? `<p class="sub" style="margin-top:6px">${s.who}</p>` : ""}${action}`,
+      () => { viewing = null; pins.forEach(q => q.g.classList.remove("sel")); btns.querySelectorAll("[data-s]").forEach(b => b.setAttribute("aria-pressed", "false")); });
     viewing = id;
-    const s = SITES.find(q => q.id === id), shown = !!st().mRevealed;
-    pins.forEach(k => k.g.classList.toggle("sel", k.s.id === id));
+    pins.forEach(q => q.g.classList.toggle("sel", q.s.id === id));
     btns.querySelectorAll("[data-s]").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === id ? "true" : "false"));
-    info.innerHTML = `<h3>Site ${s.id}${shown ? ": " + s.real : ""}</h3><p>${s.txt}</p>${shown ? `<p class="sub" style="margin-top:6px">${s.who}</p>` : ""}`;
-    pickBtn.hidden = !!st().mPick;
-    pickBtn.textContent = "I'd build at Site " + id;
   }
-  pickBtn.addEventListener("click", () => {
-    if (!viewing) return;
-    st().mPick = viewing; save(); changed(); sync();
+  pop.el.addEventListener("click", e => {
+    const b = e.target.closest("[data-pick]"); if (!b) return;
+    st().mPick = b.dataset.pick; save(); changed(); sync(); look(b.dataset.pick);
   });
-  revealBtn.addEventListener("click", () => { st().mRevealed = true; save(); changed(); sync(); if (viewing) look(viewing); else look("C"); });
+  revealBtn.addEventListener("click", () => { st().mRevealed = true; save(); changed(); pop.hide(); sync(); });
   function sync(){
     const pick = st().mPick, shown = !!st().mRevealed;
     btns.querySelectorAll("[data-s]").forEach(b => { b.querySelector(".mine").textContent = b.dataset.s === pick ? "your pick" : ""; });
-    pickBtn.hidden = !!pick || !viewing;
     after.hidden = !pick;
     revealBtn.hidden = shown;
     reveal.hidden = !shown;
@@ -453,7 +503,6 @@ function mountPick(root){
     }
   }
   sync();
-  if (st().mPick) look(st().mPick);
 }
 
 /* =====================================================================
@@ -462,7 +511,6 @@ function mountPick(root){
 function mountLand(root){
   const svg = root.querySelector("#mp-va2");
   const {m, P} = vaBase(svg, true);
-  const info = root.querySelector("#mp-land-info");
   // Tsenacomoco and Monacan labels
   let [x, y] = P(-76.98, 37.985); svg.appendChild(sv("text", {class:"big", x, y, "text-anchor":"middle"}, "TSENACOMOCO"));
   [x, y] = P(-77.62, 37.86);
@@ -473,14 +521,14 @@ function mountLand(root){
     const mk = marker(P, t, "pw" + (t.indep ? " indep" : ""));
     label(mk.g, mk.x, mk.y, t, t.nm, "sm");
     layers.pw.appendChild(mk.g);
-    onPick(mk.g, () => show(t.nm, (t.indep ? "Independent Algonquian people" : t.capital ? "Powhatan's capital" : "Powhatan town") + " · location approximate", t.txt, mk.g));
+    onPick(mk.g, () => show(t.nm, (t.indep ? "Independent Algonquian people" : t.capital ? "Powhatan's capital" : "Powhatan town") + " · location approximate", t.txt, mk));
   });
   ENGLISH.forEach(e => {
     const mk = marker(P, e, "en", "sq");
     label(mk.g, mk.x, mk.y, e, e.nm, "sm");
     layers.en.appendChild(mk.g);
     onPick(mk.g, () => show(e.nm, "English settlement · " + e.yr + (layers.at.style.display !== "none" && ATTACK[e.nm] ? " · 1622: " + (e.nm === "Jamestown" ? "warned in time" : "attacked") : ""),
-      e.txt + (layers.at.style.display !== "none" && ATTACK[e.nm] ? " <b>March 22, 1622:</b> " + ATTACK[e.nm] : ""), mk.g));
+      e.txt + (layers.at.style.display !== "none" && ATTACK[e.nm] ? " <b>March 22, 1622:</b> " + ATTACK[e.nm] : ""), mk));
   });
   Object.keys(ATTACK).forEach(nm => {
     if (nm === "Jamestown") return;
@@ -506,13 +554,12 @@ function mountLand(root){
     const k = b.dataset.l; L[k] = !L[k];
     if (k === "at" && L.at) { L.en = true; st().mSawAttack = true; }
     if (L.en) st().mSawEnglish = true;
-    save(); changed(); apply();
+    save(); changed(); apply(); pop.hide();
   });
-  let selG = null;
-  function show(title, sub, text, g){
-    if (selG) selG.classList.remove("sel");
-    selG = g; g.classList.add("sel");
-    info.innerHTML = `<h3>${title}</h3><p class="sub">${sub}</p><p>${text}</p>`;
+  const pop = popper(svg);
+  function show(title, sub, text, mk){
+    pop.show(mk.x, mk.y, `<h3>${title}</h3><p class="sub">${sub}</p><p>${text}</p>`, () => mk.g.classList.remove("sel"));
+    mk.g.classList.add("sel");
   }
   apply();
 }
@@ -538,13 +585,13 @@ function mount(el, ctx){
     <p class="intro">England was late to North America. Step through the years to see who was already here, and who came next.</p>
     <div class="mp-bar" id="mp-years" role="group" aria-label="Choose a year"></div>
     <div class="cap" id="mp-na-cap" aria-live="polite"></div>
+    <p class="mp-hint">Click or tap a place on the map to read about it.</p>
     <div class="mp-wrap"><svg class="map" id="mp-na" role="img" aria-label="Map of North America showing European settlements by year"></svg></div>
     <ul class="legend">
       <li><span class="k sp"></span>Spain</li><li><span class="k fr"></span>France</li><li><span class="k en"></span>England</li><li><span class="k nl"></span>The Netherlands</li>
       <li><span class="k x">✕</span>destroyed or abandoned</li><li><span class="k line"></span>Spanish treasure fleet route (approximate)</li>
     </ul>
     <div class="mp-bar"><button class="tog" type="button" id="mp-states" aria-pressed="false"><span class="bx"></span>Show today's states</button></div>
-    <div class="info" id="mp-na-info"><p class="muted">Click or tap a place on the map to read about it.</p></div>
     <div class="turn">
       <label for="mp-m1">Why did the English have good reason to fear a Spanish attack? Use two things you see on the map.</label>
       <textarea id="mp-m1" data-key="m1"></textarea>
@@ -558,8 +605,6 @@ function mount(el, ctx){
     <p style="margin-top:14px">Now look at four places along the river. Click each one to read about it, then choose where <i>you</i> would build.</p>
     <div class="mp-wrap"><svg class="map" id="mp-va1" role="img" aria-label="Map of the Chesapeake Bay and James River with four possible sites, A through D"></svg></div>
     <div class="sites" id="mp-sites" role="group" aria-label="Sites"></div>
-    <div class="info" id="mp-site-info"><p class="muted">Click a site on the map or a button above.</p></div>
-    <div class="row" style="margin-top:10px"><button class="btn primary" type="button" id="mp-pick" hidden>I'd build here</button></div>
     <div id="mp-after" hidden>
       <div class="turn">
         <label for="mp-m2">Which rules does your site follow? Which does it break?</label>
@@ -586,13 +631,13 @@ function mount(el, ctx){
       <button class="tog" type="button" data-l="en" aria-pressed="false"><span class="bx"></span>English settlements by 1620</button>
       <button class="tog" type="button" data-l="at" aria-pressed="false"><span class="bx"></span>The attack of March 22, 1622</button>
     </div>
+    <p class="mp-hint">Click or tap a town or settlement on the map to read about it.</p>
     <div class="mp-wrap"><svg class="map" id="mp-va2" role="img" aria-label="Map of Tsenacomoco showing Powhatan towns, English settlements, and the 1622 attack"></svg></div>
     <ul class="legend">
       <li><span class="k pw"></span>Powhatan town</li><li><span class="k ind"></span>independent people</li>
       <li><span class="k en sq"></span>English settlement</li><li><span class="k boom"></span>attacked in 1622</li><li><span class="k fall"></span>fall line</li>
     </ul>
     <p class="cap" id="mp-atnote" hidden><b>March 22, 1622.</b> Powhatan died in 1618. His brother Opechancanough, the new paramount chief, led attacks on at least 31 English settlements along the James in a single morning. About 347 colonists were killed, between a quarter and a third of everyone in the colony.</p>
-    <div class="info" id="mp-land-info"><p class="muted">Click or tap a town or settlement to read about it.</p></div>
     <span class="when">Powhatan town locations are approximate. Most appear on John Smith's 1612 map of Virginia.</span>
     <div class="turn">
       <label for="mp-m4">Turn on the first two layers. Where did the English build by 1620, and whose land was it? By then tobacco was booming. Why would tobacco make the English want more land?</label>

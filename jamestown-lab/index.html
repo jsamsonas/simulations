@@ -18,8 +18,9 @@
   --ok:#2E7D4F;
   /* chart colors (validated as a set for color-blind safety on these surfaces) */
   --va:#A63A2A; --ne:#2464A8; --atk:#B07D0B;
-  /* map colors: empires (Spain, France, England, Netherlands) and Powhatan towns, validated the same way */
-  --sp:#B07D0B; --fr:#2464A8; --en:#A63A2A; --nl:#6B4FA0; --pw:#008A7A;
+  /* map colors: empires (Spain, France, England, Netherlands) and Powhatan towns. Spain is green so it can't be
+     mistaken for England's red; the green is light enough to stay apart from red for red-green color-blind students. */
+  --sp:#5E9A1A; --fr:#2464A8; --en:#A63A2A; --nl:#6B4FA0; --pw:#008A7A;
   --land:#EFE6CF; --water:#D6E3E8; --coast:#9AA3AE; --river:#6E9CC0; --river-ink:#3F6A8C;
   --f-head:"Libre Caslon Text", Georgia, "Times New Roman", serif;
   --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
@@ -32,7 +33,7 @@
     --rule:rgba(242,237,221,.14); --shadow:0 8px 24px rgba(0,0,0,.4); --sel:rgba(201,162,39,.16);
     --ok:#5FBF86;
     --va:#D9705A; --ne:#4F8FD6; --atk:#B8901F;
-    --sp:#B8901F; --fr:#4F8FD6; --en:#D9705A; --nl:#A68BD9; --pw:#3FB0A3;
+    --sp:#9ACD4F; --fr:#4F8FD6; --en:#D9705A; --nl:#A68BD9; --pw:#3FB0A3;
     --land:#223352; --water:#0E1B30; --coast:#56657F; --river:#4F7FA8; --river-ink:#8FB4D6;
     color-scheme:dark;
   }
@@ -43,7 +44,7 @@
   --rule:rgba(242,237,221,.14); --shadow:0 8px 24px rgba(0,0,0,.4); --sel:rgba(201,162,39,.16);
   --ok:#5FBF86;
   --va:#D9705A; --ne:#4F8FD6; --atk:#B8901F;
-  --sp:#B8901F; --fr:#4F8FD6; --en:#D9705A; --nl:#A68BD9; --pw:#3FB0A3;
+  --sp:#9ACD4F; --fr:#4F8FD6; --en:#D9705A; --nl:#A68BD9; --pw:#3FB0A3;
   --land:#223352; --water:#0E1B30; --coast:#56657F; --river:#4F7FA8; --river-ink:#8FB4D6;
   color-scheme:dark;
 }
@@ -275,14 +276,14 @@ LAB.header = function(title){
 const STATIONS = [
   {id:"maps",  kind:"Maps",        name:"The Map Room",
    blurb:"Pick a spot for the colony using the Virginia Company's own instructions. Then see where the English really built, and who already lived there."},
-  {id:"docs",  kind:"Documents",   name:"The Document Desk",
-   blurb:"HIPP what the colonists, the Company, a king, and Powhatan said about Jamestown."},
   {id:"fort",  kind:"3D model",    name:"James Fort in 3D",
    blurb:"Explore the fort built to the colonists' own measurements, then stand in the middle of it at eye level."},
   {id:"town",  kind:"360° view",   name:"A Powhatan Town",
    blurb:"Look around a town of the people who already lived along the James River, and see how they fed themselves."},
   {id:"data",  kind:"Data",        name:"The Data Lab",
-   blurb:"Use real numbers to find out what was killing the colonists, and how many."}
+   blurb:"Use real numbers to find out what was killing the colonists, and how many."},
+  {id:"docs",  kind:"Documents",   name:"The Document Desk",
+   blurb:"HIPP what the colonists, a king, and Powhatan said, and find out how one plant, tobacco, turned Jamestown around."}
 ];
 
 function renderHub(){

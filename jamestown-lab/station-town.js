@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Jamestown Lab · Station 4: A Powhatan Town
+   The Jamestown Lab · Station 3: A Powhatan Town
    A 360° viewer (the town/ folder) with an AI picture of a Powhatan
    town in late summer 1607. The viewer reports which markers a student
    has opened; this page saves that with the rest of the lab.

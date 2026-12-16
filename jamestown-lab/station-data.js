@@ -1,5 +1,5 @@
 /* =====================================================================
-   The Jamestown Lab · Station 5: The Data Lab
+   The Jamestown Lab · Station 4: The Data Lab
    Goal: the numbers lead students to conclude that Virginia was deadly
    mainly because of disease, and also because of conflict.
    Every figure is listed with its source at the bottom of the station.
@@ -508,7 +508,7 @@ function mount(el, ctx){
     <header><span class="n">Hold on to this</span><h2>So why did they keep coming?</h2></header>
     <p class="intro">You've seen the odds. Still, thousands of people kept sailing to Virginia.</p>
     <div class="turn">
-      <label for="dl-bridge">Why do you think people kept coming anyway? Make your best guess. You'll test it in the next lab.</label>
+      <label for="dl-bridge">Why do you think people kept coming anyway? Make your best guess. You'll test it at the next station, the Document Desk.</label>
       <textarea id="dl-bridge" data-key="bridge"></textarea>
     </div>
   </section>
