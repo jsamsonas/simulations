@@ -266,7 +266,7 @@ function mount(el, ctx){
     <h1>The Document Desk</h1>
     <p class="lede">Historians don't just read what a document says. They ask who wrote it, for whom, and why. Read each document, then HIPP it. Each one has been adapted into plain English so it's easier to read. Tap “Original” to see the author's real words and compare the two.</p>
     ${HIPP}
-    <p class="minidq">Lab question: <b>Jamestown almost died. Why, and what saved it?</b> This last station finishes the story. Folders 1 and 2 look back at <b>why it almost died</b>. Folder 3, the biggest, shows <b>what saved it</b>: tobacco, and how tobacco changed the colony.</p>
+    <p class="minidq">Lab question: <b>Why did the colony of Jamestown almost die? What eventually saved it?</b> This last station finishes the story. Folders 1 and 2 look back at <b>why it almost died</b>. Folder 3, the biggest, shows <b>what saved it</b>: tobacco, and how tobacco changed the colony.</p>
   </div>
   <div class="col">
 

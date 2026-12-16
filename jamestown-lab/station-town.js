@@ -51,7 +51,7 @@ function mount(el, ctx){
     <div class="eyebrow">The Jamestown Lab · Station ${ctx.number} · 360° view</div>
     <h1>A Powhatan Village</h1>
     <p class="lede">Stand in a Powhatan village on the river in late summer 1607, while the colonists at James Fort were starving. Drag to look around, and click the numbered markers to find out what you're looking at.</p>
-    <p class="minidq">Lab question: <b>Jamestown almost died. Why, and what saved it?</b> This station helps with <b>both halves</b>.</p>
+    <p class="minidq">Lab question: <b>Why did the colony of Jamestown almost die? What eventually saved it?</b> This station helps with <b>both halves</b>.</p>
   </div>
 
   <div class="tw-frame">

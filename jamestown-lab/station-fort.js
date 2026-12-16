@@ -49,7 +49,7 @@ function mount(el, ctx){
     <div class="eyebrow">The Jamestown Lab · Station ${ctx.number} · 3D model</div>
     <h1>James Fort in 3D</h1>
     <p class="lede">This model of James Fort in the summer of 1607 is built to the colonists' own measurements, so everything is to scale. Turn it, zoom in, and open the parts in the list. Then stand in the middle of the fort at eye level.</p>
-    <p class="minidq">Lab question: <b>Jamestown almost died. Why, and what saved it?</b> This station helps most with <b>why it almost died</b>.</p>
+    <p class="minidq">Lab question: <b>Why did the colony of Jamestown almost die? What eventually saved it?</b> This station helps most with <b>why it almost died</b>.</p>
   </div>
 
   <div class="ft-frame">

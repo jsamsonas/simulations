@@ -576,7 +576,7 @@ function mount(el, ctx){
     <div class="eyebrow">The Jamestown Lab · Station ${ctx.number} · Maps</div>
     <h1>The Map Room</h1>
     <p class="lede">Maps show where things happened. Read closely, and they can also show <i>why</i>. Work through the three maps in order. Click or tap anything on a map to learn more about it.</p>
-    <p class="minidq">Lab question: <b>Jamestown almost died. Why, and what saved it?</b> This station is mostly about <b>why it almost died</b>: where the English built, and whose land they built on.</p>
+    <p class="minidq">Lab question: <b>Why did the colony of Jamestown almost die? What eventually saved it?</b> This station is mostly about <b>why it almost died</b>: where the English built, and whose land they built on.</p>
   </div>
   <div class="col">
 

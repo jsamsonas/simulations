@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Jamestown Lab</title>
-<meta name="description" content="History Lab, Early American History Unit 2: Jamestown almost died. Why, and what saved it?">
+<meta name="description" content="History Lab, Early American History Unit 2: Why did the colony of Jamestown almost die? What eventually saved it?">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -188,7 +188,7 @@ details.src li{margin:.25rem 0}
       <h1>The Jamestown Lab</h1>
       <div class="question">
         <div class="k">The question</div>
-        <p class="q">Jamestown almost died. Why, and what saved it?</p>
+        <p class="q">Why did the colony of Jamestown almost die? What eventually saved it?</p>
       </div>
       <div class="how" aria-label="How the lab works">
         <span><b>1</b> Visit the stations in any order</span>
@@ -224,20 +224,25 @@ details.src li{margin:.25rem 0}
         <ul class="checklist" id="checklist"></ul>
       </section>
       <section class="card">
-        <header><span class="n">Claim · Evidence · Reasoning</span><h2>Jamestown almost died. Why, and what saved it?</h2></header>
+        <header><span class="n">Claim · Evidence · Reasoning</span><h2>Why did the colony of Jamestown almost die? What eventually saved it?</h2></header>
         <div class="cer">
-          <label class="lbl" for="r-claim">Claim</label>
-          <span class="help">Answer both parts of the question in one or two sentences.</span>
+          <label class="lbl" for="r-claim">Claim #1: Why did the colony of Jamestown almost die?</label>
+          <span class="help">Answer in one or two sentences.</span>
           <textarea id="r-claim" data-key="claim"></textarea>
         </div>
         <div class="cer">
+          <label class="lbl" for="r-claim2">Claim #2: What saved the colony?</label>
+          <span class="help">Answer in one or two sentences.</span>
+          <textarea id="r-claim2" data-key="claim2"></textarea>
+        </div>
+        <div class="cer">
           <label class="lbl" for="r-evidence">Evidence</label>
-          <span class="help">List at least three pieces of evidence from different stations: a map, a document, a picture or model, and a number.</span>
+          <span class="help">List at least three pieces of evidence from different stations: a map, a document, a picture or model, and a number. Include evidence for both claims.</span>
           <textarea id="r-evidence" data-key="evidence" style="min-height:130px"></textarea>
         </div>
         <div class="cer">
           <label class="lbl" for="r-reasoning">Reasoning</label>
-          <span class="help">Explain how your evidence proves your claim. Which piece of evidence matters most, and why?</span>
+          <span class="help">Explain how your evidence proves your two claims. Which piece of evidence matters most, and why?</span>
           <textarea id="r-reasoning" data-key="reasoning" style="min-height:120px"></textarea>
         </div>
       </section>
@@ -406,8 +411,9 @@ function renderReport(){
 
 function buildAll(){
   const L = LAB.header("THE JAMESTOWN LAB: Lab Report");
-  L.push("QUESTION: Jamestown almost died. Why, and what saved it?", "");
-  L.push("CLAIM", LAB.ans("claim"), "", "EVIDENCE", LAB.ans("evidence"), "", "REASONING", LAB.ans("reasoning"));
+  L.push("QUESTION: Why did the colony of Jamestown almost die? What eventually saved it?", "");
+  L.push("CLAIM #1: Why did the colony of Jamestown almost die?", LAB.ans("claim"), "",
+         "CLAIM #2: What saved the colony?", LAB.ans("claim2"), "", "EVIDENCE", LAB.ans("evidence"), "", "REASONING", LAB.ans("reasoning"));
   STATIONS.forEach(s => {
     const mod = LAB.stations[s.id];
     if (mod && mod.lines) { L.push("", "------------------------------", s.name.toUpperCase(), ""); L.push(...mod.lines()); }
@@ -415,7 +421,7 @@ function buildAll(){
   return L.join("\n");
 }
 $("copyAll").addEventListener("click", () => {
-  const blanks = ["claim","evidence","reasoning","name"].filter(k => !LAB.filled(k)).length;
+  const blanks = ["claim","claim2","evidence","reasoning","name"].filter(k => !LAB.filled(k)).length;
   LAB.copy(buildAll(), $("copyAllStatus"), $("allOut"),
     blanks ? `Copied. Heads up: ${blanks} box${blanks > 1 ? "es are" : " is"} still blank.` : "Copied! Now paste it into Canvas.");
 });

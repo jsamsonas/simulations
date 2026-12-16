@@ -387,7 +387,7 @@ function mount(el, ctx){
     <div class="eyebrow">The Jamestown Lab · Station ${ctx.number} · Data</div>
     <h1>The Data Lab</h1>
     <p class="lede">Historians can't interview the people of early Jamestown, but they can count them. Work through the four data cards in order. At the end, you'll decide what the numbers say was the biggest danger.</p>
-    <p class="minidq">Lab question: <b>Jamestown almost died. Why, and what saved it?</b> This station is about the first half: <b>why it almost died.</b></p>
+    <p class="minidq">Lab question: <b>Why did the colony of Jamestown almost die? What eventually saved it?</b> This station is about the first half: <b>why it almost died.</b></p>
   </div>
   <div class="col">
 
