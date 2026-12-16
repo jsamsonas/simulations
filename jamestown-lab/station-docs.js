@@ -275,7 +275,8 @@ function mount(el, ctx){
     <p class="intro">George Percy came over on the first ships in 1607 and stayed until 1612. He wrote two accounts of what he saw.</p>
     ${docHTML("percy1")}
     ${checkHTML("q1")}
-    ${turn("dk1", "Percy blames hunger the most. The Data Lab pointed to disease. Use what Percy says about the drinking water to explain how hunger and disease could <i>both</i> be killers.")}
+    ${LAB.hungerCycle()}
+    ${turn("dk1", "Percy blames hunger the most, but the Data Lab pointed to disease. Use the circle above and Percy's own words about the drinking water and the food to explain how hunger and disease worked together to kill the colonists.")}
     ${docHTML("percy2")}
     <p class="tip"><b>Point of view.</b> Percy was in charge of the colony during the Starving Time. He wrote this account in the 1620s to answer John Smith's 1624 book, which Percy believed was full of “untruths” and made Percy look bad.</p>
     ${checkHTML("qp")}

@@ -1,5 +1,5 @@
 // =====================================================================
-// A POWHATAN TOWN · 360° viewer content (The Jamestown Lab)
+// A POWHATAN VILLAGE · 360° viewer content (The Jamestown Lab)
 // Edit the text below to change what students read.
 //
 // HOTSPOTS: x and y are pixel positions on the image (1408 x 704).
@@ -8,20 +8,20 @@
 // =====================================================================
 
 export const LAB_KEY = 'town';   // the lab saves visited markers as "townSeen"
-export const TITLE = 'A Powhatan Town, 1607';
+export const TITLE = 'A Powhatan Village, 1607';
 export const PLACE = 'Tsenacomoco, eastern Virginia';
 
 export const VIEWS = [
   { label: '1607', file: 'town-1607.jpg', source: 'ai', tag: 'AI picture · late summer 1607',
-    caption: 'A Powhatan town in late summer 1607 · an AI picture built from John Smith’s descriptions' },
+    caption: 'A Powhatan village in late summer 1607 · an AI picture built from John Smith’s descriptions' },
 ];
 
 export const INTRO = `
   <div class="card">
     <div class="kicker">The Jamestown Lab · ${PLACE}</div>
     <h2>${TITLE}</h2>
-    <p>You're standing in a Powhatan town on a wide river in late summer 1607, the same summer the colonists at James Fort were sick and starving. Here, it's harvest time.</p>
-    <p>This picture was made with AI from John Smith's descriptions of Powhatan towns and what historians know today, so you can see a place no one ever photographed or painted. Some details are approximate.</p>
+    <p>You're standing in a Powhatan village on a wide river in late summer 1607, the same summer the colonists at James Fort were sick and starving. Here, it's harvest time.</p>
+    <p>This picture was made with AI from John Smith's descriptions of Powhatan villages and what historians know today, so you can see a place no one ever photographed or painted. Some details are approximate.</p>
     <p>Drag to look around, and click the numbered markers. There are 9. Visited markers turn green.</p>
     <p><b>As you explore, think about:</b> How did the people here get their food? And why did they have plenty when the colonists didn't?</p>
     <button class="start" type="button" data-goto="0">Start exploring</button>
@@ -30,8 +30,8 @@ export const INTRO = `
 export const END = `
   <div class="card">
     <div class="kicker">That's all 9</div>
-    <h2>You've explored the town</h2>
-    <p>Now answer the Powhatan Town questions on the lab page, under this viewer. You can come back and look around again any time.</p>
+    <h2>You've explored the village</h2>
+    <p>Now answer the Powhatan Village questions on the lab page, under this viewer. You can come back and look around again any time.</p>
     <p class="standalone-only"><a class="start" href="../#town" target="_top">Back to the lab</a></p>
   </div>`;
 

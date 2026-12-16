@@ -107,6 +107,25 @@ a.st:hover,a.st:focus-visible{transform:translateY(-2px);box-shadow:var(--shadow
 .turnin ol{margin:0;padding-left:1.3rem;font-size:.95rem}
 .turnin ol li{margin:.2rem 0}
 .warn{font-size:.92rem;font-weight:700;color:var(--gold-ink)}
+
+/* ---------- the hunger-and-disease cycle (Data Lab and Document Desk) ---------- */
+.cycle{margin:14px 0 4px;border:1px solid var(--rule);border-top:4px solid var(--en);border-radius:4px;background:var(--well);padding:14px 16px}
+.cycle .cy-h{font-family:var(--f-head);font-size:1.15rem}
+.cycle .cy-lede{font-size:.95rem;color:var(--ink-soft);margin-top:2px}
+.cy{display:grid;grid-template-columns:1fr 40px 1fr;grid-template-rows:auto 34px auto;margin-top:12px}
+.cy .st1{grid-area:1/1}.cy .a12{grid-area:1/2}.cy .st2{grid-area:1/3}.cy .a23{grid-area:2/3}
+.cy .st3{grid-area:3/3}.cy .a34{grid-area:3/2}.cy .st4{grid-area:3/1}.cy .a41{grid-area:2/1}
+.cy .stp{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;font-size:.93rem;line-height:1.45}
+.cy .stp b{display:block;font-size:1rem;color:var(--ink)}
+.cy .stp .num{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--en);color:var(--panel);font-size:.8rem;font-weight:700;margin-right:6px;vertical-align:1px}
+.cy .ar{display:grid;place-items:center;font-size:1.5rem;font-weight:700;color:var(--en);line-height:1}
+.cy .a12::before{content:"→"}.cy .a23::before{content:"↓"}.cy .a34::before{content:"←"}.cy .a41::before{content:"↑"}
+@media (max-width:620px){
+  .cy{display:flex;flex-direction:column;gap:4px}
+  .cy .ar{padding:2px 0}
+  .cy .a12::before,.cy .a23::before,.cy .a34::before{content:"↓"}
+  .cy .a41::before{content:"↻ and around again";font-size:.95rem}
+}
 .note{margin-top:22px;font-size:.92rem;color:var(--ink-soft);max-width:70ch}
 
 /* ---------- station + report shared ---------- */
@@ -291,6 +310,23 @@ LAB.copy = function(text, statusEl, outEl, note){
   setTimeout(finish(fallback), 1500);   // some browsers never answer; don't leave students waiting
   try { navigator.clipboard.writeText(text).then(finish(ok), finish(fallback)); } catch(e) { finish(fallback)(); }
 };
+/* Percy blamed hunger; the numbers point to disease. This shows students how each made the other worse. */
+LAB.hungerCycle = function(){
+  return `<div class="cycle" role="group" aria-label="How hunger and disease worked together">
+    <div class="cy-h">Hunger and disease worked together</div>
+    <p class="cy-lede">George Percy said most colonists died of hunger. The numbers point to disease. They're both right, because each one made the other worse. Follow the arrows around the circle.</p>
+    <div class="cy" role="list">
+      <div class="stp st1" role="listitem"><b><span class="num">1</span>Bad water spreads disease</b>The colonists drank river water that was salty and full of filth. It spread dysentery (severe diarrhea) and typhoid.</div>
+      <span class="ar a12" aria-hidden="true"></span>
+      <div class="stp st2" role="listitem"><b><span class="num">2</span>Sick men can't get food</b>John Smith wrote that within ten days after the ships sailed home in June 1607, barely ten colonists could still walk or stand. Men that sick can't fish, hunt, plant, or trade for corn.</div>
+      <span class="ar a23" aria-hidden="true"></span>
+      <div class="stp st3" role="listitem"><b><span class="num">3</span>The food runs out</b>Less food comes in, so everyone gets hungrier. Dysentery makes it worse: food rushes through a sick body before it can do much good.</div>
+      <span class="ar a34" aria-hidden="true"></span>
+      <div class="stp st4" role="listitem"><b><span class="num">4</span>Hungry bodies get sick more easily</b>Without enough food, the body can't fight off disease. More men fall sick, and the circle starts again.</div>
+      <span class="ar a41" aria-hidden="true"></span>
+    </div>
+  </div>`;
+};
 LAB.ans = k => (String(store[k] || "").trim() || "(no answer yet)");
 LAB.header = function(title){
   return [title, "Name: " + (store.name || "") + "    Period: " + (store.period || ""), ""];
@@ -302,8 +338,8 @@ const STATIONS = [
    blurb:"Pick a spot for the colony using the Virginia Company's own instructions. Then see where the English really built, and who already lived there."},
   {id:"fort",  kind:"3D model",    name:"James Fort in 3D",
    blurb:"Explore the fort built to the colonists' own measurements, then stand in the middle of it at eye level."},
-  {id:"town",  kind:"360° view",   name:"A Powhatan Town",
-   blurb:"Look around a town of the people who already lived along the James River, and see how they fed themselves."},
+  {id:"town",  kind:"360° view",   name:"A Powhatan Village",
+   blurb:"Look around a village of the people who already lived along the James River, and see how they fed themselves."},
   {id:"data",  kind:"Data",        name:"The Data Lab",
    blurb:"Use real numbers to find out what was killing the colonists, and how many."},
   {id:"docs",  kind:"Documents",   name:"The Document Desk",

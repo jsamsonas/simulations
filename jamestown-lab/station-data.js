@@ -402,9 +402,12 @@ function mount(el, ctx){
         <p class="msg" id="dl-plotmsg" aria-live="polite"></p>
       </div>
     </div>
-    <div class="turn" id="dl-c1turn" hidden>
-      <label for="dl-d1">Your line crashed twice. Look at the dates. Using your notes, what caused each crash?</label>
+    <div id="dl-c1turn" hidden>
+    ${LAB.hungerCycle()}
+    <div class="turn">
+      <label for="dl-d1">Your line crashed twice. Look at the dates. Using your notes and the circle above, what caused each crash?</label>
       <textarea id="dl-d1" data-key="d1"></textarea>
+    </div>
     </div>
   </section>
 
@@ -496,6 +499,7 @@ function mount(el, ctx){
   <section class="card">
     <header><span class="n">Put it together</span><h2>Rank the dangers</h2></header>
     <p class="intro">Based on the data, put these in order from <b>most deadly (1)</b> to <b>least deadly (3)</b>. Use the arrows to move them.</p>
+    <p class="tip"><b>Remember Card 1:</b> disease and starvation fed each other, so many colonists suffered from both. Rank them by what the numbers say actually killed the most people.</p>
     <ol class="rank" id="dl-rank"></ol>
     <p class="sr" id="dl-ranklive" aria-live="polite" style="position:absolute;left:-9999px"></p>
     <div class="turn">
@@ -524,6 +528,7 @@ function mount(el, ctx){
         <li>Children who died young in New England, and how long Plymouth men lived: Digital History (University of Houston), "The Peopling of America."</li>
         <li>How long Maryland men lived, and deaths during "seasoning": Lois Green Carr, "From Servant to Freeholder," <i>Maryland Historical Magazine</i>, using a study by Lorena Walsh and Russell Menard.</li>
         <li>Men for every woman, and the women sent in 1620 and 1621: Encyclopedia Virginia, "Women in Colonial Virginia."</li>
+        <li>"Hunger and disease worked together": George Percy, "Observations" (1607), on disease, hunger, and the river water; John Smith, <i>The Generall Historie of Virginia</i> (1624), Book 3, Chapter 2, on how few colonists could still stand within ten days after the ships left (retold, not quoted); Carville Earle, "Environment, Disease, and Mortality in Early Virginia" (1979), on dysentery, typhoid, and salt in the water.</li>
       </ul>
     </details>
   </section>

@@ -10,7 +10,7 @@ LAB.stations = LAB.stations || {};
 "use strict";
 
 const TOTAL = 12;
-const KEYS = ["fq1", "fq2", "fq3"];
+const KEYS = ["fq1", "fq2"];
 
 const CSS = `
 .ft-frame{position:relative;height:clamp(560px,82vh,800px);border:1px solid var(--rule);border-radius:4px;overflow:hidden;background:var(--panel);box-shadow:var(--shadow);margin-bottom:10px}
@@ -65,7 +65,6 @@ function mount(el, ctx){
     <header><span class="n">After you explore</span><h2>What did you find?</h2></header>
     ${turn("fq1", "Find two things in the fort that made it a dangerous place to live in the summer of 1607. For each one, explain why it was dangerous.")}
     ${turn("fq2", "Look at the fort's walls, its cannons, and which way its main gate faces. Who were the colonists afraid of, and how does the fort's design show it?")}
-    ${turn("fq3", "How do historians know what James Fort looked like? Give one thing we know from a written account (like Percy's or Strachey's) and one thing we know from archaeology.")}
     <details class="src">
       <summary>Where this information comes from</summary>
       <ul>
@@ -92,8 +91,7 @@ function lines(){
   return [
     "Parts of the 3D model explored: " + seen() + " of " + TOTAL,
     "Two things that made the fort dangerous in 1607:", a("fq1"),
-    "Who the colonists feared, and how the fort's design shows it:", a("fq2"),
-    "How historians know what the fort looked like:", a("fq3")
+    "Who the colonists feared, and how the fort's design shows it:", a("fq2")
   ];
 }
 
