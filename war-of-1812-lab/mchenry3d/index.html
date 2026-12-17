@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fort McHenry, September 1814</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F0E1; --panel:#FBF8EF; --stage-a:#EEF0E6; --stage-b:#D6DBCB;
+  --ink:#1B2A4A; --ink-soft:#4C5874; --gold:#C9A227; --gold-ink:#7A6012;
+  --rule:rgba(27,42,74,.16); --card-shadow:0 10px 30px rgba(27,42,74,.18);
+  --pin-bg:#1B2A4A; --pin-fg:#F5F0E1;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1A2E; --panel:#14213A; --stage-a:#1A2A47; --stage-b:#0F1A2E;
+    --ink:#F2EDDD; --ink-soft:#B7BFCF; --gold:#C9A227; --gold-ink:#E3C55E;
+    --rule:rgba(242,237,221,.14); --card-shadow:0 10px 30px rgba(0,0,0,.45);
+    --pin-bg:#C9A227; --pin-fg:#0F1A2E;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1A2E; --panel:#14213A; --stage-a:#1A2A47; --stage-b:#0F1A2E;
+  --ink:#F2EDDD; --ink-soft:#B7BFCF; --gold:#C9A227; --gold-ink:#E3C55E;
+  --rule:rgba(242,237,221,.14); --card-shadow:0 10px 30px rgba(0,0,0,.45);
+  --pin-bg:#C9A227; --pin-fg:#0F1A2E;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;background:var(--paper);color:var(--ink);
+  font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.6}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,"Times New Roman",serif;font-weight:400;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100%}
+.stage{position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 42%,var(--stage-a) 0%,var(--stage-b) 78%)}
+.stage.eye{background:linear-gradient(#c9b9a6 0%,#e3d3bd 45%,#d6dfe2 100%)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;top:14px;left:16px;right:16px;max-width:30em;font-size:.85rem;
+  color:var(--ink-soft);pointer-events:none;margin:0}
+.stage.eye .hint{color:#1B2A4A}
+.caption{position:absolute;top:14px;right:16px;width:min(360px,calc(100% - 32px));background:var(--panel);
+  border-left:4px solid var(--gold);box-shadow:var(--card-shadow);padding:10px 14px;font-size:.95rem;border-radius:2px}
+.caption[hidden]{display:none}
+.caption .n{display:block;font-size:.8rem;color:var(--gold-ink);font-family:"Libre Caslon Text",Georgia,serif;font-weight:700;letter-spacing:.02em}
+.caption button{margin-top:8px;background:var(--ink);color:var(--panel);border:0;border-radius:3px;padding:5px 12px;cursor:pointer;font-size:.88rem}
+
+.pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;border:0;padding:0;background:none;
+  display:flex;align-items:center;gap:6px;cursor:pointer;transform:translate(-9px,-9px)}
+.pin .dot{width:18px;height:18px;border-radius:50%;background:var(--pin-bg);
+  border:2px solid var(--gold);box-shadow:0 1px 4px rgba(0,0,0,.35);flex:none}
+.pin .lbl{font-size:.8rem;white-space:nowrap;background:var(--panel);color:var(--ink);
+  padding:2px 8px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.25);
+  opacity:0;transition:opacity .15s}
+.pin:hover .lbl,.pin:focus-visible .lbl,.pin.on .lbl{opacity:1}
+.pin.on .dot{background:var(--gold)}
+.pin.seen .dot{background:#2E7D4F}
+.pin.on.seen .dot{background:var(--gold)}
+.pins.off .pin:not(.on){display:none}
+
+.card{position:absolute;left:16px;bottom:16px;width:min(460px,calc(100% - 32px));
+  max-height:64%;overflow:auto;background:var(--panel);border-left:4px solid var(--gold);
+  box-shadow:var(--card-shadow);padding:18px 22px 20px;border-radius:2px}
+.card[hidden]{display:none}
+.card h2{font-size:1.4rem;line-height:1.2;margin-bottom:.55rem;padding-right:3.5rem}
+.card p{margin:0 0 .75rem;max-width:62ch}
+.card .close{position:absolute;top:12px;right:12px;background:none;border:1px solid var(--rule);
+  border-radius:3px;padding:2px 10px;font-size:.85rem;cursor:pointer;color:var(--ink-soft)}
+.card .close:hover{color:var(--ink);border-color:var(--ink-soft)}
+.card blockquote{margin:.4rem 0 .9rem;padding:.2rem 0 .2rem 1rem;border-left:2px solid var(--gold);font-style:italic}
+.card blockquote cite{display:block;font-style:normal;font-size:.85rem;color:var(--ink-soft);margin-top:.25rem}
+.card .after{font-size:.95rem;border-left:3px solid var(--ink-soft);padding-left:.8rem}
+.card .fact{font-size:.9rem;color:var(--ink-soft);border-top:1px solid var(--rule);padding-top:.6rem;margin-top:.2rem}
+.card .go{background:none;border:0;padding:0;color:var(--gold-ink);font-weight:700;text-decoration:underline;cursor:pointer}
+
+.panel{background:var(--panel);border-left:1px solid var(--rule);overflow:auto;padding:26px 24px 40px}
+.panel h1{font-size:1.75rem;line-height:1.15;margin-bottom:.35rem}
+.panel .sub{font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;color:var(--ink-soft);margin:0 0 1rem}
+.panel p{margin:0 0 1rem}
+.note{border:1px solid var(--rule);border-left:3px solid var(--gold);padding:12px 14px;font-size:.92rem;margin:0 0 1.2rem}
+.note p{margin:0}
+.panel h3{font-size:1.05rem;margin:1.4rem 0 .5rem;color:var(--gold-ink)}
+.run{display:grid;gap:.5rem}
+.run button{background:var(--ink);color:var(--panel);border:0;border-radius:3px;padding:9px 14px;cursor:pointer;text-align:left;font-size:.95rem}
+.run button:hover{opacity:.9}
+.run button[aria-pressed="true"]{outline:2px solid var(--gold);outline-offset:1px}
+.run .small{font-size:.85rem;color:var(--ink-soft);margin:0}
+.toggles{display:grid;gap:.45rem;margin:0}
+.toggles label{display:flex;gap:.6rem;align-items:center;cursor:pointer;font-size:.95rem}
+.toggles input{width:18px;height:18px;accent-color:var(--gold);margin:0}
+.reset{margin-top:.8rem;background:none;border:1px solid var(--ink-soft);border-radius:3px;
+  padding:5px 14px;cursor:pointer;font-size:.92rem}
+.reset:hover{background:var(--ink);color:var(--panel)}
+.parts{list-style:none;margin:0;padding:0}
+.parts li{margin:0}
+.parts button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;
+  border-bottom:1px solid var(--rule);padding:7px 2px;cursor:pointer;font-size:.97rem}
+.parts button:hover{color:var(--gold-ink)}
+.parts button[aria-current="true"]{color:var(--gold-ink);font-weight:700}
+.parts button .ck{color:#2E7D4F;font-weight:700}
+.about-btn{margin-top:1.4rem;display:block;width:100%;text-align:left;background:none;
+  border:1px solid var(--rule);border-left:3px solid var(--gold);padding:10px 14px;cursor:pointer}
+.about-btn strong{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:1.05rem;display:block}
+.about-btn span{font-size:.88rem;color:var(--ink-soft)}
+.fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:2rem;text-align:center}
+
+@media (max-width: 860px){
+  html,body{height:auto}
+  .app{grid-template-columns:1fr;height:auto}
+  .stage{height:64svh;min-height:380px}
+  .panel{border-left:0;border-top:1px solid var(--rule);overflow:visible;padding:22px 18px 36px}
+  .card{left:10px;right:10px;bottom:10px;width:auto;max-height:52%;padding:14px 16px 16px}
+  .card h2{font-size:1.22rem}
+  .hint{font-size:.8rem}
+  .caption{top:auto;bottom:10px;left:10px;right:10px;width:auto;font-size:.88rem}
+  .pin .dot{width:13px;height:13px;border-width:2px}
+}
+@media (prefers-reduced-motion: reduce){ .pin .lbl{transition:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage" id="stage" aria-label="3D model of Fort McHenry in Baltimore harbor during the British bombardment of September 1814">
+    <p class="hint" id="hint">Drag to turn the model. Scroll or pinch to zoom. Tap any part to learn about it.</p>
+    <div class="pins" id="pins"></div>
+    <div class="caption" id="caption" hidden aria-live="polite"><span class="n" id="capN"></span><span id="capT"></span><br><button type="button" id="capBack">Back to the bird's-eye view</button></div>
+    <section class="card" id="card" hidden aria-live="polite">
+      <button class="close" id="closeCard" type="button">Close</button>
+      <div id="cardBody"></div>
+    </section>
+  </main>
+
+  <aside class="panel">
+    <h1>Fort McHenry, September 1814</h1>
+    <p class="sub">Baltimore, Maryland, during the British bombardment</p>
+    <p>Three weeks after burning Washington, the British attacked Baltimore by land and by sea. To get their ships into the harbor, they first had to make this fort give up.</p>
+    <div class="note"><p>The flag is drawn to its real size, 30 by 42 feet, and the people are each about 5½ feet tall. The British ships are drawn much closer than they really were.</p></div>
+
+    <h3>Look around</h3>
+    <div class="run">
+      <button type="button" id="vEye" aria-pressed="false">Stand on the south bastion</button>
+      <button type="button" id="vOver" aria-pressed="true">Bird's-eye view</button>
+      <p class="small">On the bastion, you see what a defender saw at eye level. Drag to look around.</p>
+    </div>
+
+    <h3>Show</h3>
+    <div class="toggles">
+      <label><input type="checkbox" id="tBomb"> Show the bombardment</label>
+      <label><input type="checkbox" id="tPins" checked> Show markers</label>
+    </div>
+    <button class="reset" id="reset" type="button">Reset view</button>
+
+    <h3>The fort</h3>
+    <ul class="parts" data-group="fort"></ul>
+    <h3>The battle, September 13–14, 1814</h3>
+    <ul class="parts" data-group="battle"></ul>
+    <h3>The flag</h3>
+    <ul class="parts" data-group="flag"></ul>
+    <h3>How we know</h3>
+    <ul class="parts" data-group="know"></ul>
+
+    <button class="about-btn" type="button" data-key="about">
+      <strong>About this model</strong>
+      <span>What is measured, and what is a best guess</span>
+    </button>
+  </aside>
+</div>
+
+<!-- three.js r128 and OrbitControls, shared with the Brooks tour on this site -->
+<script src="../../brooks-ship/lib/three.min.js"></script>
+<script src="../../brooks-ship/lib/OrbitControls.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ---------------- Content ---------------- */
+const INFO = {
+  star:{group:"fort",title:"A five-pointed star",body:[
+    "Fort McHenry was built in the 1790s on Whetstone Point, where it could guard the water route into Baltimore's harbor. Look down on it from above: it's a star with five points.",
+    "Each point is a bastion. Soldiers on a bastion could fire along the outside of the walls next to it, so an enemy who reached the wall had nowhere to hide. James Fort had three round bulwarks for the same reason; this is the same idea, built two hundred years later by trained engineers."],
+    after:"Count the bastions, then try “Stand on the south bastion” in the side panel."},
+  walls:{group:"fort",title:"Brick outside, dirt inside",body:[
+    "From outside, the walls look like solid brick. But the brick is only a thin outer face. Behind it is packed earth.",
+    "Earth soaks up cannonballs and bombs much better than stone or brick, which can shatter. A dry ditch ran around the outside of the walls, so attackers on foot would have to climb down and then back up."],
+    fact:"The brick facing in this model is simplified, and the size of the fort is approximate."},
+  ravelin:{group:"fort",title:"The ravelin and the gate",body:[
+    "The fort's only gate, called the sally port, faces land, not water. In front of it is a separate triangle-shaped earthwork called a ravelin. Anyone attacking the gate would have to get past the ravelin first, under fire from the bastions on both sides."],
+    after:"Why put the gate on the land side? Think about where the danger was expected to come from."},
+  magazine:{group:"fort",title:"The powder magazine",body:[
+    "Every shot the fort fired needed gunpowder, and it was stored here, in the powder magazine.",
+    "During the bombardment, a British bomb landed directly on the magazine, which was full of gunpowder. The powder didn't blow up. If it had, the fort and many of its defenders might have been destroyed."],
+    fact:"After the war, the Army made the magazine's walls much thicker. Its place in this model is approximate."},
+  barracks:{group:"fort",title:"Barracks and quarters",body:[
+    "The low brick buildings inside the walls housed the soldiers and their officers. In 1814 they had only one story; second floors were added years later.",
+    "During the battle, close to 1,200 men defended the fort: regular U.S. soldiers, sailors, and volunteer militia from Baltimore. The commander was Major George Armistead."],
+    fact:"The buildings in this model are simplified."},
+
+  fleet:{group:"battle",title:"The British bomb ships",body:[
+    "Fresh from burning Washington, the British came for Baltimore in September 1814. Their plan: soldiers would march on the city by land while the navy pounded Fort McHenry. Ships couldn't sail into the harbor until the fort surrendered.",
+    "Five bomb ships and a rocket ship anchored about two miles from the fort. That was far enough that the fort's guns couldn't reach them, but close enough for their own giant mortars to reach the fort. Each bomb weighed about 200 pounds."],
+    quote:{text:"…our shot and shells all fell considerably short of him.",cite:"Major George Armistead, the fort's commander, report to the Secretary of War, September 24, 1814"},
+    fact:"In this model the ships are much closer than two miles, so you can see them."},
+  bombard:{group:"battle",title:"“Bombs bursting in air”",body:[
+    "The bombardment began early on September 13, 1814, and lasted about 25 hours, through a night of pouring rain. Armistead guessed the British fired 1,500 to 1,800 bombs. About 400 landed inside the fort's works.",
+    "A bomb had a burning fuse. If the fuse was cut too short, the bomb exploded in the air before it landed. The rocket ship Erebus also fired Congreve rockets, which left trails of fire across the sky."],
+    quote:{text:"And the rockets' red glare, the bombs bursting in air, / Gave proof through the night that our flag was still there.",cite:"Francis Scott Key, 1814"},
+    after:"Turn on “Show the bombardment” in the side panel to see the paths of the bombs and rockets."},
+  battery:{group:"battle",title:"The water battery",body:[
+    "Down by the shore, below the fort, rows of big naval cannons called the water battery faced the harbor. Their solid iron balls could fly close to a mile and a half.",
+    "That's a long way, but not two miles. All night, the British ships stayed just out of reach. The fort couldn't sink them, and their bombs couldn't make the fort give up."],
+    fact:"The number of cannons and their exact places in this model are approximate."},
+  losses:{group:"battle",title:"Four killed",body:[
+    "After 25 hours of bombs, only four of the fort's defenders were killed and 24 were wounded. In the middle of the night, about 1,250 British soldiers in small boats tried to slip past the fort with scaling ladders; the fort's guns drove them back.",
+    "Meanwhile, the British army that had landed at North Point lost its general, Robert Ross, to an American sharpshooter, and stopped short of Baltimore's defenses. On the morning of September 14, the British gave up and sailed away."],
+    quote:{text:"…our loss amounts to only four men killed, and 24 wounded.",cite:"Major George Armistead, report to the Secretary of War, September 24, 1814"}},
+
+  flag:{group:"flag",title:"The Star-Spangled Banner",body:[
+    "Armistead had asked for a flag “so large that the British will have no difficulty in seeing it from a distance.” Mary Pickersgill, a Baltimore flag maker, sewed it with her helpers in 1813.",
+    "It is 30 feet tall and 42 feet long, with 15 stars and 15 stripes: one for each state at the time. Find the soldier standing near the flagpole and compare."],
+    after:"During the rainy night, a smaller storm flag flew. The giant flag was raised on the morning of September 14, as the British stopped firing.",
+    fact:"Its stars were arranged in offset rows, as in this model."},
+  key:{group:"flag",title:"Francis Scott Key",body:[
+    "Francis Scott Key was a Baltimore lawyer who had sailed out to the British fleet to win the release of a prisoner, Dr. William Beanes. The British agreed, but they wouldn't let the Americans go until the attack was over. Key watched the bombardment from a ship about eight miles away.",
+    "At dawn he saw the huge flag still flying over the fort. He wrote a poem about it, which was soon set to music. In 1931, Congress made “The Star-Spangled Banner” the national anthem."],
+    quote:{text:"O say can you see, by the dawn's early light, / What so proudly we hailed at the twilight's last gleaming…",cite:"Francis Scott Key, 1814"},
+    after:"Key's ship is far away in this model, but not eight miles away."},
+
+  report:{group:"know",title:"The commander's report",body:[
+    "Ten days after the battle, Major Armistead wrote a report for Secretary of War James Monroe. It's one of the best sources we have.",
+    "He reported that the bombardment “lasted 25 hours (with two slight intermissions),” and that “from fifteen to eighteen hundred shells were thrown by the enemy.”"],
+    after:"Armistead was proud of his men. How might that shape his report? (Point of view)"},
+  today:{group:"know",title:"The flag today",body:[
+    "The real Star-Spangled Banner still exists. It hangs in a special room at the Smithsonian's National Museum of American History in Washington, D.C.",
+    "It's smaller now: about 30 by 34 feet. For years, pieces were cut off and given away as keepsakes."],
+    fact:"Fort McHenry is a national park site today, and a flag still flies over it day and night."},
+
+  about:{group:null,title:"About this model",body:[
+    "This model shows Fort McHenry during the British attack of September 13–14, 1814. Its overall shape (a star fort with five bastions, a ravelin in front of the gate, a dry ditch, and a water battery by the shore) follows the National Park Service's descriptions. The flag is drawn to its real size.",
+    "Simplified or approximate: the fort's exact size and angles, the buildings inside, where the magazine stood, the number and placement of cannons, and the shoreline. The British ships and Key's ship are drawn much closer than they really were so that you can see them.",
+    "Sources: National Park Service, Fort McHenry National Monument and Historic Shrine, “Bombardment of Fort McHenry” and “The Rockets' Red Glare: Francis Scott Key and the Bombardment of Fort McHenry”; Major George Armistead to James Monroe, September 24, 1814 (American Battlefield Trust); Smithsonian National Museum of American History, “The Star-Spangled Banner.”"]}
+};
+const ORDER=["star","walls","ravelin","magazine","barracks","fleet","bombard","battery","losses","flag","key","report","today"];
+
+/* ---------------- Visited parts (the lab page saves them) ---------------- */
+const inFrame = window.parent !== window;
+const seen = new Set();
+try{ const s=JSON.parse(localStorage.getItem("war1812-lab-v1")||"{}"); String(s.mc3dSeen||"").split(",").forEach(k=>{ if(ORDER.includes(k)) seen.add(k); }); }catch(e){}
+function report(){ if(!inFrame) return; try{ window.parent.postMessage({lab:"mchenry3d",seen:[...seen],total:ORDER.length},location.origin); }catch(e){} }
+
+/* ---------------- Fallback ---------------- */
+const stage=document.getElementById("stage");
+function fail(msg){ const d=document.createElement("div"); d.className="fallback"; d.textContent=msg; stage.appendChild(d); }
+if(!window.THREE || !THREE.OrbitControls){ fail("The 3D model could not load. Try reloading the page. The descriptions in the side panel still work."); }
+
+/* ---------------- Plan (units: feet). The harbor and the British fleet are to the southeast (+x, +z). ----------------
+   The star: five bastions, the first pointing south. Sizes are approximate. */
+const NB=5, R_TIP=150, R_SH=108, R_FL=92, A_SH=0.27, A_FL=0.40, WALL_H=16, WL=-3;
+function rng(seed){ return ()=>{ seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function regionAt(){ return null; }
+
+if(window.THREE && THREE.OrbitControls) build();
+
+function build(){
+let renderer;
+try{ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); }
+catch(e){ fail("Your browser could not start 3D graphics (WebGL). Try a different browser or device."); return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setClearColor(0x000000,0);
+stage.insertBefore(renderer.domElement, stage.firstChild);
+
+const scene=new THREE.Scene();
+const FOV_MODEL=38, FOV_EYE=64;
+const camera=new THREE.PerspectiveCamera(FOV_MODEL,1,1,12000);
+const HOME={pos:new THREE.Vector3(), target:new THREE.Vector3(170,0,170)};
+const HOME_DIR=new THREE.Vector3(-0.62,0.78,-0.55).normalize();
+function fitHome(){
+  const w=stage.clientWidth||1000, h=stage.clientHeight||700, asp=w/h, t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  const d=Math.max((asp<0.9?420:560)/(t*asp), 330/t);
+  HOME.pos.copy(HOME.target).addScaledVector(HOME_DIR,d);
+}
+fitHome(); camera.position.copy(HOME.pos);
+const controls=new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.copy(HOME.target);
+controls.enableDamping=true; controls.dampingFactor=0.08;
+controls.minDistance=30; controls.maxDistance=4500;
+controls.maxPolarAngle=Math.PI*0.47;
+controls.update();
+
+scene.add(new THREE.HemisphereLight(0xfff4e0,0x4a3f2a,0.8));
+const sun=new THREE.DirectionalLight(0xffffff,0.75); sun.position.set(-260,420,320); scene.add(sun);
+const fillLight=new THREE.DirectionalLight(0xffffff,0.25); fillLight.position.set(300,120,-260); scene.add(fillLight);
+
+const COL={wood:0x7a6146, woodDark:0x4f3d2b, iron:0x2f2f2f, ink:0x221a12, gold:0xc9a227, water:0x5d7f86, skin:0xd9a77e};
+const pickables=[], byKey={};
+function tag(obj,key){ obj.userData.key=key; (byKey[key]=byKey[key]||[]).push(obj); if(obj.isMesh) pickables.push(obj); return obj; }
+function mat(color,opts){ return new THREE.MeshStandardMaterial(Object.assign({color,roughness:0.9,metalness:0},opts||{})); }
+const inkLine=new THREE.LineBasicMaterial({color:COL.ink,transparent:true,opacity:0.35});
+function edges(m,th){ const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,th||25),inkLine); e.raycast=()=>{}; m.add(e); return m; }
+function box(w,h,d,color,x,y,z,key,opts){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,opts)); m.position.set(x,y,z); if(key) tag(m,key); return m; }
+function cyl(rt,rb,h,color,x,y,z,key,opts,seg){ const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||10),mat(color,opts)); m.position.set(x,y,z); if(key) tag(m,key); return m; }
+function prism(w,h,d){
+  const s=new THREE.Shape(); s.moveTo(-w/2,0); s.lineTo(w/2,0); s.lineTo(0,h); s.lineTo(-w/2,0);
+  const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}); g.translate(0,0,-d/2); return g;
+}
+
+/* ---- ground and water ---- */
+function shapeFrom(pts, holes){   // pts are [x,z] in world space; shapes live in x/-z so they extrude upward after rotation
+  const s=new THREE.Shape(); pts.forEach(([x,z],i)=>i?s.lineTo(x,-z):s.moveTo(x,-z)); s.closePath();
+  (holes||[]).forEach(h=>{ const p=new THREE.Path(); h.slice().reverse().forEach(([x,z],i)=>i?p.lineTo(x,-z):p.moveTo(x,-z)); p.closePath(); s.holes.push(p); });
+  return s;
+}
+function slab(pts, holes, y0, h, mats, key){
+  const g=new THREE.ExtrudeGeometry(shapeFrom(pts,holes),{depth:h,bevelEnabled:false,curveSegments:24});
+  g.rotateX(-Math.PI/2); g.translate(0,y0,0);
+  const m=new THREE.Mesh(g,mats); if(key) tag(m,key); scene.add(m); return m;
+}
+const water=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),mat(COL.water,{roughness:0.5}));
+water.rotation.x=-Math.PI/2; water.position.set(600,WL,600); water.userData.region=true; pickables.push(water); scene.add(water);
+const LAND=[[-1400,-520],[-260,-470],[60,-420],[250,-300],[330,-80],[320,120],[230,280],[60,330],[-160,300],[-420,380],[-1400,520]];
+const landMesh=slab(LAND,null,WL,-WL,[mat(0x7d8f55,{roughness:1}),mat(0x6b5b45,{roughness:1})]);
+landMesh.userData.region=true; pickables.push(landMesh);
+function hAt(){ return 0; }
+
+/* ---- the star fort ---- */
+function starPts(sc){
+  const out=[];
+  for(let i=0;i<NB;i++){
+    const t=Math.PI/2+i*2*Math.PI/NB;
+    [[-A_FL,R_FL],[-A_SH,R_SH],[0,R_TIP],[A_SH,R_SH],[A_FL,R_FL]].forEach(([da,r])=>out.push([Math.cos(t+da)*r*sc,Math.sin(t+da)*r*sc]));
+  }
+  return out;
+}
+const OUT=starPts(1), INNER=starPts(0.70), DITCH=starPts(1.26);
+// the dry ditch: a darker ring just outside the walls
+slab(DITCH,[OUT],0,0.12,[mat(0x6f6a4c,{roughness:1}),mat(0x6f6a4c)]).raycast=()=>{};
+// rampart: brick outside, earth and grass on top
+const brick=mat(0x9a5a44,{roughness:0.95}), turf=mat(0x7f9152,{roughness:1});
+slab(OUT,[INNER],0,WALL_H,[turf,brick],"walls");
+// a low brick parapet along the outer edge
+slab(OUT,[starPts(0.95)],WALL_H,3,[mat(0xa0634b),brick],"walls");
+// the parade ground inside
+slab(INNER,null,0,0.15,[mat(0xb6a57c,{roughness:1}),mat(0xb6a57c)]).raycast=()=>{};
+// star corners carry the "star" key so the shape lights up as a whole
+const tips=[]; for(let i=0;i<NB;i++){ const t=Math.PI/2+i*2*Math.PI/NB; tips.push([Math.cos(t)*R_TIP,Math.sin(t)*R_TIP,t]); }
+tips.forEach(([x,z,t])=>{
+  const pts=[[Math.cos(t-A_SH)*R_SH*0.99,Math.sin(t-A_SH)*R_SH*0.99],[x*0.99,z*0.99],[Math.cos(t+A_SH)*R_SH*0.99,Math.sin(t+A_SH)*R_SH*0.99],[Math.cos(t)*R_SH*0.8,Math.sin(t)*R_SH*0.8]];
+  slab(pts,null,WALL_H+0.05,0.25,[mat(0x86985a,{roughness:1}),mat(0x86985a)],"star");
+});
+
+/* ---- the ravelin and the sally port (north, toward land) ---- */
+slab([[-78,-142],[0,-222],[78,-142]],null,0,11,[turf,brick],"ravelin");
+scene.add(box(14,10,8,0x2a2018,0,5,-(R_FL*Math.cos(0.23))-2,"ravelin"));
+const road=new THREE.Mesh(new THREE.PlaneGeometry(12,120),mat(0xa48d63,{roughness:1}));
+road.rotation.x=-Math.PI/2; road.position.set(0,0.2,-150); road.raycast=()=>{}; scene.add(road);
+
+/* ---- cannons ---- */
+function cannon(x,y,z,a,key,big){
+  const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=-a+Math.PI/2; const s=big?1.25:1;
+  g.add(box(2.6*s,1.1,4.4*s,COL.woodDark,0,0.9,0,key));
+  [[-1.4,1.5],[1.4,1.5],[-1.4,-1.5],[1.4,-1.5]].forEach(([wx,wz])=>{ const w=cyl(0.75,0.75,0.4,0x3b2e22,wx*s,0.75,wz*s,key,null,12); w.rotation.z=Math.PI/2; g.add(w); });
+  const barrel=cyl(0.42*s,0.62*s,8.5*s,COL.iron,0,1.9,2*s,key,{metalness:0.4,roughness:0.6},12); barrel.rotation.x=Math.PI/2+0.04; g.add(barrel);
+  scene.add(g);
+}
+tips.forEach(([x,z,t])=>{ [-0.16,0,0.16].forEach(d=>{ const r=R_TIP*0.80, a=t+d; cannon(Math.cos(a)*r,WALL_H,Math.sin(a)*r,a,"star"); }); });
+
+/* ---- the water battery along the shore ---- */
+(function(){
+  const k="battery", arc=[], a0=0.15, a1=1.55, R0=222, R1=246;
+  for(let a=a0;a<=a1+1e-6;a+=0.05) arc.push([Math.cos(a)*R1,Math.sin(a)*R1]);
+  for(let a=a1;a>=a0-1e-6;a-=0.05) arc.push([Math.cos(a)*R0,Math.sin(a)*R0]);
+  slab(arc,null,0,4,[turf,mat(0x8a6a4a)],k);
+  for(let a=a0+0.04;a<a1;a+=0.072) cannon(Math.cos(a)*236,4,Math.sin(a)*236,a,k,true);
+})();
+
+/* ---- buildings inside ---- */
+function building(x,z,w,d,ry,key,h){
+  const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; h=h||12;
+  const b=box(w,h,d,0xa8644a,0,h/2,0,key); edges(b); g.add(b);
+  const roof=new THREE.Mesh(prism(d+2,7,w+2),mat(0x5a5f66,{roughness:0.8})); roof.rotation.y=Math.PI/2; roof.position.set(0,h,0); tag(roof,key); edges(roof); g.add(roof);
+  [-w*0.3,w*0.3].forEach(cx=>g.add(box(2.4,5,2.4,0x8c4f3a,cx,h+5,0,key)));
+  scene.add(g); return g;
+}
+building(-40,6,62,18,Math.PI/2,"barracks");
+building(40,-6,62,18,Math.PI/2,"barracks");
+building(0,-46,46,16,0,"barracks");
+building(-4,48,40,16,0,"barracks");
+// the powder magazine: thick brick walls, rounded roof
+(function(){
+  const k="magazine", x=44, z=48;
+  const b=box(16,10,22,0x8c4b39,x,5,z,k); edges(b); scene.add(b);
+  const vault=new THREE.Mesh(new THREE.CylinderGeometry(8,8,22,16,1,false,0,Math.PI),mat(0x7d4535)); vault.rotation.z=Math.PI/2; vault.rotation.y=Math.PI/2; vault.position.set(x,10,z); tag(vault,k); scene.add(vault);
+})();
+
+/* ---- the flagpole and the giant flag (30 by 42 feet) ---- */
+const POLE_H=90, FLAG_W=42, FLAG_H=30, FLAG_TOP=POLE_H-2;
+scene.add(cyl(0.6,1.0,POLE_H,0xe9e2cf,0,POLE_H/2,0,"flag"));
+scene.add(cyl(1.4,1.4,1.2,0xc9a227,0,POLE_H+0.6,0,"flag"));
+function flagTexture(){
+  const c=document.createElement("canvas"); c.width=840; c.height=600; const x=c.getContext("2d");
+  const sh=600/15;
+  for(let i=0;i<15;i++){ x.fillStyle=i%2?"#f4efe2":"#b22234"; x.fillRect(0,i*sh,840,sh+1); }
+  const cw=840*0.40, ch=sh*8; x.fillStyle="#3c3b6e"; x.fillRect(0,0,cw,ch);
+  x.fillStyle="#f4efe2";
+  const star=(cx,cy,r)=>{ x.beginPath(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*0.42:r; x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr); } x.closePath(); x.fill(); };
+  for(let row=0;row<5;row++) for(let col=0;col<3;col++){ const off=row%2?cw/6:0; const cx=cw*(0.17+col*0.30)+off*0.6, cy=ch*(0.12+row*0.19); star(cx,cy,19); }
+  const t=new THREE.CanvasTexture(c); t.anisotropy=4; return t;
+}
+const flagGeo=new THREE.PlaneGeometry(FLAG_W,FLAG_H,24,12); flagGeo.translate(FLAG_W/2+1,0,0);
+const flag=new THREE.Mesh(flagGeo,new THREE.MeshStandardMaterial({map:flagTexture(),side:THREE.DoubleSide,roughness:0.9}));
+flag.position.set(0,FLAG_TOP-FLAG_H/2,0); flag.rotation.y=-0.5; tag(flag,"flag"); scene.add(flag);
+const flagBase=flagGeo.attributes.position.array.slice();
+function waveFlag(t){
+  const p=flagGeo.attributes.position.array;
+  for(let i=0;i<p.length;i+=3){ const fx=flagBase[i]; const f=(fx-1)/FLAG_W; p[i+2]=Math.sin(fx*0.16-t*2.1)*2.2*f+Math.sin(flagBase[i+1]*0.2+t*1.3)*0.6*f; }
+  flagGeo.attributes.position.needsUpdate=true; flagGeo.computeVertexNormals();
+}
+waveFlag(0);
+
+/* ---- people (each about 5 1/2 feet tall) ---- */
+function person(o){
+  const k=o.key||"people", g=new THREE.Group(), sc=o.scale||1;
+  const legs=o.legs||0x4a4236, shirt=o.shirt||0xe4dccb;
+  if(o.pose==="lie"){
+    g.add(box(1.5,0.7,5.2,shirt,0,0.45,0,k)); g.add(box(1.4,0.6,2.4,legs,0,0.4,3.6,k));
+    const hd=new THREE.Mesh(new THREE.SphereGeometry(0.42,10,8),mat(COL.skin)); hd.position.set(0,0.6,-2.9); tag(hd,k); g.add(hd);
+  }else{
+    const kneel=o.pose==="kneel", lh=kneel?1.2:2.6;
+    g.add(box(1.0,lh,0.6,legs,0,lh/2,0,k));
+    g.add(box(1.5,2.1,0.8,shirt,0,lh+1.05,0,k));
+    [-1,1].forEach(s=>g.add(box(0.36,1.95,0.42,shirt,s*0.95,lh+1.0,0,k)));
+    const hd=new THREE.Mesh(new THREE.SphereGeometry(0.42,12,10),mat(COL.skin)); hd.position.set(0,lh+2.55,0); tag(hd,k); g.add(hd);
+    const hy=lh+2.9;
+    if(o.hat==="tall"){ g.add(cyl(0.38,0.46,1.0,0x1a1a1a,0,hy+0.35,0,k)); g.add(cyl(0.78,0.78,0.08,0x1a1a1a,0,hy-0.12,0,k)); }
+    if(o.hat==="cap"){ const c=new THREE.Mesh(new THREE.SphereGeometry(0.47,10,6,0,Math.PI*2,0,Math.PI/2),mat(o.capColor||0x6b4f3a)); c.position.set(0,hy-0.28,0); tag(c,k); g.add(c); }
+    if(o.hat==="helmet"){ const c=new THREE.Mesh(new THREE.SphereGeometry(0.55,12,8,0,Math.PI*2,0,Math.PI/2),mat(0x9aa0a6,{metalness:0.5,roughness:0.4})); c.position.set(0,hy-0.25,0); tag(c,k); g.add(c);
+      g.add(cyl(0.85,0.85,0.06,0x9aa0a6,0,hy-0.25,0,k,{metalness:0.5,roughness:0.4})); }
+    if(o.carry==="wood") g.add(box(1.7,0.55,0.75,0x7b5a3a,0,lh+1.3,0.75,k));
+    if(o.carry==="bucket") g.add(cyl(0.45,0.38,0.8,0x6b5235,1.15,lh-0.2,0,k));
+    if(o.carry==="musket") g.add(box(0.16,5.2,0.16,0x3d2f22,1.25,lh+0.6,0.1,k));
+  }
+  g.scale.setScalar(sc); g.position.set(o.x,(o.y!=null?o.y:hAt(o.x,o.z)),o.z); g.rotation.y=o.ry||0;
+  scene.add(g); return g;
+}
+
+
+const COAT=0x26365e, PANTS=0xd9d2bf;
+person({x:6,z:6,ry:-2.4,shirt:COAT,legs:PANTS,hat:"tall",carry:"musket",key:"flag"});
+[[0,R_TIP*0.72,0.0],[-12,R_TIP*0.70,0.3],[R_TIP*0.68*Math.cos(0.31),R_TIP*0.68*Math.sin(0.31),-1.0],[-R_TIP*0.68*Math.cos(0.31),R_TIP*0.68*Math.sin(0.31),1.0]].forEach(([x,z,ry])=>person({x,z,y:WALL_H,ry,shirt:COAT,legs:PANTS,hat:"tall",key:"star"}));
+[[-20,-22],[22,20],[-8,28]].forEach(([x,z],i)=>person({x,z,ry:i,shirt:i===1?0x5a4a3a:COAT,legs:PANTS,hat:i===1?"cap":"tall",key:"barracks"}));
+[[150,180,0.8],[180,140,0.6]].forEach(([x,z,ry])=>person({x,z,y:4,ry,shirt:0x3a3a48,legs:PANTS,hat:"cap",capColor:0x2a2a2a,key:"battery"}));
+
+/* ---- the British fleet (drawn much closer than the real two miles) ---- */
+function ship(x,z,ry,len,key,masts){
+  const g=new THREE.Group(); g.position.set(x,WL,z); g.rotation.y=ry;
+  const hull=new THREE.Mesh(prism(len*0.28,len*0.16,len),mat(0x3b2f25)); hull.rotation.x=Math.PI; hull.position.y=len*0.16*0.55; tag(hull,key); g.add(hull);
+  g.add(box(len*0.27,1.5,len*0.96,0x7a5f43,0,len*0.09+1,0,key));
+  g.add(box(len*0.285,2.2,len*0.98,0x1f1a15,0,len*0.06,0,key));
+  (masts||[[0.15,1],[-0.28,0.75]]).forEach(([p,hs])=>{
+    const mh=len*0.75*hs; g.add(cyl(0.7,0.9,mh,0x4a3a2a,0,mh/2,p*len,key));
+    [0.45,0.75].forEach((f,j)=>{ const w=len*(0.42-j*0.1)*hs; g.add(box(w,0.6,0.6,0x4a3a2a,0,mh*f,p*len,key));
+      const sail=new THREE.Mesh(new THREE.PlaneGeometry(w*0.92,mh*0.26),mat(0xe8e0cc,{side:THREE.DoubleSide})); sail.position.set(0,mh*f-mh*0.14,p*len+0.8); tag(sail,key); g.add(sail); });
+  });
+  scene.add(g); return g;
+}
+const FLEET=[[640,700,0.9],[740,610,0.8],[830,520,0.75],[560,800,1.0],[910,420,0.7]];
+FLEET.forEach(([x,z,ry])=>ship(x,z,ry,95,"fleet"));
+const EREBUS=[1000,640,0.85]; ship(...EREBUS,110,"fleet",[[0.25,1],[0,1.05],[-0.3,0.85]]);
+const KEYSHIP=[1650,1550,0.6]; ship(...KEYSHIP,70,"key",[[0.05,1]]);
+
+/* ---- the bombardment (toggle): bomb paths, bursts in the air, rocket trails ---- */
+const bombard=new THREE.Group(); bombard.visible=false; scene.add(bombard);
+const arcs=[], R2=rng(11);
+const bombMat=new THREE.MeshBasicMaterial({color:0xffa53a,transparent:true,opacity:0.45});
+const rocketMat=new THREE.MeshBasicMaterial({color:0xff3b1f,transparent:true,opacity:0.55});
+function arc(from,to,apex,material,burst){
+  const a=new THREE.Vector3(...from), b=new THREE.Vector3(...to), m=a.clone().add(b).multiplyScalar(0.5); m.y=apex;
+  const curve=new THREE.QuadraticBezierCurve3(a,m,b);
+  const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,48,material===rocketMat?0.9:0.6,6,false),material);
+  tag(tube,"bombard"); bombard.add(tube);
+  if(burst){ const s=new THREE.Mesh(new THREE.SphereGeometry(9,16,12),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:0.8})); s.position.copy(b); tag(s,"bombard"); bombard.add(s); }
+  const ball=new THREE.Mesh(new THREE.SphereGeometry(2.6,10,8),new THREE.MeshBasicMaterial({color:0x222222})); ball.raycast=()=>{}; bombard.add(ball);
+  arcs.push({curve,ball,off:R2()});
+}
+FLEET.forEach(([x,z],i)=>{
+  for(let j=0;j<2;j++){
+    const ang=R2()*Math.PI*2, r=40+R2()*110, tx=Math.cos(ang)*r, tz=Math.sin(ang)*r;
+    const burst=(i+j)%3===1;   // some fuses were cut short, and the bomb burst in the air
+    const to=burst ? [x+(tx-x)*0.88, 140+R2()*90, z+(tz-z)*0.88] : [tx, 2, tz];
+    arc([x,20,z],to,420+R2()*160,bombMat,burst);
+  }
+});
+for(let j=0;j<3;j++){ const tx=-60+R2()*160, tz=-40+R2()*170; arc([EREBUS[0],30,EREBUS[1]],[tx,8,tz],180+R2()*60,rocketMat,false); }
+
+
+/* ---------------- Markers ---------------- */
+const T1=Math.PI/2+2*2*Math.PI/NB;   // the northwest bastion
+const ANCHORS={
+  star:[Math.cos(T1)*R_TIP*0.9,WALL_H+4,Math.sin(T1)*R_TIP*0.9], walls:[Math.cos(0.95)*100,WALL_H+2,Math.sin(0.95)*100], ravelin:[0,13,-190],
+  magazine:[44,19,48], barracks:[-40,20,6],
+  fleet:[740,70,610], bombard:[380,330,380], battery:[Math.cos(0.85)*236,9,Math.sin(0.85)*236], losses:[0,WALL_H+6,R_TIP*0.72],
+  flag:[24,FLAG_TOP-6,-10], key:[KEYSHIP[0],55,KEYSHIP[1]],
+  report:[0,20,-46], today:[-8,40,0]
+};
+const pinsEl=document.getElementById("pins"), pins={};
+ORDER.forEach(k=>{
+  const b=document.createElement("button"); b.type="button"; b.className="pin"+(seen.has(k)?" seen":"");
+  b.innerHTML='<span class="dot"></span><span class="lbl"></span>'; b.querySelector(".lbl").textContent=INFO[k].title;
+  b.setAttribute("aria-label",INFO[k].title); b.addEventListener("click",e=>{e.stopPropagation(); select(k,true);});
+  pinsEl.appendChild(b); pins[k]={el:b,v:new THREE.Vector3(...ANCHORS[k])};
+});
+
+/* ---------------- Part list ---------------- */
+document.querySelectorAll(".parts").forEach(ul=>{
+  ORDER.filter(k=>INFO[k].group===ul.dataset.group).forEach(k=>{
+    const li=document.createElement("li"), b=document.createElement("button"); b.type="button"; b.dataset.key=k;
+    b.innerHTML='<span></span><span class="ck" aria-hidden="true"></span>'; b.firstChild.textContent=INFO[k].title;
+    b.addEventListener("click",()=>select(k,true)); li.appendChild(b); ul.appendChild(li);
+  });
+});
+function markSeen(){
+  document.querySelectorAll(".parts button").forEach(b=>{ const s=seen.has(b.dataset.key); b.querySelector(".ck").textContent=s?"✓":""; b.setAttribute("aria-label",INFO[b.dataset.key].title+(s?" (visited)":"")); });
+  Object.entries(pins).forEach(([k,p])=>p.el.classList.toggle("seen",seen.has(k)));
+}
+markSeen();
+document.querySelector(".about-btn").addEventListener("click",()=>select("about",false));
+
+/* ---------------- Card ---------------- */
+const card=document.getElementById("card"), cardBody=document.getElementById("cardBody");
+document.getElementById("closeCard").addEventListener("click",()=>select(null));
+function el(t,text,cls){ const e=document.createElement(t); if(text!=null) e.textContent=text; if(cls) e.className=cls; return e; }
+function renderCard(k){
+  cardBody.innerHTML=""; const d=INFO[k];
+  cardBody.appendChild(el("h2",d.title));
+  d.body.forEach(t=>cardBody.appendChild(el("p",t)));
+  if(d.quote){ const q=el("blockquote"); q.appendChild(el("span",d.quote.text)); q.appendChild(el("cite",d.quote.cite)); cardBody.appendChild(q); }
+  if(d.after) cardBody.appendChild(el("p",d.after,"after"));
+  if(d.fact) cardBody.appendChild(el("p",d.fact,"fact"));
+  card.scrollTop=0;
+}
+
+/* ---------------- Selection ---------------- */
+let selected=null, hovered=null;
+const GOLD=new THREE.Color(COL.gold), BLACK=new THREE.Color(0x000000);
+function setGlow(k,amt){ (byKey[k]||[]).forEach(o=>{ if(o.material&&o.material.emissive){ o.material.emissive.copy(amt?GOLD:BLACK); o.material.emissiveIntensity=amt||0; } }); }
+const prefersReduced=window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+let tween=null, userMoved=false, eye=false;
+const BIG={walls:1,star:1,battery:1,bombard:1};
+function select(k,fly){
+  if(selected) setGlow(selected,0);
+  selected=k;
+  document.querySelectorAll(".parts button").forEach(b=>b.setAttribute("aria-current",b.dataset.key===k?"true":"false"));
+  Object.entries(pins).forEach(([pk,p])=>p.el.classList.toggle("on",pk===k));
+  if(!k){ card.hidden=true; return; }
+  if(k!=="about"){ setGlow(k, BIG[k]?0.18:0.42); if(!seen.has(k)){ seen.add(k); markSeen(); report(); } }
+  renderCard(k); card.hidden=false;
+  if((k==="bombard"||k==="fleet") && !tBomb.checked){ tBomb.checked=true; bombard.visible=true; }
+  if(fly) userMoved=true;
+  if(window.innerWidth<=860){ const r=stage.getBoundingClientRect(); if(r.bottom<80||r.top<-r.height*0.4) stage.scrollIntoView({behavior:prefersReduced?"auto":"smooth",block:"start"}); }
+  const a=pins[k]?pins[k].v:null;
+  if(eye){ if(a) lookAt(a); return; }
+  if(fly && a){
+    let to=a.clone(); to.y=Math.min(to.y,k==="bombard"?200:12);
+    const from=controls.target.clone(); const offset=camera.position.clone().sub(from);
+    { const far=(k==="fleet"||k==="key"||k==="bombard"), len=far?Math.max(420,Math.min(offset.length(),900)):Math.max(170,Math.min(offset.length(),420)); const hz=new THREE.Vector3(offset.x,0,offset.z); if(hz.lengthSq()<1e-6) hz.set(0.5,0,0.9);
+      const el2=Math.max(0.45,Math.min(1.1,Math.asin(Math.max(-1,Math.min(1,offset.y/offset.length())))));
+      hz.setLength(Math.cos(el2)*len); offset.set(hz.x,Math.sin(el2)*len,hz.z); }
+    const tanH=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+    if(window.innerWidth<=860){ const up=new THREE.Vector3(0,1,0).applyQuaternion(camera.quaternion); to.addScaledVector(up,-0.45*offset.length()*tanH); }
+    else { const right=new THREE.Vector3().crossVectors(offset.clone().negate(),new THREE.Vector3(0,1,0)).normalize(); to.addScaledVector(right,-0.42*offset.length()*tanH*camera.aspect); }   // keep the part clear of the card
+    if(prefersReduced){ controls.target.copy(to); camera.position.copy(to.clone().add(offset)); }
+    else tween={t0:performance.now(),dur:650,from,to,camFrom:camera.position.clone(),camTo:to.clone().add(offset)};
+  }
+}
+
+/* ---------------- Eye level ---------------- */
+const EYE=new THREE.Vector3(0,WALL_H+5.3,R_TIP*0.62);
+const capEl=document.getElementById("caption"), capN=document.getElementById("capN"), capT=document.getElementById("capT");
+const vEye=document.getElementById("vEye"), vOver=document.getElementById("vOver"), hint=document.getElementById("hint");
+function lookAt(p){   // turn the head toward a point
+  const dir=p.clone().sub(EYE); dir.y=Math.max(-0.4*dir.length(),Math.min(0.3*dir.length(),dir.y)); dir.normalize();
+  const to=EYE.clone().addScaledVector(dir,0.6);
+  if(prefersReduced){ controls.target.copy(to); camera.position.copy(EYE); }
+  else tween={t0:performance.now(),dur:600,from:controls.target.clone(),to,camFrom:camera.position.clone(),camTo:EYE.clone()};
+}
+function enterEye(){
+  eye=true; tween=null; userMoved=true;
+  stage.classList.add("eye");
+  camera.fov=FOV_EYE; camera.updateProjectionMatrix();
+  camera.position.copy(EYE); controls.target.set(EYE.x+0.42,EYE.y,EYE.z+0.42);
+  controls.minDistance=0.6; controls.maxDistance=0.6; controls.enableZoom=false; controls.enablePan=false;
+  controls.minPolarAngle=Math.PI*0.32; controls.maxPolarAngle=Math.PI*0.62; controls.rotateSpeed=-0.35;
+  controls.update();
+  vEye.setAttribute("aria-pressed","true"); vOver.setAttribute("aria-pressed","false");
+  hint.textContent="You're standing on the fort's south bastion, at eye level. Drag to look around.";
+  capN.textContent="On the south bastion";
+  capT.textContent="The British bomb ships are out there to the southeast. In real life they were about two miles away, even farther than here, and your cannons couldn't reach them. Turn around to find the flag.";
+  capEl.hidden=false;
+}
+function leaveEye(){
+  if(eye){
+    eye=false; stage.classList.remove("eye");
+    camera.fov=FOV_MODEL; camera.updateProjectionMatrix();
+    controls.minDistance=30; controls.maxDistance=4500; controls.enableZoom=true; controls.enablePan=true;
+    controls.minPolarAngle=0; controls.maxPolarAngle=Math.PI*0.47; controls.rotateSpeed=1;
+    camera.position.copy(EYE).add(new THREE.Vector3(-90,90,-160)); controls.target.copy(EYE);
+  }
+  capEl.hidden=true;
+  vEye.setAttribute("aria-pressed","false"); vOver.setAttribute("aria-pressed","true");
+  hint.textContent="Drag to turn the model. Scroll or pinch to zoom. Tap any part to learn about it.";
+  fitHome();
+  if(prefersReduced){ camera.position.copy(HOME.pos); controls.target.copy(HOME.target); }
+  else tween={t0:performance.now(),dur:900,from:controls.target.clone(),to:HOME.target.clone(),camFrom:camera.position.clone(),camTo:HOME.pos.clone()};
+}
+vEye.addEventListener("click",enterEye);
+vOver.addEventListener("click",leaveEye);
+document.getElementById("capBack").addEventListener("click",leaveEye);
+
+/* ---------------- Toggles ---------------- */
+const tPins=document.getElementById("tPins"), tBomb=document.getElementById("tBomb");
+tPins.addEventListener("change",()=>pinsEl.classList.toggle("off",!tPins.checked));
+tBomb.addEventListener("change",()=>{ bombard.visible=tBomb.checked; });
+document.getElementById("reset").addEventListener("click",leaveEye);
+
+/* ---------------- Picking ---------------- */
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+function pick(ev){
+  const r=renderer.domElement.getBoundingClientRect();
+  ndc.set(((ev.clientX-r.left)/r.width)*2-1, -((ev.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc,camera);
+  const hits=ray.intersectObjects(pickables,false);
+  if(!hits.length) return null;
+  return hits[0].object.userData.region ? regionAt(hits[0].point) : hits[0].object.userData.key;
+}
+let down=null;
+renderer.domElement.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY};});
+renderer.domElement.addEventListener("pointerup",e=>{ if(!down) return; const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y); down=null; if(mv>6) return; select(pick(e),false); });
+renderer.domElement.addEventListener("pointermove",e=>{
+  if(e.pointerType!=="mouse") return;
+  const k=pick(e);
+  if(k!==hovered){ if(hovered&&hovered!==selected) setGlow(hovered,0); hovered=k; if(k&&k!==selected) setGlow(k,BIG[k]?0.08:0.2); renderer.domElement.style.cursor=k?"pointer":"grab"; }
+});
+renderer.domElement.addEventListener("pointerleave",()=>{ if(hovered&&hovered!==selected) setGlow(hovered,0); hovered=null; });
+
+/* ---------------- Resize + loop ---------------- */
+function resize(){
+  const w=stage.clientWidth, h=stage.clientHeight; if(!w||!h) return;
+  renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+  if(!userMoved && !eye){ fitHome(); camera.position.copy(HOME.pos); controls.target.copy(HOME.target); }
+}
+controls.addEventListener("start",()=>{userMoved=true; tween=null;});
+new ResizeObserver(resize).observe(stage); resize();
+
+const v=new THREE.Vector3();
+function updatePins(){
+  const w=stage.clientWidth, h=stage.clientHeight;
+  Object.values(pins).forEach(p=>{
+    v.copy(p.v).project(camera);
+    if(v.z>1 || v.x<-1.1 || v.x>1.1 || v.y<-1.1 || v.y>1.1){ p.el.style.display="none"; return; }
+    p.el.style.display="";
+    const o=window.innerWidth<=860?6.5:9; p.el.style.transform=`translate(${(v.x*0.5+0.5)*w-o}px,${(-v.y*0.5+0.5)*h-o}px)`;
+  });
+}
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const pv=new THREE.Vector3();
+function loop(now){
+  if(!prefersReduced){
+    const t=now/1000; waveFlag(t);
+    if(bombard.visible) arcs.forEach(a=>{ const u=((t*0.16+a.off)%1); a.curve.getPoint(u,pv); a.ball.position.copy(pv); });
+  }
+  if(tween){ const t=Math.min((now-tween.t0)/tween.dur,1), e=ease(t); controls.target.lerpVectors(tween.from,tween.to,e); camera.position.lerpVectors(tween.camFrom,tween.camTo,e); if(t>=1) tween=null; }
+  controls.update();
+  renderer.render(scene,camera);
+  updatePins();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+report();
+window.__fort={select,enterEye,leaveEye,controls,camera,seen,ANCHORS:pins};
+}
+})();
+</script>
+</body>
+</html>
