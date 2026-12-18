@@ -81,6 +81,9 @@ button{font:inherit;color:inherit}
 .card .close{position:absolute;top:12px;right:12px;background:none;border:1px solid var(--rule);
   border-radius:3px;padding:2px 10px;font-size:.85rem;cursor:pointer;color:var(--ink-soft)}
 .card .close:hover{color:var(--ink);border-color:var(--ink-soft)}
+.card .close-bottom{display:block;width:100%;margin-top:.5rem;background:none;border:1px solid var(--rule);
+  border-radius:3px;padding:7px 10px;font-size:.9rem;cursor:pointer;color:var(--ink-soft)}
+.card .close-bottom:hover{color:var(--ink);border-color:var(--ink-soft)}
 .card blockquote{margin:.4rem 0 .9rem;padding:.2rem 0 .2rem 1rem;border-left:2px solid var(--gold);font-style:italic}
 .card blockquote cite{display:block;font-style:normal;font-size:.85rem;color:var(--ink-soft);margin-top:.25rem}
 .card .after{font-size:.95rem;border-left:3px solid var(--ink-soft);padding-left:.8rem}
@@ -141,6 +144,7 @@ button{font:inherit;color:inherit}
     <section class="card" id="card" hidden aria-live="polite">
       <button class="close" id="closeCard" type="button">Close</button>
       <div id="cardBody"></div>
+      <button class="close-bottom" id="closeCard2" type="button">Close</button>
     </section>
   </main>
 
@@ -733,6 +737,7 @@ document.querySelector(".about-btn").addEventListener("click",()=>select("about"
 /* ---------------- Card ---------------- */
 const card=document.getElementById("card"), cardBody=document.getElementById("cardBody");
 document.getElementById("closeCard").addEventListener("click",()=>select(null));
+document.getElementById("closeCard2").addEventListener("click",()=>select(null));
 function el(t,text,cls){ const e=document.createElement(t); if(text!=null) e.textContent=text; if(cls) e.className=cls; return e; }
 function renderCard(k){
   cardBody.innerHTML=""; const d=INFO[k];

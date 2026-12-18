@@ -126,6 +126,12 @@
   .card .diagram figcaption { font-size: .82rem; color: var(--ink-soft); margin-top: 4px; }
   .in-frame .standalone-only { display: none; }
   .psv-tooltip { font-family: var(--sans); }
+  .closebar { padding: 0 22px 24px; }
+  .closebtn {
+    display: block; box-sizing: border-box; width: 100%; font: 700 .9rem var(--sans); padding: 9px 10px; cursor: pointer; border-radius: 6px;
+    border: 1px solid var(--btn-border); background: #fff; color: var(--ink-soft); text-align: center;
+  }
+  .closebtn:hover, .closebtn:focus-visible { border-color: var(--ink); color: var(--ink); outline: none; }
 
   @media (max-width: 640px) { header { padding: 6px 10px; } .progress { display: none; } }
 </style>
@@ -187,6 +193,8 @@ function srcTag(vi) {
 }
 
 // ---------- Cards ----------
+// Every panel gets a Close button at the bottom too, so students don't have to scroll back up.
+const CLOSE_BAR = '<div class="closebar"><button type="button" class="closebtn" data-close="1">Close</button></div>';
 function cardHtml(hi) {
   const h = HOTSPOTS[hi];
   const prev = hi > 0 ? `<button type="button" data-goto="${hi - 1}">← ${HOTSPOTS[hi - 1].title}</button>` : '';
@@ -213,7 +221,7 @@ function markersFor(vi) {
     anchor: 'center center',
     tooltip: { content: `${hi + 1}. ${h.title}`, position: 'top center' },
     listContent: `${hi + 1}. ${h.title}`,
-    content: cardHtml(hi),
+    content: cardHtml(hi) + CLOSE_BAR,
     data: { hi },
   }));
 }
@@ -251,7 +259,7 @@ function markVisited(hi) {
   updateChrome();
 }
 
-function showPanel(id, content) { viewer.panel.show({ id, content, width: '420px' }); }
+function showPanel(id, content) { viewer.panel.show({ id, content: content + CLOSE_BAR, width: '420px' }); }
 
 // Switch images but keep facing the same way: both images face the river at their center.
 async function showView(vi, { hidePanel = true } = {}) {
@@ -299,6 +307,7 @@ document.addEventListener('click', (e) => {
   const v = e.target.closest('[data-view]');
   if (v) { showView(Number(v.dataset.view), { hidePanel: !e.target.closest('.psv-panel') }); return; }
   if (e.target.closest('[data-end]')) { showPanel('end', END); return; }
+  if (e.target.closest('[data-close]')) { viewer.panel.hide(); return; }
 });
 $('infoBtn').addEventListener('click', () => showPanel('intro', INTRO));
 
