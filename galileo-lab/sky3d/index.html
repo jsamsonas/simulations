@@ -40,7 +40,12 @@ button,input{font:inherit;color:inherit}
 /* the sky is always dark: this is what you'd see through an eyepiece at night */
 .stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#1a2440 0%,#070b16 80%)}
 .stage canvas{display:block;width:100%;height:100%;touch-action:none}
-.hint{position:absolute;top:14px;left:16px;right:16px;max-width:30em;font-size:.85rem;color:#c8d3e6;pointer-events:none;margin:0;z-index:2}
+.tl{position:absolute;top:14px;left:16px;right:16px;max-width:30em;pointer-events:none;z-index:2}
+.hint{font-size:.85rem;color:#c8d3e6;margin:0}
+/* which system of the universe the Venus scene is showing */
+.model{margin-top:10px;display:inline-block;background:rgba(7,11,22,.88);border:1px solid rgba(201,162,39,.55);border-left:4px solid #C9A227;border-radius:4px;padding:7px 12px 8px;color:#dfe6f2;font-size:.85rem;line-height:1.4}
+.model[hidden]{display:none}
+.model b{display:block;color:#E3C55E;font-weight:400;font-family:"Libre Caslon Text",Georgia,serif;font-size:1.05rem}
 .eyepiece{position:absolute;inset:0;pointer-events:none;display:none;
   background:radial-gradient(circle at 50% 52%,transparent 0,transparent min(36vh,30vw),#000 calc(min(36vh,30vw) + 2px))}
 .stage.scope .eyepiece{display:block}
@@ -103,7 +108,10 @@ button,input{font:inherit;color:inherit}
   .panel{border-left:0;border-top:1px solid var(--rule);overflow:visible;padding:22px 18px 36px}
   .card{left:10px;right:10px;bottom:10px;width:auto;max-height:56%;padding:14px 16px 16px}
   .card h2{font-size:1.22rem}
-  .hint{font-size:.8rem;right:170px}
+  .tl{right:170px}
+  .hint{font-size:.8rem}
+  .model{font-size:.8rem}
+  .model b{font-size:.95rem}
   .inset{width:150px;padding:6px 8px 8px}
   .inset canvas{width:130px;height:100px}
 }
@@ -113,7 +121,10 @@ button,input{font:inherit;color:inherit}
 <body>
 <div class="app">
   <main class="stage" id="stage" aria-label="3D views of what Galileo saw through his telescope, and three models of the universe">
-    <p class="hint" id="hint"></p>
+    <div class="tl">
+      <p class="hint" id="hint"></p>
+      <div class="model" id="modelTag" hidden aria-live="polite"><b id="modelT"></b><span id="modelS"></span></div>
+    </div>
     <div class="eyepiece" aria-hidden="true"></div>
     <div class="dirs" aria-hidden="true"><span>← East</span><span>West →</span></div>
     <div class="clock" id="clock" aria-live="off"></div>
@@ -447,8 +458,25 @@ function venusState(day){
   }
   return {E,S,V,C};
 }
+const MODEL_TAGS={
+  ptolemy:["Now showing: Ptolemy's system","The Earth stands still at the center. The Sun circles the Earth."],
+  copernicus:["Now showing: Copernicus's system","The Sun is at the center. The Earth and Venus circle the Sun."],
+  tycho:["Now showing: Tycho's system","The Earth stands still at the center. The Sun circles the Earth, and Venus circles the Sun."]
+};
+let shownTag=null;
+function showModelTag(){
+  const el=document.getElementById("modelTag");
+  if(!el) return;
+  el.hidden=current!=="venus";
+  if(current==="venus"&&shownTag!==vModel){
+    shownTag=vModel;
+    document.getElementById("modelT").textContent=MODEL_TAGS[vModel][0];
+    document.getElementById("modelS").textContent=MODEL_TAGS[vModel][1];
+  }
+}
 function placeVenus(){
   const s=venusState(vDay);
+  showModelTag();
   earthMesh.position.copy(s.E); sunMesh.position.copy(s.S); venusMesh.position.copy(s.V); venLight.position.copy(s.S);
   lines.earthOrbit.visible=vModel==="copernicus";
   lines.venOrbitC.visible=vModel!=="ptolemy"; lines.venOrbitC.position.copy(s.S);
@@ -592,6 +620,7 @@ function setScene(s){
   stage.classList.remove("scope");
   controls.enableRotate=true; controls.enableZoom=true; controls.enablePan=false;
   inset.hidden=!(s==="venus"||s==="stars");
+  showModelTag();
   hint.textContent=HINTS[s];
   if(s==="moon"){ camera.fov=34; camera.updateProjectionMatrix(); controls.minDistance=18; controls.maxDistance=90; camera.position.set(0,0,46); controls.target.set(0,0,0); }
   else if(s==="jupiter"){ setJView(jView); }
