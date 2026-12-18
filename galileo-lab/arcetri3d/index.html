@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Galileo's House at Arcetri, 1633–1642</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F0E1; --panel:#FBF8EF; --stage-a:#EEF0E6; --stage-b:#D6DBCB;
+  --ink:#1B2A4A; --ink-soft:#4C5874; --gold:#C9A227; --gold-ink:#7A6012;
+  --rule:rgba(27,42,74,.16); --card-shadow:0 10px 30px rgba(27,42,74,.18);
+  --pin-bg:#1B2A4A; --pin-fg:#F5F0E1; --ok:#2E7D4F;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1A2E; --panel:#14213A; --stage-a:#1A2A47; --stage-b:#0F1A2E;
+    --ink:#F2EDDD; --ink-soft:#B7BFCF; --gold:#C9A227; --gold-ink:#E3C55E;
+    --rule:rgba(242,237,221,.14); --card-shadow:0 10px 30px rgba(0,0,0,.45);
+    --pin-bg:#C9A227; --pin-fg:#0F1A2E; --ok:#5FBF86;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1A2E; --panel:#14213A; --stage-a:#1A2A47; --stage-b:#0F1A2E;
+  --ink:#F2EDDD; --ink-soft:#B7BFCF; --gold:#C9A227; --gold-ink:#E3C55E;
+  --rule:rgba(242,237,221,.14); --card-shadow:0 10px 30px rgba(0,0,0,.45);
+  --pin-bg:#C9A227; --pin-fg:#0F1A2E; --ok:#5FBF86;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%}
+body{height:100%;margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.6}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,"Times New Roman",serif;font-weight:400;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100%}
+.stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,var(--stage-a) 0%,var(--stage-b) 78%)}
+.stage.eye{background:#2a2219}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;top:14px;left:16px;right:16px;max-width:30em;font-size:.85rem;color:var(--ink-soft);pointer-events:none;margin:0}
+.stage.eye .hint{color:#efe6d2}
+.caption{position:absolute;top:14px;right:16px;width:min(360px,calc(100% - 32px));background:var(--panel);border-left:4px solid var(--gold);box-shadow:var(--card-shadow);padding:10px 14px;font-size:.95rem;border-radius:2px}
+.caption[hidden]{display:none}
+.caption .n{display:block;font-size:.8rem;color:var(--gold-ink);font-family:"Libre Caslon Text",Georgia,serif;font-weight:700}
+.caption button{margin-top:8px;background:var(--ink);color:var(--panel);border:0;border-radius:3px;padding:5px 12px;cursor:pointer;font-size:.88rem}
+.pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;border:0;padding:0;background:none;display:flex;align-items:center;gap:6px;cursor:pointer;transform:translate(-9px,-9px)}
+.pin .dot{width:18px;height:18px;border-radius:50%;background:var(--pin-bg);border:2px solid var(--gold);box-shadow:0 1px 4px rgba(0,0,0,.35);flex:none}
+.pin .lbl{font-size:.8rem;white-space:nowrap;background:var(--panel);color:var(--ink);padding:2px 8px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.25);opacity:0;transition:opacity .15s}
+.pin:hover .lbl,.pin:focus-visible .lbl,.pin.on .lbl{opacity:1}
+.pin.on .dot{background:var(--gold)}
+.pin.seen .dot{background:#2E7D4F}
+.pin.on.seen .dot{background:var(--gold)}
+.pins.off .pin:not(.on){display:none}
+.card{position:absolute;left:16px;bottom:16px;width:min(460px,calc(100% - 32px));max-height:64%;overflow:auto;background:var(--panel);border-left:4px solid var(--gold);box-shadow:var(--card-shadow);padding:18px 22px 20px;border-radius:2px}
+.card[hidden]{display:none}
+.card h2{font-size:1.4rem;line-height:1.2;margin-bottom:.55rem;padding-right:3.5rem}
+.card p{margin:0 0 .75rem;max-width:62ch}
+.card .close{position:absolute;top:12px;right:12px;background:none;border:1px solid var(--rule);border-radius:3px;padding:2px 10px;font-size:.85rem;cursor:pointer;color:var(--ink-soft)}
+.card .close:hover{color:var(--ink);border-color:var(--ink-soft)}
+.card .close-bottom{display:block;width:100%;margin-top:.5rem;background:none;border:1px solid var(--rule);border-radius:3px;padding:7px 10px;font-size:.9rem;cursor:pointer;color:var(--ink-soft)}
+.card blockquote{margin:.4rem 0 .9rem;padding:.2rem 0 .2rem 1rem;border-left:2px solid var(--gold);font-style:italic}
+.card blockquote cite{display:block;font-style:normal;font-size:.85rem;color:var(--ink-soft);margin-top:.25rem}
+.card .after{font-size:.95rem;border-left:3px solid var(--ink-soft);padding-left:.8rem}
+.card .fact{font-size:.9rem;color:var(--ink-soft);border-top:1px solid var(--rule);padding-top:.6rem;margin-top:.2rem}
+.panel{background:var(--panel);border-left:1px solid var(--rule);overflow:auto;padding:26px 24px 40px}
+.panel h1{font-size:1.75rem;line-height:1.15;margin-bottom:.35rem}
+.panel .sub{font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;color:var(--ink-soft);margin:0 0 1rem}
+.panel p{margin:0 0 1rem}
+.note{border:1px solid var(--rule);border-left:3px solid var(--gold);padding:12px 14px;font-size:.92rem;margin:0 0 1.2rem}
+.note p{margin:0}
+.panel h3{font-size:1.05rem;margin:1.4rem 0 .5rem;color:var(--gold-ink)}
+.run{display:grid;gap:.5rem}
+.run button{background:var(--ink);color:var(--panel);border:0;border-radius:3px;padding:9px 14px;cursor:pointer;text-align:left;font-size:.95rem}
+.run button:hover{opacity:.9}
+.run button[aria-pressed="true"]{outline:2px solid var(--gold);outline-offset:1px}
+.run .small{font-size:.85rem;color:var(--ink-soft);margin:0}
+.toggles{display:grid;gap:.45rem;margin:0}
+.toggles label{display:flex;gap:.6rem;align-items:center;cursor:pointer;font-size:.95rem}
+.toggles input{width:18px;height:18px;accent-color:var(--gold);margin:0}
+.reset{margin-top:.8rem;background:none;border:1px solid var(--ink-soft);border-radius:3px;padding:5px 14px;cursor:pointer;font-size:.92rem}
+.reset:hover{background:var(--ink);color:var(--panel)}
+.parts{list-style:none;margin:0;padding:0}
+.parts li{margin:0}
+.parts button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:7px 2px;cursor:pointer;font-size:.97rem}
+.parts button:hover{color:var(--gold-ink)}
+.parts button[aria-current="true"]{color:var(--gold-ink);font-weight:700}
+.parts button .ck{color:var(--ok);font-weight:700}
+.about-btn{margin-top:1.4rem;display:block;width:100%;text-align:left;background:none;border:1px solid var(--rule);border-left:3px solid var(--gold);padding:10px 14px;cursor:pointer}
+.about-btn strong{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:1.05rem;display:block}
+.about-btn span{font-size:.88rem;color:var(--ink-soft)}
+.fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:2rem;text-align:center}
+@media (max-width: 860px){
+  html,body{height:auto}
+  .app{grid-template-columns:1fr;height:auto}
+  .stage{height:64svh;min-height:380px}
+  .panel{border-left:0;border-top:1px solid var(--rule);overflow:visible;padding:22px 18px 36px}
+  .card{left:10px;right:10px;bottom:10px;width:auto;max-height:52%;padding:14px 16px 16px}
+  .card h2{font-size:1.22rem}
+  .hint{font-size:.8rem}
+  .caption{top:auto;bottom:10px;left:10px;right:10px;width:auto;font-size:.88rem}
+  .pin .dot{width:13px;height:13px;border-width:2px}
+}
+@media (prefers-reduced-motion: reduce){ .pin .lbl{transition:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage" id="stage" aria-label="3D model of a room in Galileo's villa at Arcetri, where he lived under house arrest from 1633 to 1642">
+    <p class="hint" id="hint">Drag to turn the room. Scroll or pinch to zoom. Tap any object to learn about it.</p>
+    <div class="pins" id="pins"></div>
+    <div class="caption" id="caption" hidden aria-live="polite"><span class="n" id="capN"></span><span id="capT"></span><br><button type="button" id="capBack">Back to the cutaway view</button></div>
+    <section class="card" id="card" hidden aria-live="polite">
+      <button class="close" id="closeCard" type="button">Close</button>
+      <div id="cardBody"></div>
+      <button class="close-bottom" id="closeCard2" type="button">Close</button>
+    </section>
+  </main>
+
+  <aside class="panel">
+    <h1>House Arrest at Arcetri</h1>
+    <p class="sub">Galileo's villa, Il Gioiello, outside Florence, 1633–1642</p>
+    <p>After his trial, Galileo spent the last eight years of his life confined to this house on a hill above Florence. He was 69 when he arrived, and 77 when he died here.</p>
+    <div class="note"><p>The villa still stands, but this room is a reconstruction. The furniture and objects are typical of the time, placed here to tell Galileo's story. They are not his actual belongings.</p></div>
+
+    <h3>Look around</h3>
+    <div class="run">
+      <button type="button" id="vEye" aria-pressed="false">Stand in the room</button>
+      <button type="button" id="vOver" aria-pressed="true">Cutaway view</button>
+      <p class="small">Stand in the room to see it at eye level, as a visitor would. Drag to look around.</p>
+    </div>
+    <h3>Show</h3>
+    <div class="toggles">
+      <label><input type="checkbox" id="tPins" checked> Show markers</label>
+    </div>
+    <button class="reset" id="reset" type="button">Reset view</button>
+
+    <h3>The sentence</h3>
+    <ul class="parts" data-group="sentence"></ul>
+    <h3>His family</h3>
+    <ul class="parts" data-group="family"></ul>
+    <h3>His work</h3>
+    <ul class="parts" data-group="work"></ul>
+    <h3>The end</h3>
+    <ul class="parts" data-group="end"></ul>
+
+    <button class="about-btn" type="button" data-key="about">
+      <strong>About this model</strong>
+      <span>What is known, and what is a reconstruction</span>
+    </button>
+  </aside>
+</div>
+
+<script src="../../brooks-ship/lib/three.min.js"></script>
+<script src="../../brooks-ship/lib/OrbitControls.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ---------------- Content ---------------- */
+const INFO = {
+  door:{group:"sentence",title:"The door he couldn't walk out of",body:[
+    "From December 1633 until he died, Galileo was confined to this villa. He needed the Inquisition's permission to leave it, even to go down the hill into Florence.",
+    "In 1634, suffering from a painful hernia, he asked to be allowed to see doctors in Florence. The answer was no, with a warning: if he kept asking, he could be brought back to Rome and put in the Inquisition's prison."],
+    after:"Four years later, blind and ill, he was allowed to stay at his house in Florence for a while to be treated, on condition that he not discuss the motion of the Earth with anyone."},
+  sentence:{group:"sentence",title:"A copy of the sentence",body:[
+    "The Inquisition's sentence of June 22, 1633, banned Galileo's Dialogue and condemned him to prison “at our pleasure,” meaning for as long as the judges decided. Within days, the prison was changed to house arrest, first in Rome, then with the Archbishop of Siena, and finally here.",
+    "Copies of the sentence and of Galileo's abjuration were sent to Inquisition officials across Italy and beyond, to be read to professors of mathematics and philosophy, so that everyone would know what had happened to him."],
+    after:"Read part of the abjuration Galileo had to read aloud under the model, on the station page.",
+    fact:"Galileo's other books weren't banned by the sentence, but the Inquisition made it nearly impossible for him to publish anything new in Italy."},
+  psalms:{group:"sentence",title:"The seven penitential psalms",body:[
+    "As a “saving penance,” the sentence ordered Galileo to say the seven penitential psalms once a week for three years. They are ancient prayers asking God for mercy, including Psalm 51: “Have mercy on me, O God.”",
+    "His daughter, a nun in the convent down the hill, read the sentence and quietly took this duty on herself, so her father wouldn't have to worry about it."],
+    after:"Her letter about it is under the model, on the station page."},
+  convent:{group:"family",title:"The convent of San Matteo",body:[
+    "Stand in the room and look out the window. Down the hill stood the convent of San Matteo, where Galileo's two daughters lived as Poor Clare nuns. Galileo had never married their mother, so his daughters had little chance of good marriages, and he placed them in the convent as girls.",
+    "The older daughter, Virginia, took the name Sister Maria Celeste. She was clever, funny, and devoted to her father, and she wrote him more than a hundred letters. He rented this villa in 1631, before the trial, to be near her."],
+    after:"Maria Celeste died on April 2, 1634, at 33, only months after her father came home. Galileo was heartbroken."},
+  lute:{group:"family",title:"The lute",body:[
+    "Galileo's father, Vincenzo Galilei, was a professional lute player and a music theorist who tested musical ideas with experiments on strings. Galileo grew up playing the lute, and played it well.",
+    "Some historians think his father's habit of testing ideas against measurements helped shape Galileo's own way of doing science."]},
+  telescope:{group:"work",title:"His last discovery",body:[
+    "Even under house arrest, Galileo kept observing the sky. In 1637 he noticed that the Moon seems to rock slightly back and forth, so that over time we see a bit more than half of its surface. Astronomers call it libration.",
+    "It was his last discovery with the telescope. That same year his eyes began to fail."]},
+  eyes:{group:"work",title:"Going blind",body:[
+    "By early 1638 Galileo was completely blind. The man who had shown the world the mountains of the Moon and the moons of Jupiter could no longer see at all.",
+    "He kept working anyway, dictating letters and ideas to young assistants."]},
+  book:{group:"work",title:"Two New Sciences",body:[
+    "Here, under house arrest, Galileo finished his most important book on physics, Two New Sciences. It explained how objects fall and speed up, why a thrown ball follows a curved path called a parabola, and how strong beams and bones can be.",
+    "He couldn't publish it in Italy. The manuscript was carried out of the country, and the book was printed in 1638 in Leiden, in the Protestant Dutch Republic. Isaac Newton later built on its ideas."],
+    fact:"The book is written as a dialogue among the same three characters as the Dialogue: Salviati, Sagredo, and Simplicio."},
+  visitors:{group:"work",title:"Visitors",body:[
+    "Visitors still came, with care. One was a young English poet, John Milton, who later wrote Paradise Lost. He visited around 1638–1639 and never forgot it.",
+    "From 1639, a teenage student named Vincenzo Viviani lived in the house and helped him work. In 1641 the mathematician Evangelista Torricelli, who would later invent the barometer, joined them."],
+    quote:{text:"There it was that I found and visited the famous Galileo, grown old, a prisoner to the Inquisition, for thinking in astronomy otherwise than the Franciscan and Dominican licensers thought.",cite:"John Milton, Areopagitica, 1644, a speech against censoring books"}},
+  bed:{group:"end",title:"January 8, 1642",body:[
+    "Galileo died in this house on January 8, 1642, a month before his 78th birthday, with Viviani and Torricelli beside him. He had never been freed.",
+    "The Grand Duke wanted to give him a grand tomb in Florence's church of Santa Croce, but Pope Urban VIII made it clear that a man condemned by the Inquisition should not be honored that way. Galileo was buried in a small side room of the church instead."],
+    after:"In 1737, almost a century later, his body was moved to a marble monument in the main church of Santa Croce, across from the tomb of Michelangelo."},
+  about:{group:null,title:"About this model",body:[
+    "Known: Galileo lived under house arrest at his villa, Il Gioiello, in Arcetri, near the convent of San Matteo, from December 1633 until his death in January 1642. The villa still stands.",
+    "Reconstructed: this room, its furniture, and the view from the window are imagined, typical of a Tuscan villa of the 1630s. The objects stand for parts of Galileo's story; they are not his own belongings.",
+    "Sources: J. L. Heilbron, Galileo (2010); Maurice A. Finocchiaro, The Galileo Affair: A Documentary History (1989); the letters of Sister Maria Celeste, in Le opere di Galileo Galilei, ed. Favaro, and on Wikisource (Lettere al padre); Museo Galileo, Florence; John Milton, Areopagitica (1644)."]}
+};
+const ORDER=["door","sentence","psalms","convent","lute","telescope","eyes","book","visitors","bed"];
+
+/* ---------------- Visited parts (the lab page saves them) ---------------- */
+const inFrame = window.parent !== window;
+const seen = new Set();
+try{ const s=JSON.parse(localStorage.getItem("galileo-lab-v1")||"{}"); String(s.homeSeen||"").split(",").forEach(k=>{ if(ORDER.includes(k)) seen.add(k); }); }catch(e){}
+function report(){ if(!inFrame) return; try{ window.parent.postMessage({lab:"arcetri3d",seen:[...seen],total:ORDER.length},location.origin); }catch(e){} }
+
+const stage=document.getElementById("stage");
+function fail(msg){ const d=document.createElement("div"); d.className="fallback"; d.textContent=msg; stage.appendChild(d); }
+const prefersReduced=window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------------- Panel and cards (work even without 3D) ---------------- */
+const card=document.getElementById("card"), cardBody=document.getElementById("cardBody");
+function el(t,text,cls){ const e=document.createElement(t); if(text!=null) e.textContent=text; if(cls) e.className=cls; return e; }
+function renderCard(k){
+  cardBody.innerHTML=""; const d=INFO[k];
+  cardBody.appendChild(el("h2",d.title));
+  d.body.forEach(t=>cardBody.appendChild(el("p",t)));
+  if(d.quote){ const q=el("blockquote"); q.appendChild(el("span",d.quote.text)); q.appendChild(el("cite",d.quote.cite)); cardBody.appendChild(q); }
+  if(d.after) cardBody.appendChild(el("p",d.after,"after"));
+  if(d.fact) cardBody.appendChild(el("p",d.fact,"fact"));
+  card.scrollTop=0;
+}
+document.querySelectorAll(".parts").forEach(ul=>{
+  ORDER.filter(k=>INFO[k].group===ul.dataset.group).forEach(k=>{
+    const li=document.createElement("li"), b=document.createElement("button"); b.type="button"; b.dataset.key=k;
+    b.innerHTML='<span></span><span class="ck" aria-hidden="true"></span>'; b.firstChild.textContent=INFO[k].title;
+    b.addEventListener("click",()=>select(k,true)); li.appendChild(b); ul.appendChild(li);
+  });
+});
+let pins={};
+function markSeen(){
+  document.querySelectorAll(".parts button").forEach(b=>{ const s=seen.has(b.dataset.key); b.querySelector(".ck").textContent=s?"✓":""; b.setAttribute("aria-label",INFO[b.dataset.key].title+(s?" (visited)":"")); });
+  Object.entries(pins).forEach(([k,p])=>p.el.classList.toggle("seen",seen.has(k)));
+}
+markSeen();
+document.querySelector(".about-btn").addEventListener("click",()=>select("about",false));
+document.getElementById("closeCard").addEventListener("click",()=>select(null));
+document.getElementById("closeCard2").addEventListener("click",()=>select(null));
+let onSelect=null;
+function select(k,fly){
+  document.querySelectorAll(".parts button").forEach(b=>b.setAttribute("aria-current",b.dataset.key===k?"true":"false"));
+  Object.entries(pins).forEach(([pk,p])=>p.el.classList.toggle("on",pk===k));
+  if(onSelect) onSelect(k,fly);
+  if(!k){ card.hidden=true; return; }
+  if(k!=="about" && !seen.has(k)){ seen.add(k); markSeen(); report(); }
+  renderCard(k); card.hidden=false;
+  if(window.innerWidth<=860){ const r=stage.getBoundingClientRect(); if(r.bottom<80||r.top<-r.height*0.4) stage.scrollIntoView({behavior:prefersReduced?"auto":"smooth",block:"start"}); }
+}
+
+if(!window.THREE || !THREE.OrbitControls){ fail("The 3D model could not load. Try reloading the page. The descriptions in the side panel still work."); report(); return; }
+build();
+
+function build(){
+let renderer;
+try{ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); }
+catch(e){ fail("Your browser could not start 3D graphics (WebGL). Try a different browser or device."); report(); return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setClearColor(0x000000,0);
+stage.insertBefore(renderer.domElement, stage.firstChild);
+
+/* Units: feet. The room is 24 ft wide (x), 18 ft deep (z), 13 ft high. The window wall is at the back (z = -9). */
+const W=24, D=18, H=13, T=0.8;
+const scene=new THREE.Scene();
+const FOV_MODEL=40, FOV_EYE=66;
+const camera=new THREE.PerspectiveCamera(FOV_MODEL,1,0.1,4000);
+const HOME={pos:new THREE.Vector3(), target:new THREE.Vector3(0,4,-1)};
+const HOME_DIR=new THREE.Vector3(0.18,0.62,1).normalize();
+function fitHome(){
+  const w=stage.clientWidth||1000, h=stage.clientHeight||700, asp=w/h, t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  const d=Math.max((asp<0.9?16:19)/(t*asp), 15/t);
+  HOME.pos.copy(HOME.target).addScaledVector(HOME_DIR,d);
+}
+fitHome(); camera.position.copy(HOME.pos);
+const controls=new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.copy(HOME.target); controls.enableDamping=true; controls.dampingFactor=0.08;
+controls.minDistance=8; controls.maxDistance=70; controls.maxPolarAngle=Math.PI*0.48; controls.enablePan=false;
+controls.update();
+
+scene.add(new THREE.HemisphereLight(0xfff1dc,0x5a4632,0.65));
+const sunIn=new THREE.DirectionalLight(0xfff2d6,0.75); sunIn.position.set(-6,16,-30); scene.add(sunIn);
+const fill=new THREE.DirectionalLight(0xffffff,0.25); fill.position.set(10,12,20); scene.add(fill);
+const fire=new THREE.PointLight(0xff9a40,0.9,26,2); fire.position.set(W/2-1.6,2.2,2.6); scene.add(fire);
+
+const pickables=[], byKey={};
+function tag(obj,key){ obj.traverse(o=>{ if(o.isMesh){ o.userData.key=key; (byKey[key]=byKey[key]||[]).push(o); pickables.push(o); } }); return obj; }
+function mat(color,opts){ return new THREE.MeshStandardMaterial(Object.assign({color,roughness:0.9,metalness:0},opts||{})); }
+function box(w,h,d,color,x,y,z,opts){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,opts)); m.position.set(x,y,z); return m; }
+function cyl(rt,rb,h,color,x,y,z,opts,seg){ const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||12),mat(color,opts)); m.position.set(x,y,z); return m; }
+function rng(seed){ return ()=>{ seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function canvasTex(w,h,draw,rep){ const c=document.createElement("canvas"); c.width=w; c.height=h; draw(c.getContext("2d"),w,h); const t=new THREE.CanvasTexture(c); if(rep){ t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(rep[0],rep[1]); } return t; }
+
+/* ---- floor: terracotta tiles ---- */
+const tiles=canvasTex(256,256,(x,w,h)=>{ const R=rng(3); for(let i=0;i<4;i++) for(let j=0;j<4;j++){ const s=0.85+0.15*R(); x.fillStyle=`rgb(${Math.round(176*s)},${Math.round(98*s)},${Math.round(64*s)})`; x.fillRect(i*64+1,j*64+1,62,62); } x.strokeStyle="#7d5a44"; x.lineWidth=2; for(let i=0;i<=4;i++){ x.beginPath(); x.moveTo(i*64,0); x.lineTo(i*64,256); x.stroke(); x.beginPath(); x.moveTo(0,i*64); x.lineTo(256,i*64); x.stroke(); } },[6,4.5]);
+const floor=new THREE.Mesh(new THREE.BoxGeometry(W,0.4,D),new THREE.MeshStandardMaterial({map:tiles,roughness:0.95}));
+floor.position.y=-0.2; scene.add(floor);
+
+/* ---- walls: plaster; the back wall has the window, the left wall the door ---- */
+const plaster=mat(0xeadfca,{roughness:1}), plasterOut=mat(0xd9c9a8,{roughness:1});
+const walls=new THREE.Group(); scene.add(walls);
+// back wall (z=-D/2) with a window opening 5 ft wide, from 3 ft to 9 ft high, centered at x=-3
+const WX=-3, WW=5, WY0=3, WY1=9.2;
+walls.add(box(W/2+WX-WW/2+T,H,T,0xeadfca,-W/2+(W/2+WX-WW/2)/2-T/2,H/2,-D/2-T/2,{roughness:1}));
+walls.add(box(W/2-WX-WW/2+T,H,T,0xeadfca,WX+WW/2+(W/2-WX-WW/2)/2+T/2,H/2,-D/2-T/2,{roughness:1}));
+walls.add(box(WW,WY0,T,0xeadfca,WX,WY0/2,-D/2-T/2,{roughness:1}));
+walls.add(box(WW,H-WY1,T,0xeadfca,WX,(H+WY1)/2,-D/2-T/2,{roughness:1}));
+// left wall (x=-W/2) with the door
+const DZ=3, DW=4, DH=8;
+walls.add(box(T,H,D/2+DZ-DW/2,0xeadfca,-W/2-T/2,H/2,-D/2+(D/2+DZ-DW/2)/2,{roughness:1}));
+walls.add(box(T,H,D/2-DZ-DW/2,0xeadfca,-W/2-T/2,H/2,DZ+DW/2+(D/2-DZ-DW/2)/2,{roughness:1}));
+walls.add(box(T,H-DH,DW,0xeadfca,-W/2-T/2,(H+DH)/2,DZ,{roughness:1}));
+// right wall (x=+W/2)
+walls.add(box(T,H,D+2*T,0xeadfca,W/2+T/2,H/2,0,{roughness:1}));
+// a painted band near the floor, as in many Tuscan rooms
+[[-W/2+0.02,0,"x"],[W/2-0.02,0,"x"]].forEach(([x])=>walls.add(box(0.05,1.2,D,0xb79a74,x,0.6,0,{roughness:1})));
+walls.add(box(W,1.2,0.05,0xb79a74,0,0.6,-D/2+0.03,{roughness:1}));
+// the front wall and ceiling appear only when you stand in the room
+const front=box(W+2*T,H,T,0xeadfca,0,H/2,D/2+T/2,{roughness:1}); front.visible=false; scene.add(front);
+const ceiling=new THREE.Group(); ceiling.visible=false; scene.add(ceiling);
+ceiling.add(box(W,0.3,D,0xd8ccb4,0,H+0.15,0,{roughness:1}));
+for(let x=-W/2+2;x<W/2;x+=3) ceiling.add(box(0.7,0.8,D,0x6a4a32,x,H-0.4,0,{roughness:0.9}));
+
+/* ---- the window, its shutters, and the view ---- */
+const winG=new THREE.Group(); scene.add(winG);
+winG.add(box(WW+0.6,0.35,1.3,0xcbbb9a,WX,WY0-0.05,-D/2-0.1));   // sill
+[-1,1].forEach(s=>winG.add(box(0.25,WY1-WY0,0.3,0x5b4128,WX+s*WW/2,(WY0+WY1)/2,-D/2-0.1)));
+winG.add(box(WW,0.25,0.3,0x5b4128,WX,WY1,-D/2-0.1));
+winG.add(box(0.12,WY1-WY0,0.12,0x5b4128,WX,(WY0+WY1)/2,-D/2-0.2));
+const shL=box(WW/2,WY1-WY0,0.2,0x6e5232,WX-WW/2-WW/4+0.1,(WY0+WY1)/2,-D/2+0.4); shL.rotation.y=-1.25; shL.position.x=WX-WW/2-0.2; shL.position.z=-D/2+0.95; winG.add(shL);
+const shR=box(WW/2,WY1-WY0,0.2,0x6e5232,WX+WW/2+WW/4-0.1,(WY0+WY1)/2,-D/2+0.4); shR.rotation.y=1.25; shR.position.x=WX+WW/2+0.2; shR.position.z=-D/2+0.95; winG.add(shR);
+tag(winG,"convent");
+// outside: sky, hills, cypresses, and the convent of San Matteo down the slope
+const outside=new THREE.Group(); scene.add(outside);
+const sky=new THREE.Mesh(new THREE.PlaneGeometry(400,160),new THREE.MeshBasicMaterial({map:canvasTex(8,256,(x,w,h)=>{ const g=x.createLinearGradient(0,0,0,h); g.addColorStop(0,"#7fa8d6"); g.addColorStop(0.7,"#d9e6ef"); g.addColorStop(1,"#efe6d0"); x.fillStyle=g; x.fillRect(0,0,w,h); })}));
+sky.position.set(WX,40,-140); outside.add(sky);
+const hillM=mat(0x8a9a5b,{roughness:1}), hillM2=mat(0x6f8248,{roughness:1});
+[[-40,-90,60,9,hillM],[20,-110,80,14,hillM2],[-5,-70,50,5,hillM],[45,-80,40,8,hillM2]].forEach(([x,z,r,h,m])=>{ const s=new THREE.Mesh(new THREE.SphereGeometry(r,32,16,0,Math.PI*2,0,Math.PI/2),m); s.scale.y=h/r; s.position.set(x,-8,z); outside.add(s); });
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,200),mat(0x9aa463,{roughness:1})); ground.rotation.x=-Math.PI/2; ground.position.set(0,-8,-100); outside.add(ground);
+const cyp=mat(0x2f4a2a,{roughness:1});
+const R=rng(11);
+for(let i=0;i<14;i++){ const c=new THREE.Mesh(new THREE.ConeGeometry(0.9+R()*0.5,7+R()*4,8),cyp); c.position.set(WX-22+R()*44,-4+R()*2,-30-R()*40); outside.add(c); }
+// the convent: a long building, a church with a small bell tower
+const convent=new THREE.Group(); convent.position.set(-14,-4.5,-50); outside.add(convent);
+const knoll=new THREE.Mesh(new THREE.SphereGeometry(16,24,12,0,Math.PI*2,0,Math.PI/2),hillM); knoll.scale.y=0.25; knoll.position.set(-14,-8,-50); outside.add(knoll);
+convent.add(box(16,5,6,0xe2d3b4,0,2.5,0,{roughness:1}));
+const roof1=box(16.6,0.6,7,0xa35a3c,0,5.3,0); convent.add(roof1);
+convent.add(box(5,7,5,0xe8dcc0,-9,3.5,1,{roughness:1}));
+convent.add(box(5.6,0.6,5.6,0xa35a3c,-9,7.3,1));
+convent.add(box(1.6,4,1.6,0xe8dcc0,-9,9.2,1,{roughness:1}));
+convent.add(box(2,0.4,2,0xa35a3c,-9,11.3,1));
+tag(convent,"convent");
+outside.visible=false;   // the view outside shows only when you stand in the room
+
+/* ---- furniture and objects ---- */
+const wood=0x6b4a2e, woodDark=0x4a3220, paper=0xf2ead6;
+// writing desk under the window
+const desk=new THREE.Group(); desk.position.set(WX,0,-D/2+2.6); scene.add(desk);
+desk.add(box(6,0.25,2.6,wood,0,2.6,0));
+[[-2.7,-1.1],[2.7,-1.1],[-2.7,1.1],[2.7,1.1]].forEach(([x,z])=>desk.add(box(0.25,2.5,0.25,woodDark,x,1.25,z)));
+// the manuscript of Two New Sciences
+const ms=new THREE.Group(); ms.position.set(-1.4,2.75,0.1); desk.add(ms);
+for(let i=0;i<9;i++){ const p=box(1.0,0.03,1.35,paper,0.02*Math.sin(i*1.7),0.035*i,0.02*Math.cos(i*2.3),{roughness:1}); p.rotation.y=0.04*Math.sin(i); ms.add(p); }
+tag(ms,"book");
+const ink=cyl(0.14,0.16,0.28,0x1f1a17,0.1,2.87,-0.6); desk.add(ink);
+const quill=cyl(0.02,0.04,1.2,0xf4efe6,0.2,3.2,-0.6); quill.rotation.z=-0.5; desk.add(quill);
+tag(ink,"book"); tag(quill,"book");
+// the sentence: a folded paper with a red seal
+const sent=new THREE.Group(); sent.position.set(1.4,2.76,0.3); desk.add(sent);
+sent.add(box(1.1,0.04,1.5,0xeee3c8,0,0,0,{roughness:1}));
+const seal=cyl(0.16,0.16,0.06,0x9b1c1c,0.2,0.05,0.4,{roughness:0.6},16); sent.add(seal);
+tag(sent,"sentence");
+// spectacles
+const specs=new THREE.Group(); specs.position.set(0.4,2.78,0.75); desk.add(specs);
+[-0.18,0.18].forEach(x=>{ const r=new THREE.Mesh(new THREE.TorusGeometry(0.13,0.018,8,24),mat(0x3a2a1a,{roughness:0.5})); r.rotation.x=Math.PI/2; r.position.x=x; specs.add(r); });
+specs.add(box(0.12,0.02,0.02,0x3a2a1a,0,0,0));
+tag(specs,"eyes");
+// a candle
+const candle=cyl(0.09,0.09,0.6,0xf3ecd8,2.4,3.0,-0.7); desk.add(candle);
+const flame=new THREE.Mesh(new THREE.SphereGeometry(0.07,10,8),new THREE.MeshBasicMaterial({color:0xffc46b})); flame.scale.y=1.8; flame.position.set(2.4,3.38,-0.7); desk.add(flame);
+// desk chair
+function chair(x,z,ry,key){
+  const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry;
+  g.add(box(1.7,0.18,1.6,wood,0,1.6,0));
+  [[-0.7,-0.65],[0.7,-0.65],[-0.7,0.65],[0.7,0.65]].forEach(([a,b])=>g.add(box(0.16,1.6,0.16,woodDark,a,0.8,b)));
+  g.add(box(1.7,2.0,0.18,wood,0,2.7,0.72));
+  g.add(box(1.5,0.12,1.4,0x7a2e2a,0,1.73,0,{roughness:1}));
+  scene.add(g); if(key) tag(g,key); return g;
+}
+chair(WX,-D/2+4.4,0);
+// the telescope on a stand by the window
+const tel=new THREE.Group(); tel.position.set(WX+4.6,0,-D/2+2.0); scene.add(tel);
+[0,2.1,4.2].forEach(a=>{ const leg=cyl(0.06,0.08,4.6,woodDark,Math.cos(a)*0.7,2.2,Math.sin(a)*0.7); leg.rotation.z=Math.cos(a)*0.16; leg.rotation.x=-Math.sin(a)*0.16; tel.add(leg); });
+const tube=new THREE.Group(); tube.position.set(0,4.6,0); tube.rotation.x=-0.55; tube.rotation.y=0.25; tel.add(tube);
+const t1=cyl(0.16,0.2,3.6,0x7a3b22,0,0,0,{roughness:0.6}); t1.rotation.x=Math.PI/2; tube.add(t1);
+const t2=cyl(0.12,0.12,0.8,0x2b2118,0,0,2.1,{roughness:0.6}); t2.rotation.x=Math.PI/2; tube.add(t2);
+[-1.1,0.3,1.4].forEach(z=>{ const b=cyl(0.21,0.21,0.08,0xc9a227,0,0,z,{metalness:0.5,roughness:0.4}); b.rotation.x=Math.PI/2; tube.add(b); });
+tag(tel,"telescope");
+// bookshelf with the psalter on a small lectern beside the bed
+const shelf=new THREE.Group(); shelf.position.set(W/2-0.9,0,-D/2+4.2); scene.add(shelf);
+shelf.add(box(1.4,7,4.2,woodDark,0,3.5,0));
+const bR=rng(21);
+[1.3,3.1,4.9].forEach(y=>{ shelf.add(box(1.3,0.12,4.0,wood,-0.05,y,0)); let z=-1.8; while(z<1.8){ const w=0.18+bR()*0.25, h=1.0+bR()*0.5; const c=[0x6e2b23,0x2f4a5a,0x6b5a2a,0x3d2c22,0x7a6a4a][Math.floor(bR()*5)]; shelf.add(box(1.0,h,w,c,-0.1,y+0.06+h/2,z+w/2)); z+=w+0.03; } });
+tag(shelf,"book");
+// the bed in the far right corner
+const bed=new THREE.Group(); bed.position.set(W/2-4,0,D/2-4.2); scene.add(bed);
+bed.add(box(5,1.6,7,woodDark,0,0.8,0));
+bed.add(box(4.8,0.6,6.8,0xeee6d4,0,1.9,0,{roughness:1}));
+bed.add(box(4.9,0.4,4.6,0x5d3b5a,0,2.25,1.0,{roughness:1}));
+bed.add(box(5.2,4.5,0.35,wood,0,2.25,-3.5));
+bed.add(box(1.6,0.5,1.1,0xf4efe6,0,2.4,-2.6,{roughness:1}));
+tag(bed,"bed");
+// psalter on a small stand by the bed
+const lec=new THREE.Group(); lec.position.set(W/2-7.6,0,D/2-6.8); scene.add(lec);
+lec.add(cyl(0.12,0.2,3.0,woodDark,0,1.5,0));
+const top=box(1.2,0.1,0.9,wood,0,3.1,0); top.rotation.x=-0.35; lec.add(top);
+const psal=box(0.8,0.16,0.6,0x5a1e1e,0,3.22,0.03,{roughness:0.8}); psal.rotation.x=-0.35; lec.add(psal);
+const cross=box(0.06,0.02,0.3,0xc9a227,0,3.31,0.0,{metalness:0.5,roughness:0.4}); cross.rotation.x=-0.35; lec.add(cross);
+const cross2=box(0.22,0.02,0.06,0xc9a227,0,3.31,-0.05,{metalness:0.5,roughness:0.4}); cross2.rotation.x=-0.35; lec.add(cross2);
+tag(lec,"psalms");
+// fireplace on the right wall, with two chairs for visitors
+const fp=new THREE.Group(); fp.position.set(W/2-0.6,0,2.6); scene.add(fp);
+fp.add(box(1.2,5,1,0xcdbd9c,0,2.5,-2.4,{roughness:1}));
+fp.add(box(1.2,5,1,0xcdbd9c,0,2.5,2.4,{roughness:1}));
+fp.add(box(1.6,1,5.8,0xbfae8c,-0.1,5.3,0,{roughness:1}));
+fp.add(box(0.4,4,3.8,0x2a1f18,0.35,2,0,{roughness:1}));
+const glow=new THREE.Mesh(new THREE.SphereGeometry(0.6,12,8),new THREE.MeshBasicMaterial({color:0xff8a33})); glow.scale.set(0.6,1,1.4); glow.position.set(-0.1,0.7,0); fp.add(glow);
+chair(W/2-4.2,0.2,-Math.PI/2-0.5,"visitors");
+chair(W/2-4.0,5.2,-Math.PI/2+0.4,"visitors");
+// a lute leaning on the wall
+const lute=new THREE.Group(); lute.position.set(-W/2+1.2,0,-D/2+3.6); lute.rotation.z=-0.28; lute.rotation.y=0.9; scene.add(lute);
+const bowl=new THREE.Mesh(new THREE.SphereGeometry(0.85,20,14,0,Math.PI*2,0,Math.PI/2),mat(0x8a5a2b,{roughness:0.6})); bowl.scale.set(0.8,0.45,1.15); bowl.rotation.x=-Math.PI/2; bowl.position.set(0,1.0,0); lute.add(bowl);
+lute.add(box(0.28,2.0,0.08,0x3b2a1c,0,2.7,0.06));
+const head=box(0.3,0.7,0.08,0x3b2a1c,0,3.95,-0.1); head.rotation.x=0.6; lute.add(head);
+const face=new THREE.Mesh(new THREE.CircleGeometry(0.75,24),mat(0xd8b67a,{roughness:0.7})); face.scale.set(0.8,1.1,1); face.position.set(0,1.0,0.03); lute.add(face);
+tag(lute,"lute");
+// the door, with iron bands and a heavy lock
+const door=new THREE.Group(); door.position.set(-W/2-0.1,0,DZ); scene.add(door);
+door.add(box(0.3,DH,DW,0x5b3a22,0,DH/2,0));
+[1.6,4,6.4].forEach(y=>door.add(box(0.36,0.25,DW-0.2,0x2b2b2b,0.02,y,0,{metalness:0.5,roughness:0.5})));
+door.add(box(0.5,0.7,0.5,0x2b2b2b,0.15,3.6,-1.4,{metalness:0.5,roughness:0.5}));
+tag(door,"door");
+
+/* ---------------- Markers ---------------- */
+const ANCHORS={
+  door:[-W/2+0.4,5.2,DZ], sentence:[WX+1.4,3.4,-D/2+2.9], psalms:[W/2-7.6,4.0,D/2-6.8], convent:[WX,7.2,-D/2-0.4],
+  lute:[-W/2+1.6,3.6,-D/2+3.6], telescope:[WX+5.1,6.4,-D/2+1.4], eyes:[WX+0.4,3.4,-D/2+3.4], book:[WX-1.4,3.5,-D/2+2.7],
+  visitors:[W/2-4.2,4.6,2.6], bed:[W/2-4,3.6,D/2-5]
+};
+const pinsEl=document.getElementById("pins");
+ORDER.forEach(k=>{
+  const b=document.createElement("button"); b.type="button"; b.className="pin"+(seen.has(k)?" seen":"");
+  b.innerHTML='<span class="dot"></span><span class="lbl"></span>'; b.querySelector(".lbl").textContent=INFO[k].title;
+  b.setAttribute("aria-label",INFO[k].title); b.addEventListener("click",e=>{e.stopPropagation(); select(k,true);});
+  pinsEl.appendChild(b); pins[k]={el:b,v:new THREE.Vector3(...ANCHORS[k])};
+});
+markSeen();
+
+/* ---------------- Selection, glow, and flying to an object ---------------- */
+const GOLD=new THREE.Color(0xc9a227), BLACK=new THREE.Color(0x000000);
+function setGlow(k,amt){ (byKey[k]||[]).forEach(o=>{ if(o.material&&o.material.emissive){ o.material=o.material.clone(); o.material.emissive.copy(amt?GOLD:BLACK); o.material.emissiveIntensity=amt||0; } }); }
+let selected=null, tween=null, userMoved=false, eye=false;
+onSelect=function(k,fly){
+  if(selected&&byKey[selected]) setGlow(selected,0);
+  selected=k;
+  if(!k||k==="about") return;
+  setGlow(k,k==="convent"?0.15:0.35);
+  const a=pins[k]?pins[k].v:null; if(!a) return;
+  if(eye){ lookAt(a); return; }
+  if(fly){
+    userMoved=true;
+    const to=a.clone(); to.y=Math.min(to.y,4.5);
+    const off=camera.position.clone().sub(controls.target); const len=Math.max(12,Math.min(off.length(),20)); off.setLength(len);
+    if(off.y<4) off.y=4;
+    if(prefersReduced){ controls.target.copy(to); camera.position.copy(to.clone().add(off)); }
+    else tween={t0:performance.now(),dur:650,from:controls.target.clone(),to,camFrom:camera.position.clone(),camTo:to.clone().add(off)};
+  }
+};
+
+/* ---------------- Standing in the room ---------------- */
+const EYE=new THREE.Vector3(1.5,5.3,4.5);
+const capEl=document.getElementById("caption"), capN=document.getElementById("capN"), capT=document.getElementById("capT");
+const vEye=document.getElementById("vEye"), vOver=document.getElementById("vOver"), hint=document.getElementById("hint");
+function lookAt(p){
+  const dir=p.clone().sub(EYE); dir.y=Math.max(-0.5*dir.length(),Math.min(0.4*dir.length(),dir.y)); dir.normalize();
+  const to=EYE.clone().addScaledVector(dir,0.6);
+  if(prefersReduced){ controls.target.copy(to); camera.position.copy(EYE); }
+  else tween={t0:performance.now(),dur:600,from:controls.target.clone(),to,camFrom:camera.position.clone(),camTo:EYE.clone()};
+}
+function enterEye(){
+  eye=true; tween=null; userMoved=true;
+  stage.classList.add("eye"); front.visible=true; ceiling.visible=true; outside.visible=true;
+  camera.fov=FOV_EYE; camera.updateProjectionMatrix();
+  camera.position.copy(EYE); controls.target.set(EYE.x-0.25,EYE.y,EYE.z-0.55);
+  controls.minDistance=0.6; controls.maxDistance=0.6; controls.enableZoom=false;
+  controls.minPolarAngle=Math.PI*0.3; controls.maxPolarAngle=Math.PI*0.66; controls.rotateSpeed=-0.35;
+  controls.update();
+  vEye.setAttribute("aria-pressed","true"); vOver.setAttribute("aria-pressed","false");
+  hint.textContent="You're standing in Galileo's room. Drag to look around.";
+  capN.textContent="Arcetri, 1630s";
+  capT.textContent="Look out the window toward the convent where his daughters lived. Then turn around to find the door he couldn't walk out of.";
+  capEl.hidden=false;
+  if(window.innerWidth<=860) stage.scrollIntoView({behavior:prefersReduced?"auto":"smooth",block:"start"});
+}
+function leaveEye(){
+  if(eye){
+    eye=false; stage.classList.remove("eye"); front.visible=false; ceiling.visible=false; outside.visible=false;
+    camera.fov=FOV_MODEL; camera.updateProjectionMatrix();
+    controls.minDistance=8; controls.maxDistance=70; controls.enableZoom=true;
+    controls.minPolarAngle=0; controls.maxPolarAngle=Math.PI*0.48; controls.rotateSpeed=1;
+    camera.position.copy(EYE).add(new THREE.Vector3(2,8,14)); controls.target.copy(EYE);
+  }
+  capEl.hidden=true;
+  vEye.setAttribute("aria-pressed","false"); vOver.setAttribute("aria-pressed","true");
+  hint.textContent="Drag to turn the room. Scroll or pinch to zoom. Tap any object to learn about it.";
+  fitHome();
+  if(prefersReduced){ camera.position.copy(HOME.pos); controls.target.copy(HOME.target); }
+  else tween={t0:performance.now(),dur:900,from:controls.target.clone(),to:HOME.target.clone(),camFrom:camera.position.clone(),camTo:HOME.pos.clone()};
+}
+vEye.addEventListener("click",enterEye); vOver.addEventListener("click",leaveEye);
+document.getElementById("capBack").addEventListener("click",leaveEye);
+document.getElementById("reset").addEventListener("click",leaveEye);
+const tPins=document.getElementById("tPins"); tPins.addEventListener("change",()=>pinsEl.classList.toggle("off",!tPins.checked));
+
+/* ---------------- Picking ---------------- */
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+function pick(ev){
+  const r=renderer.domElement.getBoundingClientRect();
+  ndc.set(((ev.clientX-r.left)/r.width)*2-1, -((ev.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc,camera);
+  const hits=ray.intersectObjects(pickables,false);
+  return hits.length?hits[0].object.userData.key:null;
+}
+let down=null, hovered=null;
+renderer.domElement.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY};});
+renderer.domElement.addEventListener("pointerup",e=>{ if(!down) return; const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y); down=null; if(mv>6) return; const k=pick(e); if(k) select(k,false); });
+renderer.domElement.addEventListener("pointermove",e=>{ if(e.pointerType!=="mouse") return; const k=pick(e); if(k!==hovered){ hovered=k; renderer.domElement.style.cursor=k?"pointer":"grab"; } });
+
+/* ---------------- Resize + loop ---------------- */
+function resize(){
+  const w=stage.clientWidth, h=stage.clientHeight; if(!w||!h) return;
+  renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+  if(!userMoved && !eye){ fitHome(); camera.position.copy(HOME.pos); controls.target.copy(HOME.target); }
+}
+controls.addEventListener("start",()=>{userMoved=true; tween=null;});
+new ResizeObserver(resize).observe(stage); resize();
+const v=new THREE.Vector3();
+function updatePins(){
+  const w=stage.clientWidth, h=stage.clientHeight;
+  Object.values(pins).forEach(p=>{
+    v.copy(p.v).project(camera);
+    if(v.z>1 || v.x<-1.1 || v.x>1.1 || v.y<-1.1 || v.y>1.1){ p.el.style.display="none"; return; }
+    p.el.style.display="";
+    const o=window.innerWidth<=860?6.5:9; p.el.style.transform=`translate(${(v.x*0.5+0.5)*w-o}px,${(-v.y*0.5+0.5)*h-o}px)`;
+  });
+}
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function loop(now){
+  if(!prefersReduced){ const t=now/1000; fire.intensity=0.8+0.15*Math.sin(t*7)+0.08*Math.sin(t*13.3); flame.scale.y=1.7+0.15*Math.sin(t*9); }
+  if(tween){ const t=Math.min((now-tween.t0)/tween.dur,1), e=ease(t); controls.target.lerpVectors(tween.from,tween.to,e); camera.position.lerpVectors(tween.camFrom,tween.camTo,e); if(t>=1) tween=null; }
+  controls.update();
+  renderer.render(scene,camera);
+  updatePins();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+report();
+window.__house={select,enterEye,leaveEye,controls,camera,seen};
+}
+})();
+</script>
+</body>
+</html>

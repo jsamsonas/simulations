@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Galileo's Telescope in 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F0E1; --panel:#FBF8EF;
+  --ink:#1B2A4A; --ink-soft:#4C5874; --gold:#C9A227; --gold-ink:#7A6012;
+  --rule:rgba(27,42,74,.16); --card-shadow:0 10px 30px rgba(27,42,74,.18);
+  --ok:#2E7D4F;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1A2E; --panel:#14213A;
+    --ink:#F2EDDD; --ink-soft:#B7BFCF; --gold:#C9A227; --gold-ink:#E3C55E;
+    --rule:rgba(242,237,221,.14); --card-shadow:0 10px 30px rgba(0,0,0,.45); --ok:#5FBF86;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1A2E; --panel:#14213A;
+  --ink:#F2EDDD; --ink-soft:#B7BFCF; --gold:#C9A227; --gold-ink:#E3C55E;
+  --rule:rgba(242,237,221,.14); --card-shadow:0 10px 30px rgba(0,0,0,.45); --ok:#5FBF86;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%}
+body{height:100%;margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.6}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,"Times New Roman",serif;font-weight:400;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100%}
+/* the sky is always dark: this is what you'd see through an eyepiece at night */
+.stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#1a2440 0%,#070b16 80%)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;top:14px;left:16px;right:16px;max-width:30em;font-size:.85rem;color:#c8d3e6;pointer-events:none;margin:0;z-index:2}
+.eyepiece{position:absolute;inset:0;pointer-events:none;display:none;
+  background:radial-gradient(circle at 50% 52%,transparent 0,transparent min(36vh,30vw),#000 calc(min(36vh,30vw) + 2px))}
+.stage.scope .eyepiece{display:block}
+.dirs{position:absolute;left:0;right:0;top:50%;display:none;justify-content:space-between;padding:0 max(12px,calc(50% - min(36vh,30vw) - 70px));
+  color:#E3C55E;font-size:.85rem;font-family:"Libre Caslon Text",Georgia,serif;pointer-events:none;transform:translateY(-50%)}
+.stage.scope .dirs{display:flex}
+.clock{position:absolute;left:16px;bottom:14px;color:#E3C55E;font-family:"Libre Caslon Text",Georgia,serif;font-size:1rem;pointer-events:none;z-index:2}
+.inset{position:absolute;top:14px;right:14px;width:190px;background:rgba(7,11,22,.88);border:1px solid rgba(201,162,39,.55);border-radius:4px;padding:8px 10px 10px;color:#dfe6f2;font-size:.8rem;z-index:2}
+.inset[hidden]{display:none}
+.inset b{color:#E3C55E;font-weight:400;font-family:"Libre Caslon Text",Georgia,serif;font-size:.9rem;display:block;margin-bottom:4px}
+.inset canvas{display:block;width:170px;height:130px;margin:0 auto}
+.inset .rd{margin-top:4px;text-align:center}
+
+.card{position:absolute;left:16px;bottom:16px;width:min(460px,calc(100% - 32px));max-height:66%;overflow:auto;background:var(--panel);
+  border-left:4px solid var(--gold);box-shadow:var(--card-shadow);padding:18px 22px 20px;border-radius:2px;z-index:3}
+.card[hidden]{display:none}
+.card h2{font-size:1.4rem;line-height:1.2;margin-bottom:.55rem;padding-right:3.5rem}
+.card p{margin:0 0 .75rem;max-width:62ch}
+.card .close{position:absolute;top:12px;right:12px;background:none;border:1px solid var(--rule);border-radius:3px;padding:2px 10px;font-size:.85rem;cursor:pointer;color:var(--ink-soft)}
+.card .close:hover{color:var(--ink);border-color:var(--ink-soft)}
+.card .close-bottom{display:block;width:100%;margin-top:.5rem;background:none;border:1px solid var(--rule);border-radius:3px;padding:7px 10px;font-size:.9rem;cursor:pointer;color:var(--ink-soft)}
+.card blockquote{margin:.4rem 0 .9rem;padding:.2rem 0 .2rem 1rem;border-left:2px solid var(--gold);font-style:italic}
+.card blockquote cite{display:block;font-style:normal;font-size:.85rem;color:var(--ink-soft);margin-top:.25rem}
+.card .after{font-size:.95rem;border-left:3px solid var(--ink-soft);padding-left:.8rem}
+.card .fact{font-size:.9rem;color:var(--ink-soft);border-top:1px solid var(--rule);padding-top:.6rem;margin-top:.2rem}
+.card svg{display:block;max-width:100%;height:auto;margin:.2rem 0 .8rem}
+
+.panel{background:var(--panel);border-left:1px solid var(--rule);overflow:auto;padding:26px 24px 40px}
+.panel h1{font-size:1.75rem;line-height:1.15;margin-bottom:.35rem}
+.panel .sub{font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;color:var(--ink-soft);margin:0 0 1rem}
+.panel p{margin:0 0 1rem}
+.note{border:1px solid var(--rule);border-left:3px solid var(--gold);padding:12px 14px;font-size:.92rem;margin:0 0 1.2rem}
+.note p{margin:0}
+.panel h3{font-size:1.05rem;margin:1.4rem 0 .5rem;color:var(--gold-ink)}
+.scenes{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.scenes button,.ctl button{background:var(--ink);color:var(--panel);border:0;border-radius:3px;padding:8px 12px;cursor:pointer;text-align:left;font-size:.93rem}
+.scenes button:hover,.ctl button:hover{opacity:.9}
+.scenes button[aria-pressed="true"],.ctl button[aria-pressed="true"]{outline:2px solid var(--gold);outline-offset:1px;background:var(--gold);color:#1B2A4A}
+.ctl{display:grid;gap:.5rem}
+.ctl .row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center}
+.ctl .small{font-size:.85rem;color:var(--ink-soft);margin:0}
+.ctl label{display:flex;gap:.6rem;align-items:center;font-size:.93rem}
+.ctl input[type=range]{flex:1;accent-color:var(--gold)}
+.parts{list-style:none;margin:0;padding:0}
+.parts li{margin:0}
+.parts button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:7px 2px;cursor:pointer;font-size:.97rem}
+.parts button:hover{color:var(--gold-ink)}
+.parts button[aria-current="true"]{color:var(--gold-ink);font-weight:700}
+.parts button .ck{color:var(--ok);font-weight:700}
+.about-btn{margin-top:1.4rem;display:block;width:100%;text-align:left;background:none;border:1px solid var(--rule);border-left:3px solid var(--gold);padding:10px 14px;cursor:pointer}
+.about-btn strong{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:1.05rem;display:block}
+.about-btn span{font-size:.88rem;color:var(--ink-soft)}
+.count{font-size:.9rem;color:var(--ink-soft);margin:.6rem 0 0}
+.fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:2rem;text-align:center;color:#dfe6f2}
+
+@media (max-width: 860px){
+  html,body{height:auto}
+  .app{grid-template-columns:1fr;height:auto}
+  .stage{height:64svh;min-height:400px}
+  .panel{border-left:0;border-top:1px solid var(--rule);overflow:visible;padding:22px 18px 36px}
+  .card{left:10px;right:10px;bottom:10px;width:auto;max-height:56%;padding:14px 16px 16px}
+  .card h2{font-size:1.22rem}
+  .hint{font-size:.8rem;right:170px}
+  .inset{width:150px;padding:6px 8px 8px}
+  .inset canvas{width:130px;height:100px}
+}
+@media (prefers-reduced-motion: reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage" id="stage" aria-label="3D views of what Galileo saw through his telescope, and three models of the universe">
+    <p class="hint" id="hint"></p>
+    <div class="eyepiece" aria-hidden="true"></div>
+    <div class="dirs" aria-hidden="true"><span>← East</span><span>West →</span></div>
+    <div class="clock" id="clock" aria-live="off"></div>
+    <div class="inset" id="inset" hidden><b id="insetT">Venus through the telescope</b><canvas id="insetC" width="340" height="260"></canvas><div class="rd" id="insetR"></div></div>
+    <section class="card" id="card" hidden aria-live="polite">
+      <button class="close" id="closeCard" type="button">Close</button>
+      <div id="cardBody"></div>
+      <button class="close-bottom" id="closeCard2" type="button">Close</button>
+    </section>
+  </main>
+
+  <aside class="panel">
+    <h1>Galileo's Telescope</h1>
+    <p class="sub">What he saw in 1609–1611, and three models of the universe</p>
+    <p>Galileo's best telescopes magnified about 20 to 30 times, with a view so narrow he could see only part of the Moon at once, but no one had ever looked at the sky this way. Point it at four targets below.</p>
+    <div class="note"><p>These are models, not photographs. Sizes and distances are not to scale, and the Moon's craters are invented, not a map of the real Moon.</p></div>
+
+    <h3>Point the telescope</h3>
+    <div class="scenes" role="group" aria-label="Choose what to look at">
+      <button type="button" data-scene="moon" aria-pressed="true">The Moon</button>
+      <button type="button" data-scene="jupiter" aria-pressed="false">Jupiter</button>
+      <button type="button" data-scene="venus" aria-pressed="false">Venus</button>
+      <button type="button" data-scene="stars" aria-pressed="false">The stars</button>
+    </div>
+
+    <h3 id="ctlT">Controls</h3>
+    <div class="ctl" id="ctl"></div>
+
+    <h3>The Moon</h3>
+    <ul class="parts" data-group="moon"></ul>
+    <h3>Jupiter</h3>
+    <ul class="parts" data-group="jupiter"></ul>
+    <h3>Venus and three models</h3>
+    <ul class="parts" data-group="venus"></ul>
+    <h3>The stars</h3>
+    <ul class="parts" data-group="stars"></ul>
+    <p class="count" id="count"></p>
+
+    <button class="about-btn" type="button" data-key="about">
+      <strong>About these models</strong>
+      <span>What is accurate, and what is simplified</span>
+    </button>
+  </aside>
+</div>
+
+<!-- three.js r128 and OrbitControls, shared with the Brooks tour on this site -->
+<script src="../../brooks-ship/lib/three.min.js"></script>
+<script src="../../brooks-ship/lib/OrbitControls.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ---------------- Content ---------------- */
+const INFO = {
+  moonOld:{group:"moon",title:"Aristotle's perfect heavens",body:[
+    "For 2,000 years, most educated Europeans followed the Greek philosopher Aristotle. He taught that everything above the Moon is made of a perfect, unchanging fifth element, and that heavenly bodies are perfect, smooth spheres. Only the Earth, at the center, was rough and changeable.",
+    "Choose “Aristotle's perfect Moon” in Controls to see what that would look like. The line between light and dark would be a smooth, clean curve."],
+    after:"Christian scholars had blended Aristotle's ideas with their theology since the Middle Ages, so an attack on Aristotle could sound like an attack on the Church's teaching, even though Aristotle wasn't a Christian."},
+  moonMtn:{group:"moon",title:"Mountains and craters",body:[
+    "When Galileo looked at the Moon in late 1609, he saw that its surface wasn't smooth and perfect at all. It was rough, with mountains, valleys, and craters, like the Earth.",
+    "He even used the length of the mountains' shadows to estimate how tall they were. If the Moon was rocky and uneven like the Earth, then maybe the Earth was a heavenly body too."],
+    quote:{text:"[It] is not perfectly smooth, free from inequalities and exactly spherical … but … it is full of inequalities, uneven, full of hollows and protuberances, just like the surface of the Earth itself…",cite:"Galileo, The Starry Messenger (1610), translated by Edward Stafford Carlos (1880)"}},
+  moonEdge:{group:"moon",title:"Light on the peaks",body:[
+    "Turn the Sunlight slider toward a half Moon and look closely along the line between light and dark. On Galileo's Moon it's jagged, and little bright points shine out in the dark part.",
+    "Galileo explained those bright points: they're mountain peaks catching the sunrise before the valleys below them, just as mountaintops on Earth light up before the land around them."],
+    after:"Compare this with Aristotle's perfect Moon. Which one fits what Galileo saw?"},
+  moonShine:{group:"moon",title:"Earthshine",body:[
+    "When the Moon is a thin crescent, you can often see the dark part glowing faintly. Galileo explained why: it's sunlight bouncing off the Earth onto the Moon.",
+    "That meant the Earth shines in space, just as the Moon and planets do. To Galileo, it was one more sign that the Earth is a planet like the others, not something completely different from the heavens."],
+    after:"Turn on “Earthshine” in Controls and slide the Sunlight toward a crescent."},
+
+  jup1610:{group:"jupiter",title:"January 7, 1610",body:[
+    "On January 7, 1610, Galileo pointed his telescope at Jupiter and saw three small, bright “stars” in a straight line near it. He thought they were ordinary stars far behind Jupiter.",
+    "The next night they had moved: all three were now on the west side of Jupiter. Over the next week he kept looking, every clear night, and saw a fourth. They moved with Jupiter, back and forth, and sometimes one disappeared behind or in front of the planet."],
+    after:"Choose “View from Earth, like Galileo” and click “Next night” to watch the dots hop back and forth. Then try “View from above.” You'll plot Galileo's own observations at the station page, under the model."},
+  jupCenter:{group:"jupiter",title:"A center that isn't the Earth",body:[
+    "Galileo concluded that the four “stars” were circling Jupiter, the way the Moon circles the Earth. Today we call them moons: Io, Europa, Ganymede, and Callisto.",
+    "This mattered because in the old, Earth-centered system, everything in the heavens circled the Earth. Here were four bodies that clearly circled something else."],
+    after:"Jupiter's moons didn't prove the Earth goes around the Sun. But they showed that the Earth wasn't the center of every motion in the sky."},
+  jupMoon:{group:"jupiter",title:"Leaving the Moon behind",body:[
+    "One argument against Copernicus went like this: if the Earth raced around the Sun, how could the Moon keep up? Wouldn't it be left behind?",
+    "Jupiter answered it. Everyone agreed Jupiter moves around the sky, yet it carries four moons along with it. Galileo pointed this out in The Starry Messenger: a moving planet can keep its moons."]},
+  jupMedici:{group:"jupiter",title:"The Medicean Stars",body:[
+    "Galileo named the moons the “Medicean Stars,” after Cosimo II de' Medici, the young Grand Duke of Tuscany, and his three brothers. He announced them in The Starry Messenger, printed in Venice in March 1610.",
+    "It was a smart move. A few months later, Cosimo hired him as his court mathematician and philosopher, and Galileo moved to Florence (Map Room)."],
+    fact:"The names we use today, Io, Europa, Ganymede, and Callisto, were suggested by the German astronomer Simon Marius in 1614."},
+
+  venPtol:{group:"venus",title:"Ptolemy's system",body:[
+    "In the system of the ancient astronomer Ptolemy, the Earth stands still at the center. Venus moves on a small circle (an epicycle) whose center always stays on the line between the Earth and the Sun, and Venus always stays closer to us than the Sun.",
+    "Choose Ptolemy in Controls and watch Venus through the telescope (top right). The Sun is always behind Venus, so we only ever see a thin crescent of its lit side. Venus can never look full."]},
+  venCop:{group:"venus",title:"Copernicus's system",body:[
+    "In Copernicus's system (1543), the Sun is at the center. Venus circles the Sun inside the Earth's orbit, and the Earth circles the Sun too.",
+    "Choose Copernicus and watch the telescope view. When Venus is on the far side of the Sun, it looks small and almost full. When it swings around to our side, it looks big and becomes a thin crescent."]},
+  venTycho:{group:"venus",title:"Tycho's system",body:[
+    "The Danish astronomer Tycho Brahe offered a compromise in 1588. The Earth stays still at the center, and the Sun circles the Earth. But Venus and the other planets circle the Sun.",
+    "Choose Tycho and compare the telescope view with Copernicus's. As seen from Earth, Venus goes through exactly the same phases and changes in size. Many Jesuit astronomers came to prefer Tycho's system."]},
+  venSaw:{group:"venus",title:"What Galileo saw, 1610–1611",body:[
+    "From the fall of 1610 into 1611, Galileo watched Venus change shape like the Moon: small and nearly full, then half, then a large crescent. The Jesuit astronomers in Rome checked and agreed.",
+    "Ptolemy's system could not produce a nearly full Venus at all."],
+    svg:"phases",
+    fact:"Drawn for this lab to show the pattern Galileo described, not copied from his own sketches."},
+  venVerdict:{group:"venus",title:"Ruled out, but not proved",body:[
+    "The phases of Venus proved Ptolemy's system wrong. But they did not prove Copernicus right, because Tycho's system, with the Earth standing still, fits them just as well.",
+    "This is part of why Cardinal Bellarmine could say he had never been shown a “true demonstration” that the Earth moves (Station 3). The telescope ruled out the old system, but it couldn't yet decide between the two new ones."]},
+
+  starShift:{group:"stars",title:"If the Earth moves…",body:[
+    "Hold a finger up close to your face and look at it with one eye, then the other. It seems to jump against the background. That's parallax.",
+    "If the Earth really circles the Sun, we look at the stars from two very different places six months apart. Nearby stars should seem to shift a little against the farther ones. Watch the telescope view (top right) as the Earth goes around."]},
+  starTycho:{group:"stars",title:"Tycho's objection",body:[
+    "Tycho Brahe measured the stars more carefully than anyone before the telescope, and he could find no shift at all.",
+    "That left two choices. Either the Earth doesn't move, or the stars are so unbelievably far away that the shift is too small to see. To Tycho, the second choice seemed absurd, so he kept the Earth still."]},
+  starTiny:{group:"stars",title:"Too small to see",body:[
+    "Turn on “Real distances.” The shift disappears. The stars really are that far away.",
+    "Even the nearest star shifts back and forth by less than a thousandth of the width of the full Moon. No telescope of Galileo's time could come close to measuring that. Galileo was right that the Earth moves, but he had no way to show this missing proof."]},
+  star1838:{group:"stars",title:"1838: the shift is measured",body:[
+    "In 1838, more than 200 years after Galileo's trial, the German astronomer Friedrich Bessel finally measured the tiny shift of a star called 61 Cygni. Other astronomers measured two more stars at about the same time.",
+    "By then almost no astronomer doubted that the Earth moves. Newton's physics (1687) and the discovery in 1729 that starlight seems to tilt slightly as the Earth moves had convinced them first."]},
+
+  about:{group:null,title:"About these models",body:[
+    "Accurate: the order of what Galileo saw and when; the relative distances of Jupiter's four moons from the planet and their orbit times (1.8, 3.6, 7.2, and 16.7 days); the rule for Venus's phases in each of the three systems (in Ptolemy's, Venus always stays between the Earth and the Sun).",
+    "Simplified: the planets and moons are drawn much larger than they really are, and the orbits are perfect circles (Kepler showed in 1609 that they're ellipses). The Moon's craters are invented. The nearby star is drawn thousands of times too close so that you can see its shift.",
+    "Sources: Galileo, Sidereus Nuncius (1610), Latin text in Le opere di Galileo Galilei, vol. III (Wikisource), and the English translation by Edward Stafford Carlos, The Sidereal Messenger (1880); NASA, planetary fact sheets for Jupiter's moons and Venus; George V. Coyne, S.J., “Galileo and Bellarmine,” Vatican Observatory; Owen Gingerich, The Book Nobody Read (2004)."]}
+};
+const ORDER=["moonOld","moonMtn","moonEdge","moonShine","jup1610","jupCenter","jupMoon","jupMedici","venPtol","venCop","venTycho","venSaw","venVerdict","starShift","starTycho","starTiny","star1838"];
+const HINTS={
+  moon:"Drag to turn the Moon. Scroll or pinch to zoom. Use the Sunlight slider to change the phase.",
+  jupiter:"Jupiter and its four moons. Click “Next night” or press Play.",
+  venus:"Looking down on the Earth, the Sun, and Venus. The top-right box shows what Venus looks like through a telescope on Earth.",
+  stars:"Looking down on the Earth circling the Sun, with one nearby star. The top-right box shows that star through a telescope."
+};
+
+/* ---------------- Visited topics (the lab page saves them) ---------------- */
+const inFrame = window.parent !== window;
+const seen = new Set();
+try{ const s=JSON.parse(localStorage.getItem("galileo-lab-v1")||"{}"); String(s.skySeen||"").split(",").forEach(k=>{ if(ORDER.includes(k)) seen.add(k); }); }catch(e){}
+function report(){ if(!inFrame) return; try{ window.parent.postMessage({lab:"sky3d",seen:[...seen],total:ORDER.length},location.origin); }catch(e){} }
+
+const stage=document.getElementById("stage");
+function fail(msg){ const d=document.createElement("div"); d.className="fallback"; d.textContent=msg; stage.appendChild(d); }
+const prefersReduced=window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------------- Panel: topic lists and cards (work even without 3D) ---------------- */
+const card=document.getElementById("card"), cardBody=document.getElementById("cardBody");
+function el(t,text,cls){ const e=document.createElement(t); if(text!=null) e.textContent=text; if(cls) e.className=cls; return e; }
+function phasesSVG(){
+  // Venus as Galileo described it: small and nearly full, then half, then a big crescent
+  const NS="http://www.w3.org/2000/svg", svg=document.createElementNS(NS,"svg");
+  svg.setAttribute("viewBox","0 0 420 120"); svg.setAttribute("role","img"); svg.setAttribute("aria-label","Venus drawn five times: small and nearly full, then larger and half lit, then a large thin crescent");
+  const steps=[[18,0.15],[24,0.6],[32,1.57],[42,2.3],[52,2.75]];
+  let x=30;
+  steps.forEach(([r,a],i)=>{
+    const cx=x+r, cy=60;
+    const c=document.createElementNS(NS,"circle"); c.setAttribute("cx",cx); c.setAttribute("cy",cy); c.setAttribute("r",r); c.setAttribute("fill","#26324d"); svg.appendChild(c);
+    const p=document.createElementNS(NS,"path"); p.setAttribute("fill","#f4ecd2");
+    let d=""; const N=24;
+    for(let k=0;k<=N;k++){ const t=Math.PI*k/N; d+=(k?"L":"M")+(cx+r*Math.sin(t)).toFixed(1)+","+(cy-r*Math.cos(t)).toFixed(1); }
+    for(let k=N;k>=0;k--){ const t=Math.PI*k/N; d+="L"+(cx-r*Math.cos(a)*Math.sin(t)).toFixed(1)+","+(cy-r*Math.cos(t)).toFixed(1); }
+    p.setAttribute("d",d+"Z"); svg.appendChild(p);
+    x+=2*r+14;
+  });
+  return svg;
+}
+function renderCard(k){
+  cardBody.innerHTML=""; const d=INFO[k];
+  cardBody.appendChild(el("h2",d.title));
+  d.body.forEach(t=>cardBody.appendChild(el("p",t)));
+  if(d.svg==="phases") cardBody.appendChild(phasesSVG());
+  if(d.quote){ const q=el("blockquote"); q.appendChild(el("span",d.quote.text)); q.appendChild(el("cite",d.quote.cite)); cardBody.appendChild(q); }
+  if(d.after) cardBody.appendChild(el("p",d.after,"after"));
+  if(d.fact) cardBody.appendChild(el("p",d.fact,"fact"));
+  card.scrollTop=0;
+}
+document.querySelectorAll(".parts").forEach(ul=>{
+  ORDER.filter(k=>INFO[k].group===ul.dataset.group).forEach(k=>{
+    const li=document.createElement("li"), b=document.createElement("button"); b.type="button"; b.dataset.key=k;
+    b.innerHTML='<span></span><span class="ck" aria-hidden="true"></span>'; b.firstChild.textContent=INFO[k].title;
+    b.addEventListener("click",()=>select(k)); li.appendChild(b); ul.appendChild(li);
+  });
+});
+function markSeen(){
+  document.querySelectorAll(".parts button").forEach(b=>{ const s=seen.has(b.dataset.key); b.querySelector(".ck").textContent=s?"✓":""; b.setAttribute("aria-label",INFO[b.dataset.key].title+(s?" (visited)":"")); });
+  document.getElementById("count").textContent="Topics opened: "+seen.size+" of "+ORDER.length;
+}
+markSeen();
+document.querySelector(".about-btn").addEventListener("click",()=>select("about"));
+document.getElementById("closeCard").addEventListener("click",()=>select(null));
+document.getElementById("closeCard2").addEventListener("click",()=>select(null));
+let api=null;   // filled in by the 3D part
+function select(k){
+  document.querySelectorAll(".parts button").forEach(b=>b.setAttribute("aria-current",b.dataset.key===k?"true":"false"));
+  if(!k){ card.hidden=true; return; }
+  if(k!=="about"){ if(!seen.has(k)){ seen.add(k); markSeen(); report(); } }
+  if(INFO[k].group && api && api.scene!==INFO[k].group) api.setScene(INFO[k].group);
+  if(api && api.onTopic) api.onTopic(k);
+  renderCard(k); card.hidden=false;
+  if(window.innerWidth<=860){ const r=stage.getBoundingClientRect(); if(r.bottom<80||r.top<-r.height*0.4) stage.scrollIntoView({behavior:prefersReduced?"auto":"smooth",block:"start"}); }
+}
+
+if(!window.THREE || !THREE.OrbitControls){ fail("The 3D model could not load. Try reloading the page. The topics in the side panel still work."); report(); return; }
+build();
+
+function build(){
+let renderer;
+try{ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); }
+catch(e){ fail("Your browser could not start 3D graphics (WebGL). Try a different browser or device. The topics in the side panel still work."); report(); return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setClearColor(0x000000,0);
+stage.insertBefore(renderer.domElement, stage.firstChild);
+
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(40,1,0.1,8000);
+const controls=new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping=true; controls.dampingFactor=0.08; controls.enablePan=false;
+const ambient=new THREE.AmbientLight(0xffffff,0.05); scene.add(ambient);
+function rng(seed){ return ()=>{ seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function mat(color,opts){ return new THREE.MeshStandardMaterial(Object.assign({color,roughness:0.95,metalness:0},opts||{})); }
+function ring(r,color,opacity,seg){ const pts=[]; seg=seg||128; for(let i=0;i<=seg;i++){ const a=i/seg*Math.PI*2; pts.push(new THREE.Vector3(Math.cos(a)*r,0,Math.sin(a)*r)); } const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color,transparent:true,opacity:opacity==null?0.5:opacity})); l.raycast=()=>{}; return l; }
+function starField(n,R,seed){ const r=rng(seed), p=[]; for(let i=0;i<n;i++){ const z=2*r()-1, a=2*Math.PI*r(), s=Math.sqrt(1-z*z); p.push(s*Math.cos(a)*R, z*R, s*Math.sin(a)*R); } const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(p,3)); const m=new THREE.Points(g,new THREE.PointsMaterial({color:0xdfe6f2,size:1.6,sizeAttenuation:false})); m.raycast=()=>{}; return m; }
+const pickables=[];
+function tag(obj,key){ obj.userData.key=key; pickables.push(obj); return obj; }
+
+/* =================== Scene 1: the Moon =================== */
+const moonG=new THREE.Group(); scene.add(moonG);
+const MOON_R=10;
+const moonRough=(function(){
+  const geo=new THREE.SphereGeometry(MOON_R,200,100), pos=geo.attributes.position, n=pos.count;
+  const R=rng(1609), craters=[];
+  for(let i=0;i<110;i++){ const z=2*R()-1, a=2*Math.PI*R(), s=Math.sqrt(1-z*z); const big=R(); const ang=0.025+0.16*big*big*big+0.02*R(); craters.push({v:[s*Math.cos(a),z,s*Math.sin(a)],ang,depth:0.05+ang*1.6}); }
+  // a few "seas": wide, flat, darker lowlands
+  const seas=[[0.35,0.35,0.87,0.42],[-0.45,0.25,0.86,0.35],[0.15,-0.3,0.94,0.3],[-0.1,0.6,0.79,0.28]].map(([x,y,z,r])=>{ const L=Math.hypot(x,y,z); return {v:[x/L,y/L,z/L],r}; });
+  const col=new Float32Array(n*3), v=new THREE.Vector3();
+  for(let i=0;i<n;i++){
+    v.fromBufferAttribute(pos,i).normalize();
+    let h=0, sea=0;
+    for(const c of craters){
+      const d=Math.acos(Math.max(-1,Math.min(1,v.x*c.v[0]+v.y*c.v[1]+v.z*c.v[2]))), x=d/c.ang;
+      if(x<1) h+=-c.depth*(1-x*x)+(c.ang>0.1&&x<0.2?c.depth*0.55*(1-x/0.2):0);
+      else if(x<1.7) h+=c.depth*0.42*Math.exp(-Math.pow((x-1.05)/0.2,2));
+    }
+    for(const s of seas){ const d=Math.acos(Math.max(-1,Math.min(1,v.x*s.v[0]+v.y*s.v[1]+v.z*s.v[2]))); if(d<s.r) sea=Math.max(sea,1-Math.pow(d/s.r,4)); }
+    h=h*(1-0.6*sea)-0.05*sea;
+    // a little roughness everywhere
+    h+=0.012*Math.sin(v.x*41+v.y*13)*Math.cos(v.z*37-v.x*7);
+    pos.setXYZ(i,v.x*(MOON_R+h),v.y*(MOON_R+h),v.z*(MOON_R+h));
+    const g=0.78-0.33*sea+0.06*Math.sin(v.y*9+v.z*5);
+    col[i*3]=g; col[i*3+1]=g*0.985; col[i*3+2]=g*0.96;
+  }
+  geo.setAttribute("color",new THREE.BufferAttribute(col,3));
+  geo.computeVertexNormals();
+  return tag(new THREE.Mesh(geo,mat(0xffffff,{vertexColors:true,roughness:1})),"moonMtn");
+})();
+moonG.add(moonRough);
+const moonSmooth=tag(new THREE.Mesh(new THREE.SphereGeometry(MOON_R,96,48),mat(0xe9e4d6,{roughness:1})),"moonOld");
+moonSmooth.visible=false; moonG.add(moonSmooth);
+moonG.rotation.y=-0.3;
+const moonSun=new THREE.DirectionalLight(0xfff8ea,1.6); moonG.add(moonSun);
+const earthshine=new THREE.DirectionalLight(0x9fb4d6,0.0); moonG.add(earthshine);
+let sunAngle=95, aristotle=false, eshine=false;
+function placeMoonSun(){
+  const a=THREE.MathUtils.degToRad(sunAngle);
+  // the camera looks at the Moon from +z; the Sun sits off to the right at this angle from the line of sight
+  moonSun.position.set(Math.sin(a)*100,8,Math.cos(a)*100).applyAxisAngle(new THREE.Vector3(0,1,0),0.3);
+  earthshine.position.set(0,0,100).applyAxisAngle(new THREE.Vector3(0,1,0),0.3);
+  earthshine.intensity=eshine?0.16:0;
+}
+placeMoonSun();
+
+/* =================== Scene 2: Jupiter =================== */
+const jupG=new THREE.Group(); scene.add(jupG);
+const JR=4;
+function bands(){
+  const c=document.createElement("canvas"); c.width=64; c.height=256; const x=c.getContext("2d");
+  const cols=["#d8c4a0","#b98d62","#e6d7b8","#a87a52","#eadcbe","#c59e72","#e3d2b0","#a97d55","#dccaa6","#b4895f","#e8dbbf"];
+  let y=0; const R=rng(7); cols.forEach(cl=>{ const h=256/cols.length*(0.7+0.6*R()); x.fillStyle=cl; x.fillRect(0,y,64,h+1); y+=h; });
+  x.fillStyle="#d8c4a0"; x.fillRect(0,y,64,256-y);
+  const t=new THREE.CanvasTexture(c); return t;
+}
+const jupiter=tag(new THREE.Mesh(new THREE.SphereGeometry(JR,48,32),new THREE.MeshStandardMaterial({map:bands(),roughness:1})),"jupCenter");
+jupG.add(jupiter);
+// distances in Jupiter radii and periods in days (NASA); sizes exaggerated
+const MOONS=[{n:"Io",a:5.9,p:1.769,r:0.42},{n:"Europa",a:9.4,p:3.551,r:0.38},{n:"Ganymede",a:15.0,p:7.155,r:0.6},{n:"Callisto",a:26.4,p:16.689,r:0.55}];
+const R0=rng(1610);
+MOONS.forEach(m=>{ m.phase=R0()*Math.PI*2; m.mesh=tag(new THREE.Mesh(new THREE.SphereGeometry(m.r*1.4,20,14),mat(0xf0e8d8,{roughness:1})),"jup1610"); jupG.add(m.mesh); m.orbit=ring(m.a*JR,0xc9a227,0.35); jupG.add(m.orbit); });
+const jupSun=new THREE.DirectionalLight(0xffffff,1.3); jupSun.position.set(30,10,80); jupG.add(jupSun);
+const jupFill=new THREE.AmbientLight(0xffffff,0.25); jupG.add(jupFill);
+let jDay=0, jView="earth";
+function placeMoons(){ MOONS.forEach(m=>{ const a=m.phase+2*Math.PI*jDay/m.p; m.mesh.position.set(Math.cos(a)*m.a*JR,0,Math.sin(a)*m.a*JR); }); }
+placeMoons();
+jupG.rotation.x=0.02;   // the orbits are seen almost exactly edge-on from Earth
+
+/* =================== Scene 3: Venus and three models =================== */
+const venG=new THREE.Group(); scene.add(venG);
+const sunMesh=tag(new THREE.Mesh(new THREE.SphereGeometry(1.5,32,20),new THREE.MeshBasicMaterial({color:0xffd54a})),"venCop");
+const sunGlow=new THREE.Mesh(new THREE.SphereGeometry(2.3,24,16),new THREE.MeshBasicMaterial({color:0xffc533,transparent:true,opacity:0.22})); sunGlow.raycast=()=>{}; sunMesh.add(sunGlow);
+const earthMesh=tag(new THREE.Mesh(new THREE.SphereGeometry(0.7,28,18),mat(0x3d74c9,{roughness:0.7})),"venPtol");
+const venusMesh=tag(new THREE.Mesh(new THREE.SphereGeometry(0.6,28,18),mat(0xf6efd9,{roughness:0.9})),"venSaw");
+venG.add(sunMesh,earthMesh,venusMesh);
+const venLight=new THREE.PointLight(0xffffff,2.2,0,0); venG.add(venLight);
+const venAmb=new THREE.AmbientLight(0xffffff,0.06); venG.add(venAmb);
+const lines={};
+lines.earthOrbit=ring(10,0x6e9cc0,0.6);        // Copernicus: Earth around the Sun
+lines.venOrbitC=ring(7.23,0xf6efd9,0.45);      // Venus around the Sun (Copernicus and Tycho)
+lines.sunOrbit=ring(10,0xffd54a,0.5);          // Ptolemy and Tycho: Sun around the Earth
+lines.deferent=ring(5,0xf6efd9,0.35);          // Ptolemy: path of the epicycle's center
+lines.epicycle=ring(3.6,0xf6efd9,0.6);         // Ptolemy: Venus's small circle
+Object.values(lines).forEach(l=>venG.add(l));
+const sightGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);
+const sight=new THREE.Line(sightGeo,new THREE.LineDashedMaterial({color:0x9fd0ff,dashSize:0.4,gapSize:0.3,transparent:true,opacity:0.8})); sight.raycast=()=>{}; venG.add(sight);
+const sunLineGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);
+const sunLine=new THREE.Line(sunLineGeo,new THREE.LineBasicMaterial({color:0xffd54a,transparent:true,opacity:0.35})); sunLine.raycast=()=>{}; venG.add(sunLine);
+let vModel="ptolemy", vDay=40;
+const YEAR=365.25, VEN=224.7, SYN=583.9;
+function venusState(day){
+  const ls=2*Math.PI*day/YEAR;
+  let E,S,V,C=null;
+  if(vModel==="copernicus"){
+    S=new THREE.Vector3(0,0,0);
+    E=new THREE.Vector3(Math.cos(ls)*10,0,-Math.sin(ls)*10);
+    const lv=2*Math.PI*day/VEN+1.0; V=new THREE.Vector3(Math.cos(lv)*7.23,0,-Math.sin(lv)*7.23);
+  } else if(vModel==="tycho"){
+    E=new THREE.Vector3(0,0,0);
+    const Ec=new THREE.Vector3(Math.cos(ls)*10,0,-Math.sin(ls)*10);
+    S=Ec.clone().negate();
+    const lv=2*Math.PI*day/VEN+1.0; V=S.clone().add(new THREE.Vector3(Math.cos(lv)*7.23,0,-Math.sin(lv)*7.23));
+  } else {   // Ptolemy: Earth still; Sun circles the Earth; Venus's epicycle center stays on the Earth-Sun line
+    E=new THREE.Vector3(0,0,0);
+    const la=ls+Math.PI;   // same direction of the Sun as in the other two systems
+    S=new THREE.Vector3(Math.cos(la)*10,0,-Math.sin(la)*10);
+    C=new THREE.Vector3(Math.cos(la)*5,0,-Math.sin(la)*5);
+    const b=la+2*Math.PI*day/SYN+2.2; V=C.clone().add(new THREE.Vector3(Math.cos(b)*3.6,0,-Math.sin(b)*3.6));
+  }
+  return {E,S,V,C};
+}
+function placeVenus(){
+  const s=venusState(vDay);
+  earthMesh.position.copy(s.E); sunMesh.position.copy(s.S); venusMesh.position.copy(s.V); venLight.position.copy(s.S);
+  lines.earthOrbit.visible=vModel==="copernicus";
+  lines.venOrbitC.visible=vModel!=="ptolemy"; lines.venOrbitC.position.copy(s.S);
+  lines.sunOrbit.visible=vModel!=="copernicus";
+  lines.deferent.visible=lines.epicycle.visible=vModel==="ptolemy";
+  if(s.C) lines.epicycle.position.copy(s.C);
+  sightGeo.setFromPoints([s.E,s.V]); sight.computeLineDistances();
+  sunLineGeo.setFromPoints([s.S,s.V]);
+  drawVenusInset(s);
+}
+
+/* =================== Scene 4: the stars =================== */
+const starG=new THREE.Group(); scene.add(starG);
+const sSun=new THREE.Mesh(new THREE.SphereGeometry(1.5,32,20),new THREE.MeshBasicMaterial({color:0xffd54a})); starG.add(sSun);
+const sGlow=new THREE.Mesh(new THREE.SphereGeometry(2.3,24,16),new THREE.MeshBasicMaterial({color:0xffc533,transparent:true,opacity:0.22})); sGlow.raycast=()=>{}; starG.add(sGlow);
+const sEarth=tag(new THREE.Mesh(new THREE.SphereGeometry(0.7,28,18),mat(0x3d74c9,{roughness:0.7,emissive:0x0a1a33})),"starShift"); starG.add(sEarth);
+starG.add(ring(10,0x6e9cc0,0.6));
+const NEAR=new THREE.Vector3(0,0,-60);
+const nStar=tag(new THREE.Mesh(new THREE.SphereGeometry(0.8,20,14),new THREE.MeshBasicMaterial({color:0xfff1c4})),"starTycho"); nStar.position.copy(NEAR); starG.add(nStar);
+const nGlow=new THREE.Mesh(new THREE.SphereGeometry(1.5,16,12),new THREE.MeshBasicMaterial({color:0xfff1c4,transparent:true,opacity:0.2})); nGlow.raycast=()=>{}; nStar.add(nGlow);
+const sLineGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);
+const sLine=new THREE.Line(sLineGeo,new THREE.LineDashedMaterial({color:0x9fd0ff,dashSize:0.6,gapSize:0.4,transparent:true,opacity:0.85})); sLine.raycast=()=>{}; starG.add(sLine);
+starG.add(starField(700,600,42));
+let sDay=0, realDist=false;
+function placeStars(){
+  const a=2*Math.PI*sDay/YEAR;
+  sEarth.position.set(Math.cos(a)*10,0,-Math.sin(a)*10);
+  sLineGeo.setFromPoints([sEarth.position.clone(),NEAR.clone()]); sLine.computeLineDistances();
+  drawStarInset();
+}
+
+/* =================== The inset: through the telescope =================== */
+const inset=document.getElementById("inset"), insetC=document.getElementById("insetC"), ictx=insetC.getContext("2d"), insetR=document.getElementById("insetR"), insetT=document.getElementById("insetT");
+function drawVenusInset(s){
+  const W=insetC.width, H=insetC.height; ictx.clearRect(0,0,W,H);
+  ictx.fillStyle="#04070f"; ictx.beginPath(); ictx.arc(W/2,H/2,Math.min(W,H)/2-2,0,Math.PI*2); ictx.fill();
+  const ev=s.V.clone().sub(s.E), ve=ev.clone().negate().normalize(), vs=s.S.clone().sub(s.V).normalize();
+  const alpha=Math.acos(Math.max(-1,Math.min(1,ve.dot(vs))));      // phase angle at Venus
+  const dist=ev.length(), r=Math.max(6,Math.min(110,120/dist*2.9));
+  const es=s.S.clone().sub(s.E);
+  const side=Math.sign(ev.x*es.z-ev.z*es.x)||1;                    // which side of Venus faces the Sun, as seen from Earth
+  const cx=W/2, cy=H/2;
+  ictx.fillStyle="#1d2740"; ictx.beginPath(); ictx.arc(cx,cy,r,0,Math.PI*2); ictx.fill();
+  ictx.fillStyle="#f4ecd2"; ictx.beginPath();
+  const N=40;
+  for(let k=0;k<=N;k++){ const t=Math.PI*k/N; const x=cx+side*r*Math.sin(t), y=cy-r*Math.cos(t); k?ictx.lineTo(x,y):ictx.moveTo(x,y); }
+  for(let k=N;k>=0;k--){ const t=Math.PI*k/N; ictx.lineTo(cx-side*r*Math.cos(alpha)*Math.sin(t), cy-r*Math.cos(t)); }
+  ictx.closePath(); ictx.fill();
+  const lit=Math.round((1+Math.cos(alpha))/2*100);
+  insetR.textContent="Lit: "+lit+"%  ·  Size: "+(r>60?"large":r>28?"medium":"small");
+}
+function drawStarInset(){
+  const W=insetC.width, H=insetC.height; ictx.clearRect(0,0,W,H);
+  ictx.fillStyle="#04070f"; ictx.beginPath(); ictx.arc(W/2,H/2,Math.min(W,H)/2-2,0,Math.PI*2); ictx.fill();
+  const R=rng(5); ictx.fillStyle="#9aa6bd";
+  for(let i=0;i<26;i++){ const a=R()*Math.PI*2, d=Math.sqrt(R())*(Math.min(W,H)/2-8); ictx.beginPath(); ictx.arc(W/2+Math.cos(a)*d,H/2+Math.sin(a)*d,1.4+R()*1.2,0,Math.PI*2); ictx.fill(); }
+  // apparent shift of the nearby star: the Earth's sideways offset relative to the line to the star
+  const off=sEarth.position.x;              // -10..10
+  const k=realDist?0:5.2;                   // pixels per unit, wildly exaggerated
+  ictx.fillStyle="#fff1c4"; ictx.beginPath(); ictx.arc(W/2-off*k,H/2,5,0,Math.PI*2); ictx.fill();
+  ictx.strokeStyle="rgba(201,162,39,.6)"; ictx.lineWidth=1; ictx.setLineDash([3,3]); ictx.beginPath(); ictx.moveTo(W/2-10*k,H/2+12); ictx.lineTo(W/2+10*k,H/2+12); ictx.stroke(); ictx.setLineDash([]);
+  insetR.textContent=realDist?"Real shift: less than 1/1,000 of the full Moon's width. You can't see it.":"The nearby star (yellow) slides back and forth. The shift is greatly exaggerated.";
+}
+
+/* =================== Scenes and controls =================== */
+const ctl=document.getElementById("ctl"), ctlT=document.getElementById("ctlT"), hint=document.getElementById("hint"), clock=document.getElementById("clock");
+let current="moon", playing=false, last=0;
+const groups={moon:moonG,jupiter:jupG,venus:venG,stars:starG};
+function btn(label,on,fn,pressed){ const b=document.createElement("button"); b.type="button"; b.textContent=label; if(pressed!=null) b.setAttribute("aria-pressed",pressed?"true":"false"); b.addEventListener("click",fn); return b; }
+function setPressed(row,b){ row.querySelectorAll("button[aria-pressed]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false")); }
+function playBtn(){
+  const b=btn(playing?"Pause":"Play",null,()=>{ playing=!playing; b.textContent=playing?"Pause":"Play"; });
+  return b;
+}
+function buildControls(){
+  ctl.innerHTML=""; playing=false;
+  if(current==="moon"){
+    ctlT.textContent="Controls: the Moon";
+    const r1=el("div",null,"row");
+    const g=btn("Galileo's Moon",null,()=>{ aristotle=false; moonRough.visible=true; moonSmooth.visible=false; setPressed(r1,g); },!aristotle);
+    const a=btn("Aristotle's perfect Moon",null,()=>{ aristotle=true; moonRough.visible=false; moonSmooth.visible=true; setPressed(r1,a); select("moonOld"); },aristotle);
+    r1.append(g,a); ctl.appendChild(r1);
+    const lab=el("label"); lab.appendChild(el("span","Sunlight")); const rg=document.createElement("input"); rg.type="range"; rg.min=25; rg.max=165; rg.value=sunAngle; rg.setAttribute("aria-label","Sunlight angle: from full Moon to thin crescent");
+    rg.addEventListener("input",()=>{ sunAngle=+rg.value; placeMoonSun(); }); lab.appendChild(rg); ctl.appendChild(lab);
+    ctl.appendChild(el("p","Left: nearly full. Middle: half. Right: thin crescent.","small"));
+    const lab2=el("label"); const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=eshine; cb.addEventListener("change",()=>{ eshine=cb.checked; placeMoonSun(); }); lab2.append(cb,el("span","Earthshine (sunlight bouncing off the Earth)")); ctl.appendChild(lab2);
+  } else if(current==="jupiter"){
+    ctlT.textContent="Controls: Jupiter";
+    const r1=el("div",null,"row");
+    const e=btn("View from Earth, like Galileo",null,()=>{ setJView("earth"); setPressed(r1,e); },jView==="earth");
+    const u=btn("View from above",null,()=>{ setJView("above"); setPressed(r1,u); },jView==="above");
+    r1.append(e,u); ctl.appendChild(r1);
+    const r2=el("div",null,"row");
+    r2.append(btn("Next night",null,()=>{ jDay=Math.round(jDay)+1; placeMoons(); showClock(); }), playBtn());
+    ctl.appendChild(r2);
+    ctl.appendChild(el("p","From Earth, the moons' orbits are seen edge-on, so the moons seem to slide back and forth in a line. Galileo drew east on the left, as you see here.","small"));
+  } else if(current==="venus"){
+    ctlT.textContent="Controls: Venus";
+    const r1=el("div",null,"row");
+    const mk=(id,label,key)=>{ const b=btn(label,null,()=>{ vModel=id; placeVenus(); setPressed(r1,b); select(key); },vModel===id); return b; };
+    r1.append(mk("ptolemy","Ptolemy","venPtol"),mk("copernicus","Copernicus","venCop"),mk("tycho","Tycho","venTycho"));
+    ctl.appendChild(r1);
+    const r2=el("div",null,"row"); r2.append(playBtn(),btn("Jump ahead 40 days",null,()=>{ vDay+=40; placeVenus(); showClock(); })); ctl.appendChild(r2);
+    ctl.appendChild(el("p","Watch the top-right box as Venus moves. In which systems can Venus ever look nearly full?","small"));
+  } else {
+    ctlT.textContent="Controls: the stars";
+    const r2=el("div",null,"row"); r2.append(playBtn(),btn("Jump ahead 3 months",null,()=>{ sDay+=YEAR/4; placeStars(); showClock(); })); ctl.appendChild(r2);
+    const lab=el("label"); const cb=document.createElement("input"); cb.type="checkbox"; cb.checked=realDist; cb.addEventListener("change",()=>{ realDist=cb.checked; placeStars(); if(realDist) select("starTiny"); }); lab.append(cb,el("span","Real distances")); ctl.appendChild(lab);
+    ctl.appendChild(el("p","The star in this model is thousands of times too close, so you can see the idea.","small"));
+  }
+  if(!prefersReduced && current!=="moon"){ playing=true; const pb=[...ctl.querySelectorAll("button")].find(b=>b.textContent==="Play"); if(pb) pb.textContent="Pause"; }
+}
+function showClock(){
+  if(current==="jupiter") clock.textContent="Night "+(Math.floor(jDay)+1);
+  else if(current==="venus") clock.textContent="Day "+Math.floor(vDay);
+  else if(current==="stars"){ const m=["January","February","March","April","May","June","July","August","September","October","November","December"]; clock.textContent=m[Math.floor(((sDay%YEAR)+YEAR)%YEAR/YEAR*12)%12]; }
+  else clock.textContent="";
+}
+function setJView(v){
+  jView=v;
+  stage.classList.toggle("scope",v==="earth");
+  MOONS.forEach(m=>m.orbit.visible=v==="above");
+  MOONS.forEach(m=>m.mesh.scale.setScalar(v==="earth"?2.4:1));
+  if(v==="earth"){
+    camera.fov=26; camera.updateProjectionMatrix();
+    controls.minDistance=700; controls.maxDistance=700;
+    camera.position.set(0,1.6,700); controls.target.set(0,0,0);
+    controls.enableRotate=false; controls.enableZoom=false;
+  } else {
+    camera.fov=40; camera.updateProjectionMatrix();
+    controls.minDistance=40; controls.maxDistance=600;
+    camera.position.set(0,210,150); controls.target.set(0,0,0);
+    controls.enableRotate=true; controls.enableZoom=true;
+  }
+  controls.update();
+}
+function setScene(s){
+  current=s;
+  Object.entries(groups).forEach(([k,g])=>g.visible=k===s);
+  document.querySelectorAll(".scenes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.scene===s?"true":"false"));
+  stage.classList.remove("scope");
+  controls.enableRotate=true; controls.enableZoom=true; controls.enablePan=false;
+  inset.hidden=!(s==="venus"||s==="stars");
+  hint.textContent=HINTS[s];
+  if(s==="moon"){ camera.fov=34; camera.updateProjectionMatrix(); controls.minDistance=18; controls.maxDistance=90; camera.position.set(0,0,46); controls.target.set(0,0,0); }
+  else if(s==="jupiter"){ setJView(jView); }
+  else if(s==="venus"){ insetT.textContent="Venus through the telescope"; camera.fov=40; camera.updateProjectionMatrix(); controls.minDistance=12; controls.maxDistance=110; camera.position.set(0,44,22); controls.target.set(0,0,0); placeVenus(); }
+  else { insetT.textContent="The nearby star through the telescope"; camera.fov=40; camera.updateProjectionMatrix(); controls.minDistance=12; controls.maxDistance=200; camera.position.set(20,80,24); controls.target.set(0,0,-25); placeStars(); }
+  controls.update();
+  buildControls(); showClock();
+  api.scene=s;
+}
+document.querySelectorAll(".scenes button").forEach(b=>b.addEventListener("click",()=>{ select(null); setScene(b.dataset.scene); }));
+
+/* ---------------- Picking ---------------- */
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+function pick(ev){
+  const r=renderer.domElement.getBoundingClientRect();
+  ndc.set(((ev.clientX-r.left)/r.width)*2-1, -((ev.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc,camera);
+  const hits=ray.intersectObjects(pickables.filter(o=>{ let p=o; while(p){ if(!p.visible) return false; p=p.parent; } return true; }),false);
+  if(!hits.length) return null;
+  const k=hits[0].object.userData.key;
+  if(k==="venCop") return vModel==="ptolemy"?"venPtol":vModel==="tycho"?"venTycho":"venCop";
+  if(k==="venPtol") return {ptolemy:"venPtol",copernicus:"venCop",tycho:"venTycho"}[vModel];
+  return k;
+}
+let down=null;
+renderer.domElement.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY};});
+renderer.domElement.addEventListener("pointerup",e=>{ if(!down) return; const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y); down=null; if(mv>6) return; const k=pick(e); if(k) select(k); });
+renderer.domElement.addEventListener("pointermove",e=>{ if(e.pointerType!=="mouse") return; renderer.domElement.style.cursor=pick(e)?"pointer":"grab"; });
+
+/* ---------------- Resize + loop ---------------- */
+function resize(){ const w=stage.clientWidth, h=stage.clientHeight; if(!w||!h) return; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage); resize();
+function loop(now){
+  const dt=Math.min((now-(last||now))/1000,0.1); last=now;
+  if(playing){
+    if(current==="jupiter"){ jDay+=dt*0.55; placeMoons(); showClock(); }
+    else if(current==="venus"){ vDay+=dt*45; placeVenus(); showClock(); }
+    else if(current==="stars"){ sDay+=dt*50; placeStars(); showClock(); }
+  }
+  if(current==="jupiter") jupiter.rotation.y+=dt*0.4;
+  controls.update();
+  renderer.render(scene,camera);
+  requestAnimationFrame(loop);
+}
+api={scene:"moon",setScene,onTopic(k){
+  if(k==="moonOld"&&!aristotle){ aristotle=true; moonRough.visible=false; moonSmooth.visible=true; buildControls(); }
+  if((k==="moonMtn"||k==="moonEdge")&&aristotle){ aristotle=false; moonRough.visible=true; moonSmooth.visible=false; buildControls(); }
+  if(k==="moonEdge"){ sunAngle=92; placeMoonSun(); buildControls(); }
+  if(k==="moonShine"){ eshine=true; sunAngle=150; placeMoonSun(); buildControls(); }
+  if(k==="venPtol"||k==="venCop"||k==="venTycho"){ const m={venPtol:"ptolemy",venCop:"copernicus",venTycho:"tycho"}[k]; if(vModel!==m){ vModel=m; placeVenus(); buildControls(); } }
+  if(k==="jup1610"&&jView!=="earth"){ setJView("earth"); buildControls(); }
+  if(k==="starTiny"&&!realDist){ realDist=true; placeStars(); buildControls(); }
+}};
+setScene("moon");
+requestAnimationFrame(loop);
+report();
+window.__sky={setScene,select,api,camera,controls,seen};
+}
+})();
+</script>
+</body>
+</html>
