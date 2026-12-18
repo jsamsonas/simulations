@@ -423,7 +423,9 @@ function flagTexture(){
 }
 const flagGeo=new THREE.PlaneGeometry(FLAG_W,FLAG_H,24,12); flagGeo.translate(FLAG_W/2+1,0,0);
 const flag=new THREE.Mesh(flagGeo,new THREE.MeshStandardMaterial({map:flagTexture(),side:THREE.DoubleSide,roughness:0.9}));
-flag.position.set(0,FLAG_TOP-FLAG_H/2,0); flag.rotation.y=-0.5; tag(flag,"flag"); scene.add(flag);
+// The flag flies broadside to Francis Scott Key's ship (southeast of the fort), so he sees its full face.
+const FLAG_TURN=Math.atan2(1650,1550);   // the ship sits at x 1650, z 1550 (KEYSHIP below)
+flag.position.set(0,FLAG_TOP-FLAG_H/2,0); flag.rotation.y=FLAG_TURN; tag(flag,"flag"); scene.add(flag);
 const flagBase=flagGeo.attributes.position.array.slice();
 function waveFlag(t){
   const p=flagGeo.attributes.position.array;
@@ -702,7 +704,7 @@ const ANCHORS={
   star:[Math.cos(T1)*R_TIP*0.9,WALL_H+4,Math.sin(T1)*R_TIP*0.9], walls:[Math.cos(0.95)*100,WALL_H+2,Math.sin(0.95)*100], ravelin:[0,13,-190],
   magazine:[44,19,48], barracks:[-40,20,6],
   fleet:[740,70,610], bombard:[380,330,380], battery:[Math.cos(0.85)*236,9,Math.sin(0.85)*236], losses:[0,WALL_H+6,R_TIP*0.72],
-  flag:[24,FLAG_TOP-6,-10], key:[KEYSHIP[0],55,KEYSHIP[1]],
+  flag:[24*Math.cos(FLAG_TURN),FLAG_TOP-6,-24*Math.sin(FLAG_TURN)], key:[KEYSHIP[0],55,KEYSHIP[1]],
   report:[0,20,-46], today:[-8,40,0]
 };
 const pinsEl=document.getElementById("pins"), pins={};
