@@ -49,7 +49,7 @@ function mount(el, ctx){
   <div class="shead">
     <div class="eyebrow">The War of 1812 Lab · Station ${ctx.number} · 3D model</div>
     <h1>Fort McHenry in 3D</h1>
-    <p class="lede">In September 1814, the British navy bombarded Fort McHenry in Baltimore harbor for 25 hours. Turn the model, zoom in, and open the parts in the list. Then stand on the bastion facing the British fleet.</p>
+    <p class="lede">In September 1814, the British navy bombarded Fort McHenry in Baltimore harbor for 25 hours. Turn the model, zoom in, and open the parts in the list. Then stand on the bastion facing the British fleet. Finally, watch the night bombardment from Francis Scott Key's ship, and wait for the dawn.</p>
     <p class="minidq">Lab question: <b>Who won the War of 1812? Who lost?</b> This station shows a battle the United States <b>didn't lose</b>, and why it mattered so much to Americans.</p>
   </div>
 

@@ -47,6 +47,11 @@ button{font:inherit;color:inherit}
 .hint{position:absolute;top:14px;left:16px;right:16px;max-width:30em;font-size:.85rem;
   color:var(--ink-soft);pointer-events:none;margin:0}
 .stage.eye .hint{color:#1B2A4A}
+.stage.night{background:#0b1220}
+.stage.night .hint,.stage.eye.night .hint{color:#c8d3e6}
+.caption button + button{margin-left:6px}
+.caption button.alt{background:var(--gold);color:#1B2A4A}
+.stage.key .caption{top:auto;bottom:14px}
 .caption{position:absolute;top:14px;right:16px;width:min(360px,calc(100% - 32px));background:var(--panel);
   border-left:4px solid var(--gold);box-shadow:var(--card-shadow);padding:10px 14px;font-size:.95rem;border-radius:2px}
 .caption[hidden]{display:none}
@@ -132,7 +137,7 @@ button{font:inherit;color:inherit}
   <main class="stage" id="stage" aria-label="3D model of Fort McHenry in Baltimore harbor during the British bombardment of September 1814">
     <p class="hint" id="hint">Drag to turn the model. Scroll or pinch to zoom. Tap any part to learn about it.</p>
     <div class="pins" id="pins"></div>
-    <div class="caption" id="caption" hidden aria-live="polite"><span class="n" id="capN"></span><span id="capT"></span><br><button type="button" id="capBack">Back to the bird's-eye view</button></div>
+    <div class="caption" id="caption" hidden aria-live="polite"><span class="n" id="capN"></span><span id="capT"></span><br><button type="button" id="capDawn" class="alt" hidden>See the dawn</button><button type="button" id="capBack">Back to the bird's-eye view</button></div>
     <section class="card" id="card" hidden aria-live="polite">
       <button class="close" id="closeCard" type="button">Close</button>
       <div id="cardBody"></div>
@@ -148,13 +153,15 @@ button{font:inherit;color:inherit}
     <h3>Look around</h3>
     <div class="run">
       <button type="button" id="vEye" aria-pressed="false">Stand on the south bastion</button>
+      <button type="button" id="vKey" aria-pressed="false">Francis Scott Key's view, at night</button>
       <button type="button" id="vOver" aria-pressed="true">Bird's-eye view</button>
-      <p class="small">On the bastion, you see what a defender saw at eye level. Drag to look around.</p>
+      <p class="small">On the bastion, you see what a defender saw at eye level. From Key's ship, you watch the bombardment the way he did, then wait for dawn. Drag to look around.</p>
     </div>
 
     <h3>Show</h3>
     <div class="toggles">
-      <label><input type="checkbox" id="tBomb"> Show the bombardment</label>
+      <label><input type="checkbox" id="tNight"> Night, September 13–14, 1814</label>
+      <label id="tBombRow"><input type="checkbox" id="tBomb"> Show the paths of the bombs and rockets</label>
       <label><input type="checkbox" id="tPins" checked> Show markers</label>
     </div>
     <button class="reset" id="reset" type="button">Reset view</button>
@@ -213,7 +220,7 @@ const INFO = {
     "The bombardment began early on September 13, 1814, and lasted about 25 hours, through a night of pouring rain. Armistead guessed the British fired 1,500 to 1,800 bombs. About 400 landed inside the fort's works.",
     "A bomb had a burning fuse. If the fuse was cut too short, the bomb exploded in the air before it landed. The rocket ship Erebus also fired Congreve rockets, which left trails of fire across the sky."],
     quote:{text:"And the rockets' red glare, the bombs bursting in air, / Gave proof through the night that our flag was still there.",cite:"Francis Scott Key, 1814"},
-    after:"Turn on “Show the bombardment” in the side panel to see the paths of the bombs and rockets."},
+    after:"Turn on “Night” in the side panel to watch the bombardment, or “Show the paths of the bombs and rockets” to see where they flew."},
   battery:{group:"battle",title:"The water battery",body:[
     "Down by the shore, below the fort, rows of big naval cannons called the water battery faced the harbor. Their solid iron balls could fly close to a mile and a half.",
     "That's a long way, but not two miles. All night, the British ships stayed just out of reach. The fort couldn't sink them, and their bombs couldn't make the fort give up."],
@@ -226,13 +233,13 @@ const INFO = {
   flag:{group:"flag",title:"The Star-Spangled Banner",body:[
     "Armistead had asked for a flag “so large that the British will have no difficulty in seeing it from a distance.” Mary Pickersgill, a Baltimore flag maker, sewed it with her helpers in 1813.",
     "It is 30 feet tall and 42 feet long, with 15 stars and 15 stripes: one for each state at the time. Find the soldier standing near the flagpole and compare."],
-    after:"During the rainy night, a smaller storm flag flew. The giant flag was raised on the morning of September 14, as the British stopped firing.",
+    after:"Many historians believe a smaller storm flag, 17 by 25 feet, flew during the rainy night. The giant flag was raised on the morning of September 14, as the British stopped firing. Turn on “Night” to see the storm flag.",
     fact:"Its stars were arranged in offset rows, as in this model."},
   key:{group:"flag",title:"Francis Scott Key",body:[
     "Francis Scott Key was a Baltimore lawyer who had sailed out to the British fleet to win the release of a prisoner, Dr. William Beanes. The British agreed, but they wouldn't let the Americans go until the attack was over. Key watched the bombardment from a ship about eight miles away.",
     "At dawn he saw the huge flag still flying over the fort. He wrote a poem about it, which was soon set to music. In 1931, Congress made “The Star-Spangled Banner” the national anthem."],
     quote:{text:"O say can you see, by the dawn's early light, / What so proudly we hailed at the twilight's last gleaming…",cite:"Francis Scott Key, 1814"},
-    after:"Key's ship is far away in this model, but not eight miles away."},
+    after:"Try “Francis Scott Key's view, at night” in the side panel to watch the bombardment from his ship, then wait for the dawn. His ship is far away in this model, but not eight miles away."},
 
   report:{group:"know",title:"The commander's report",body:[
     "Ten days after the battle, Major Armistead wrote a report for Secretary of War James Monroe. It's one of the best sources we have.",
@@ -295,7 +302,7 @@ controls.minDistance=30; controls.maxDistance=4500;
 controls.maxPolarAngle=Math.PI*0.47;
 controls.update();
 
-scene.add(new THREE.HemisphereLight(0xfff4e0,0x4a3f2a,0.8));
+const hemi=new THREE.HemisphereLight(0xfff4e0,0x4a3f2a,0.8); scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,0.75); sun.position.set(-260,420,320); scene.add(sun);
 const fillLight=new THREE.DirectionalLight(0xffffff,0.25); fillLight.position.set(300,120,-260); scene.add(fillLight);
 
@@ -323,7 +330,7 @@ function slab(pts, holes, y0, h, mats, key){
   g.rotateX(-Math.PI/2); g.translate(0,y0,0);
   const m=new THREE.Mesh(g,mats); if(key) tag(m,key); scene.add(m); return m;
 }
-const water=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),mat(COL.water,{roughness:0.5}));
+const water=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),mat(COL.water,{roughness:0.85}));
 water.rotation.x=-Math.PI/2; water.position.set(600,WL,600); water.userData.region=true; pickables.push(water); scene.add(water);
 const LAND=[[-1400,-520],[-260,-470],[60,-420],[250,-300],[330,-80],[320,120],[230,280],[60,330],[-160,300],[-420,380],[-1400,520]];
 const landMesh=slab(LAND,null,WL,-WL,[mat(0x7d8f55,{roughness:1}),mat(0x6b5b45,{roughness:1})]);
@@ -500,6 +507,194 @@ FLEET.forEach(([x,z],i)=>{
 });
 for(let j=0;j<3;j++){ const tx=-60+R2()*160, tz=-40+R2()*170; arc([EREBUS[0],30,EREBUS[1]],[tx,8,tz],180+R2()*60,rocketMat,false); }
 
+/* ---------------- Night: the bombardment as Francis Scott Key saw it ----------------
+   Three lighting moods (day, night, dawn) blend smoothly. At night the bombardment plays as
+   live effects: bomb ships flash, bombs arc in on burning fuses and some burst in the air,
+   Congreve rockets streak across with red trails, and the fort's shots fall short in the water.
+   A smaller storm flag flies through the rainy night; at dawn the great garrison flag goes up. */
+const MOODS={
+  day:  {hemiSky:0xfff4e0,hemiGround:0x4a3f2a,hemi:0.80,sunCol:0xffffff,sun:0.75,sunPos:[-260,420,320],fill:0.25,skyTop:0x8aa6c4,skyLow:0xdfe6ea,sky:0,fog:0x0b1320,fogNear:20000,fogFar:30000},
+  night:{hemiSky:0x5d73a0,hemiGround:0x07090c,hemi:0.17,sunCol:0x8da3cc,sun:0.10,sunPos:[-260,420,320],fill:0.03,skyTop:0x02040a,skyLow:0x121c2e,sky:1,fog:0x0d1524,fogNear:900,fogFar:6500},
+  dawn: {hemiSky:0xffd7b5,hemiGround:0x3a3226,hemi:0.55,sunCol:0xffc596,sun:0.60,sunPos:[1400,160,-300],fill:0.14,skyTop:0x3f5884,skyLow:0xf1b487,sky:1,fog:0xc9a48c,fogNear:1600,fogFar:9000}
+};
+const sky=new THREE.Mesh(new THREE.SphereGeometry(7000,32,16),new THREE.ShaderMaterial({
+  side:THREE.BackSide,depthWrite:false,transparent:true,
+  uniforms:{top:{value:new THREE.Color()},low:{value:new THREE.Color()},alpha:{value:0},flash:{value:0}},
+  vertexShader:"varying float h; void main(){ h=normalize(position).y; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+  fragmentShader:"uniform vec3 top; uniform vec3 low; uniform float alpha; uniform float flash; varying float h; void main(){ vec3 c=mix(low,top,clamp(h*2.2,0.0,1.0)); c+=vec3(1.0,0.62,0.3)*flash*(1.0-clamp(h*1.5,0.0,1.0))*0.35; gl_FragColor=vec4(c,alpha); }"
+}));
+sky.raycast=()=>{}; sky.renderOrder=-1; scene.add(sky);
+scene.fog=new THREE.Fog(0x0b1320,20000,30000);
+const mood={}, moodFrom={}, keysC=["hemiSky","hemiGround","sunCol","skyTop","skyLow","fog"], keysN=["hemi","sun","fill","sky","fogNear","fogFar"];
+function setMoodNow(m){ keysC.forEach(k=>mood[k]=new THREE.Color(MOODS[m][k])); keysN.forEach(k=>mood[k]=MOODS[m][k]); mood.sunPos=new THREE.Vector3(...MOODS[m].sunPos); }
+setMoodNow("day");
+let moodName="day", moodTween=null, skyFlash=0;
+function goMood(m,dur){
+  moodName=m;
+  keysC.forEach(k=>moodFrom[k]=mood[k].clone()); keysN.forEach(k=>moodFrom[k]=mood[k]); moodFrom.sunPos=mood.sunPos.clone();
+  moodTween={t0:performance.now(),dur:prefersReduced?1:dur,to:m};
+}
+function applyMood(){
+  hemi.color.copy(mood.hemiSky); hemi.groundColor.copy(mood.hemiGround);
+  hemi.intensity=mood.hemi+skyFlash*0.55;
+  sun.color.copy(mood.sunCol); sun.intensity=mood.sun; sun.position.copy(mood.sunPos);
+  fillLight.intensity=mood.fill;
+  sky.material.uniforms.top.value.copy(mood.skyTop); sky.material.uniforms.low.value.copy(mood.skyLow);
+  sky.material.uniforms.alpha.value=mood.sky; sky.material.uniforms.flash.value=skyFlash; sky.visible=mood.sky>0.01;
+  scene.fog.color.copy(mood.fog); scene.fog.near=mood.fogNear; scene.fog.far=mood.fogFar;
+}
+function tickMood(now){
+  if(moodTween){
+    const u=Math.min((now-moodTween.t0)/moodTween.dur,1), e=u*u*(3-2*u), to=MOODS[moodTween.to];
+    keysC.forEach(k=>mood[k].copy(moodFrom[k]).lerp(new THREE.Color(to[k]),e));
+    keysN.forEach(k=>mood[k]=moodFrom[k]+(to[k]-moodFrom[k])*e);
+    mood.sunPos.copy(moodFrom.sunPos).lerp(new THREE.Vector3(...to.sunPos),e);
+    if(u>=1) moodTween=null;
+  }
+  applyMood();
+}
+
+/* the flags: a 17-by-25-foot storm flag at night, the 30-by-42-foot garrison flag by day */
+const STORM_S=[25/FLAG_W,17/FLAG_H], FLAG_Y=FLAG_TOP-FLAG_H/2;
+let hoist=null;
+function stormFlag(){ hoist=null; flag.scale.set(STORM_S[0],STORM_S[1],1); flag.position.y=FLAG_TOP-17/2; }
+function garrisonFlag(animate){
+  flag.scale.set(1,1,1);
+  if(animate && !prefersReduced){ hoist={t0:performance.now(),dur:6000}; flag.position.y=FLAG_H/2+4; }
+  else { hoist=null; flag.position.y=FLAG_Y; }
+}
+function tickHoist(now){ if(!hoist) return; const u=Math.min((now-hoist.t0)/hoist.dur,1); flag.position.y=FLAG_H/2+4+(FLAG_Y-FLAG_H/2-4)*(1-Math.pow(1-u,2)); if(u>=1) hoist=null; }
+
+/* glowing sprites for fuses, flashes, and bursts */
+const glowTex=(function(){
+  const c=document.createElement("canvas"); c.width=c.height=64; const x=c.getContext("2d");
+  const g=x.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0,"rgba(255,255,255,1)"); g.addColorStop(0.25,"rgba(255,255,255,0.75)"); g.addColorStop(0.6,"rgba(255,255,255,0.18)"); g.addColorStop(1,"rgba(255,255,255,0)");
+  x.fillStyle=g; x.fillRect(0,0,64,64); return new THREE.CanvasTexture(c);
+})();
+const FX=new THREE.Group(); FX.visible=false; scene.add(FX);
+function glow(color,size){
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));
+  s.scale.set(size,size,1); s.raycast=()=>{}; FX.add(s); return s;
+}
+function drop(obj){ FX.remove(obj); if(obj.material){ obj.material.dispose(); } if(obj.geometry) obj.geometry.dispose(); }
+const lights=[0,1,2,3].map(()=>{ const l=new THREE.PointLight(0xffb060,0,2200,1.8); scene.add(l); return l; });
+let lightI=0;
+function lightFlash(pos,color,power){ power*=0.55; const l=lights[lightI++%lights.length]; l.color.setHex(color); l.position.copy(pos); l.userData.p=power; l.intensity=power; }
+
+const shots=[], pops=[], RN=rng(5);
+const SHIPS=FLEET.map(([x,z])=>new THREE.Vector3(x,22,z)), EREB=new THREE.Vector3(EREBUS[0],34,EREBUS[1]);
+function pop(pos,color,size,life,grow,power){   // a short-lived flash
+  const s=glow(color,size*0.3); s.position.copy(pos);
+  pops.push({s,t0:performance.now(),life,size,grow});
+  if(power) lightFlash(pos,color,power);
+}
+function sparks(pos,color,n,speed){
+  for(let i=0;i<n;i++){
+    const s=glow(color,7); s.position.copy(pos);
+    const d=new THREE.Vector3(RN()-0.5,RN()-0.35,RN()-0.5).normalize().multiplyScalar(speed*(0.6+RN()*0.6));
+    pops.push({s,t0:performance.now(),life:900+RN()*500,size:7,grow:false,vel:d});
+  }
+}
+function curveFrom(a,b,apex){ const m=a.clone().add(b).multiplyScalar(0.5); m.y=apex; return new THREE.QuadraticBezierCurve3(a.clone(),m,b); }
+function fireBomb(now){
+  const from=SHIPS[Math.floor(RN()*SHIPS.length)];
+  const ang=RN()*Math.PI*2, r=20+RN()*150, to=new THREE.Vector3(Math.cos(ang)*r,3,Math.sin(ang)*r);
+  const curve=curveFrom(from,to,430+RN()*200), air=RN()<0.45;
+  pop(from.clone().add(new THREE.Vector3(0,10,0)),0xffb35c,110,350,false,2.2);       // the mortar's flash
+  shots.push({kind:"bomb",curve,t0:now,dur:5200+RN()*1800,end:air?0.80+RN()*0.12:1,head:glow(0xffa040,16),air});
+}
+function fireRocket(now){
+  const ang=RN()*Math.PI*2, r=RN()*190, to=new THREE.Vector3(Math.cos(ang)*r,4,Math.sin(ang)*r);
+  const curve=curveFrom(EREB,to,140+RN()*140);
+  const n=34, geo=new THREE.BufferGeometry(), pos=new Float32Array(n*3), col=new Float32Array(n*3);
+  for(let i=0;i<n;i++){ EREB.toArray(pos,i*3); const f=1-i/n; col[i*3]=1*f; col[i*3+1]=0.28*f*f; col[i*3+2]=0.08*f*f; }
+  geo.setAttribute("position",new THREE.BufferAttribute(pos,3)); geo.setAttribute("color",new THREE.BufferAttribute(col,3));
+  const trail=new THREE.Line(geo,new THREE.LineBasicMaterial({vertexColors:true,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false}));
+  trail.raycast=()=>{}; trail.frustumCulled=false; FX.add(trail);
+  pop(EREB.clone(),0xff5a2a,70,300,false,1.4);
+  shots.push({kind:"rocket",curve,t0:now,dur:2200+RN()*900,end:1,head:glow(0xff4a1a,26),trail,wob:RN()*10});
+}
+function fireBack(now){   // the fort fires back, and the shot falls short of the British ships
+  const a=0.15+RN()*1.4, from=new THREE.Vector3(Math.cos(a)*236,8,Math.sin(a)*236);
+  const ship=SHIPS[Math.floor(RN()*SHIPS.length)], to=from.clone().lerp(ship,0.55+RN()*0.15); to.y=WL;
+  pop(from.clone(),0xffc070,60,260,false,1.2);
+  shots.push({kind:"ball",curve:curveFrom(from,to,120+RN()*60),t0:now,dur:2600,end:1,head:glow(0x9a7a5a,5)});
+}
+const pf=new THREE.Vector3();
+let nextBomb=0,nextRocket=0,nextBack=0,lastNow=0;
+function tickFX(now){
+  const dt=Math.min(now-lastNow,100); lastNow=now;
+  lights.forEach(l=>{ if(l.intensity>0) l.intensity=Math.max(0,l.intensity-dt*0.0045*(l.userData.p||1)); });
+  skyFlash=Math.max(0,skyFlash-dt*0.0016);
+  const firing=FX.visible && moodName==="night";
+  if(firing){
+    if(now>nextBomb){ fireBomb(now); nextBomb=now+700+RN()*1100; }
+    if(now>nextRocket){ fireRocket(now); nextRocket=now+1800+RN()*2600; }
+    if(now>nextBack){ fireBack(now); nextBack=now+2600+RN()*3000; }
+  }
+  for(let i=shots.length-1;i>=0;i--){
+    const s=shots[i], u=(now-s.t0)/s.dur;
+    if(u>=s.end){
+      s.curve.getPoint(s.end,pf);
+      if(s.kind==="bomb"){
+        if(s.air){ pop(pf.clone(),0xffcf7a,230,1300,true,3.4); sparks(pf,0xffb050,14,0.12); skyFlash=Math.min(1,skyFlash+0.8); }
+        else { pop(pf.clone().setY(8),0xffa040,150,700,true,2.6); skyFlash=Math.min(1,skyFlash+0.35); }
+      } else if(s.kind==="rocket"){ pop(pf.clone().setY(8),0xff5a20,120,600,true,2.0); sparks(pf,0xff7030,8,0.08); }
+      else { pop(pf.clone(),0xbfd3e0,40,700,true,0); }   // a splash, well short of the ships
+      drop(s.head); if(s.trail) drop(s.trail); shots.splice(i,1); continue;
+    }
+    s.curve.getPoint(Math.max(0,u),pf);
+    if(s.kind==="rocket"){   // Congreve rockets wobbled in flight
+      pf.x+=Math.sin(now*0.02+s.wob)*3; pf.y+=Math.sin(now*0.017+s.wob)*2;
+      const p=s.trail.geometry.attributes.position; p.array.copyWithin(3,0,p.array.length-3); pf.toArray(p.array,0); p.needsUpdate=true;
+      lightFlash(pf,0xff4a1a,0.9);
+    }
+    s.head.position.copy(pf);
+    if(s.kind==="bomb") s.head.material.opacity=0.65+Math.random()*0.35;   // the fuse sputters
+  }
+  for(let i=pops.length-1;i>=0;i--){
+    const p=pops[i], u=(now-p.t0)/p.life;
+    if(u>=1){ drop(p.s); pops.splice(i,1); continue; }
+    if(p.vel){ p.s.position.addScaledVector(p.vel,dt); p.vel.y-=dt*0.00012; }
+    const k=p.grow?(0.3+0.7*Math.min(1,u*3)):1;
+    p.s.scale.setScalar(p.size*k); p.s.material.opacity=(1-u)*(1-u);
+  }
+}
+function clearFX(){ shots.splice(0).forEach(s=>{ drop(s.head); if(s.trail) drop(s.trail); }); pops.splice(0).forEach(p=>drop(p.s)); lights.forEach(l=>l.intensity=0); skyFlash=0; }
+
+/* rain, falling around whoever is watching */
+const RAIN_N=1400, rainGeo=new THREE.BufferGeometry(), rainPos=new Float32Array(RAIN_N*6), RR=rng(3);
+for(let i=0;i<RAIN_N;i++){ const x=(RR()-0.5)*700, y=RR()*360, z=(RR()-0.5)*700; rainPos.set([x,y,z,x+3,y+16,z+2],i*6); }
+rainGeo.setAttribute("position",new THREE.BufferAttribute(rainPos,3));
+const rain=new THREE.LineSegments(rainGeo,new THREE.LineBasicMaterial({color:0x8ea4bb,transparent:true,opacity:0.28,depthWrite:false}));
+rain.raycast=()=>{}; rain.frustumCulled=false; rain.visible=false; scene.add(rain);
+function tickRain(dt){
+  if(!rain.visible) return;
+  rain.position.set(camera.position.x,camera.position.y-180,camera.position.z);
+  const a=rainPos;
+  for(let i=0;i<RAIN_N;i++){ const o=i*6; let y=a[o+1]-dt*0.42; if(y<0) y+=360; a[o+1]=y; a[o+4]=y+16; }
+  rainGeo.attributes.position.needsUpdate=true;
+}
+
+/* switching between day, night, and dawn */
+const tNight=document.getElementById("tNight");
+function setNight(on,opts){
+  opts=opts||{};
+  if(on){
+    goMood("night",opts.now?1:2600); stormFlag(); stage.classList.add("night");
+    bombard.visible=prefersReduced;          // no animation allowed: show the still paths instead
+    FX.visible=!prefersReduced; rain.visible=!prefersReduced;
+  } else {
+    goMood(opts.dawn?"dawn":"day",opts.dawn?6000:2000); stage.classList.remove("night");
+    FX.visible=false; rain.visible=false; clearFX(); bombard.visible=tBomb.checked;
+    garrisonFlag(!!opts.dawn);
+  }
+  tNight.checked=on;
+  document.getElementById("tBombRow").style.display=on?"none":"";
+}
+tNight.addEventListener("change",()=>setNight(tNight.checked));
+
 
 /* ---------------- Markers ---------------- */
 const T1=Math.PI/2+2*2*Math.PI/NB;   // the northwest bastion
@@ -562,7 +757,7 @@ function select(k,fly){
   if(!k){ card.hidden=true; return; }
   if(k!=="about"){ setGlow(k, BIG[k]?0.18:0.42); if(!seen.has(k)){ seen.add(k); markSeen(); report(); } }
   renderCard(k); card.hidden=false;
-  if((k==="bombard"||k==="fleet") && !tBomb.checked){ tBomb.checked=true; bombard.visible=true; }
+  if((k==="bombard"||k==="fleet") && !tBomb.checked && moodName!=="night"){ tBomb.checked=true; bombard.visible=true; }
   if(fly) userMoved=true;
   if(window.innerWidth<=860){ const r=stage.getBoundingClientRect(); if(r.bottom<80||r.top<-r.height*0.4) stage.scrollIntoView({behavior:prefersReduced?"auto":"smooth",block:"start"}); }
   const a=pins[k]?pins[k].v:null;
@@ -592,6 +787,7 @@ function lookAt(p){   // turn the head toward a point
   else tween={t0:performance.now(),dur:600,from:controls.target.clone(),to,camFrom:camera.position.clone(),camTo:EYE.clone()};
 }
 function enterEye(){
+  keyOff();
   eye=true; tween=null; userMoved=true;
   stage.classList.add("eye");
   camera.fov=FOV_EYE; camera.updateProjectionMatrix();
@@ -604,8 +800,10 @@ function enterEye(){
   capN.textContent="On the south bastion";
   capT.textContent="The British bomb ships are out there to the southeast. In real life they were about two miles away, even farther than here, and your cannons couldn't reach them. Turn around to find the flag.";
   capEl.hidden=false;
+  showStage();
 }
 function leaveEye(){
+  keyOff();
   if(eye){
     eye=false; stage.classList.remove("eye");
     camera.fov=FOV_MODEL; camera.updateProjectionMatrix();
@@ -620,6 +818,51 @@ function leaveEye(){
   if(prefersReduced){ camera.position.copy(HOME.pos); controls.target.copy(HOME.target); }
   else tween={t0:performance.now(),dur:900,from:controls.target.clone(),to:HOME.target.clone(),camFrom:camera.position.clone(),camTo:HOME.pos.clone()};
 }
+/* ---------------- Francis Scott Key's view ---------------- */
+const toFort=new THREE.Vector3(-KEYSHIP[0],0,-KEYSHIP[1]).normalize();
+const KEY_EYE=new THREE.Vector3(KEYSHIP[0],WL+22,KEYSHIP[1]).addScaledVector(toFort,48);
+const FOV_KEY=34;
+const vKey=document.getElementById("vKey"), capDawn=document.getElementById("capDawn");
+let keyView=false;
+const KEY_NIGHT="You're on Francis Scott Key's ship, behind the British fleet. (He was really about eight miles from the fort.) Watch for bombs bursting in air and the rockets' red glare. In the flashes, can you see whether the flag is still there?";
+const KEY_DAWN="By the dawn's early light, the British had stopped firing. At the fort, the small storm flag came down and the great garrison flag went up. Key could see that the flag was still there.";
+function keyOff(){
+  if(!keyView) return;
+  keyView=false; capDawn.hidden=true; vKey.setAttribute("aria-pressed","false"); stage.classList.remove("key");
+  pinsEl.classList.toggle("off",!tPins.checked);
+}
+function enterKey(){
+  if(moodName!=="night") setNight(true);
+  eye=true; keyView=true; tween=null; userMoved=true;
+  stage.classList.add("eye","key");
+  camera.fov=FOV_KEY; camera.updateProjectionMatrix();
+  camera.position.copy(KEY_EYE);
+  controls.target.copy(KEY_EYE).addScaledVector(new THREE.Vector3(0,70,0).sub(KEY_EYE).normalize(),0.6);
+  controls.minDistance=0.6; controls.maxDistance=0.6; controls.enableZoom=false; controls.enablePan=false;
+  controls.minPolarAngle=Math.PI*0.30; controls.maxPolarAngle=Math.PI*0.56; controls.rotateSpeed=-0.35;
+  controls.update();
+  pinsEl.classList.add("off");
+  vKey.setAttribute("aria-pressed","true"); vEye.setAttribute("aria-pressed","false"); vOver.setAttribute("aria-pressed","false");
+  hint.textContent="You're on Francis Scott Key's ship. Drag to look around.";
+  capN.textContent="The rainy night of September 13–14, 1814";
+  capT.textContent=KEY_NIGHT+(prefersReduced?" (This device is set to reduce motion, so the bombs and rockets are shown as still paths.)":"");
+  capDawn.textContent="See the dawn"; capDawn.hidden=false;
+  capEl.hidden=false;
+  showStage();
+}
+function showStage(){   // on phones the side panel sits below the model, so bring the model into view
+  if(window.innerWidth<=860) stage.scrollIntoView({behavior:prefersReduced?"auto":"smooth",block:"start"});
+}
+capDawn.addEventListener("click",()=>{
+  if(moodName==="night"){
+    setNight(false,{dawn:true});
+    capN.textContent="Morning, September 14, 1814"; capT.textContent=KEY_DAWN; capDawn.textContent="Watch the night again";
+  } else {
+    setNight(true);
+    capN.textContent="The rainy night of September 13–14, 1814"; capT.textContent=KEY_NIGHT; capDawn.textContent="See the dawn";
+  }
+});
+vKey.addEventListener("click",enterKey);
 vEye.addEventListener("click",enterEye);
 vOver.addEventListener("click",leaveEye);
 document.getElementById("capBack").addEventListener("click",leaveEye);
@@ -672,7 +915,10 @@ function updatePins(){
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const pv=new THREE.Vector3();
 function loop(now){
+  const dt=Math.min(now-(loop.last||now),100); loop.last=now;
+  tickMood(now); tickHoist(now);
   if(!prefersReduced){
+    tickFX(now); tickRain(dt);
     const t=now/1000; waveFlag(t);
     if(bombard.visible) arcs.forEach(a=>{ const u=((t*0.16+a.off)%1); a.curve.getPoint(u,pv); a.ball.position.copy(pv); });
   }
@@ -684,7 +930,7 @@ function loop(now){
 }
 requestAnimationFrame(loop);
 report();
-window.__fort={select,enterEye,leaveEye,controls,camera,seen,ANCHORS:pins};
+window.__fort={select,enterEye,leaveEye,enterKey,setNight,controls,camera,seen,ANCHORS:pins};
 }
 })();
 </script>
