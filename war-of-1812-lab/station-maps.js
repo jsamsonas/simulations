@@ -49,7 +49,7 @@ const BATTLES = [
 ];
 const YEARS = [
   {y:1811, cap:"<b>Before the war.</b> The Shawnee leader Tecumseh is building an alliance of Native nations to stop American settlers from taking more land. After the fight at Tippecanoe, Americans blame Britain for arming them."},
-  {y:1812, cap:"<b>June 1812: the United States declares war on Britain.</b> The plan is to invade Canada, which belongs to Britain. It goes badly: Detroit surrenders, and the invasion at Queenston Heights fails."},
+  {y:1812, cap:"<b>June 1812: the United States declares war on Britain.</b> Britain is already fighting a much bigger war in Europe against Napoleon's France, so it has few soldiers to spare for America. The U.S. plan is to invade Canada, which belongs to Britain. It goes badly: Detroit surrenders, and the invasion at Queenston Heights fails."},
   {y:1813, cap:"<b>1813.</b> Both sides trade wins around the Great Lakes. Perry wins on Lake Erie, and Tecumseh is killed at the Thames. In the South, war breaks out with the Red Stick Creeks."},
   {y:1814, cap:"<b>1814.</b> Britain defeats Napoleon in Europe and sends more soldiers. The British burn Washington, but they're stopped at Plattsburgh and Baltimore. On December 24, both sides sign the Treaty of Ghent."},
   {y:1815, cap:"<b>January 1815.</b> Jackson wins at New Orleans, two weeks after the peace treaty was signed. The news hadn't arrived yet. This is the whole war."}

@@ -14,7 +14,7 @@ const SIDES = [
     {id:"us1", g:"Stop Britain from taking sailors off American ships (impressment)", v:"no",
      why:"The Treaty of Ghent never mentions impressment (Document 4). Britain stopped taking sailors only because its long war with Napoleon ended in 1815 and its navy no longer needed so many men."},
     {id:"us2", g:"Stop Britain's rules that blocked American trade with Europe", v:"part",
-     why:"On June 16, 1812, Britain agreed to drop those rules (the Orders in Council), two days before Madison signed the declaration of war. News crossed the ocean so slowly that Americans didn't find out until August, and by then the war had begun. The war itself then crushed American trade (Data Lab)."},
+     why:"On June 16, 1812, Britain agreed to drop those rules, the orders in council Madison complained about (Document 1), two days before Madison signed the declaration of war. News crossed the ocean so slowly that Americans didn't find out until August, and by then the war had begun. The war itself then crushed American trade (Data Lab)."},
     {id:"us3", g:"Conquer Canada", v:"no",
      why:"Every American invasion of Canada failed, and the treaty gave back anything captured. The border didn't move at all (Map Room)."},
     {id:"us4", g:"End British help for Native nations fighting settlers in the West", v:"got",
@@ -28,9 +28,9 @@ const SIDES = [
     {id:"br2", g:"Keep the right to stop ships and take sailors", v:"got",
      why:"The treaty said nothing about impressment, so Britain gave up nothing on paper (Document 4)."},
     {id:"br3", g:"Make the United States give up land, and create a Native homeland between the U.S. and Canada", v:"no",
-     why:"British diplomats demanded both at the start of the peace talks, then dropped them. Britain's top general, the Duke of Wellington, advised that Britain had “no right, from the state of the war, to demand any concession of territory from America.”"},
+     why:"British diplomats demanded both at the start of the peace talks, then dropped them (see the note under Document 4). Britain's top general, the Duke of Wellington, advised that Britain had “no right, from the state of the war, to demand any concession of territory from America.”"},
     {id:"br4", g:"Defeat Napoleon in Europe, its biggest war", v:"got",
-     why:"Napoleon gave up his throne in April 1814 and was beaten for good at Waterloo in June 1815. For Britain, the war in America was always a sideshow."}
+     why:"Napoleon gave up his throne in April 1814 and was beaten for good at Waterloo in June 1815 (Map Room, 1812 and 1814). For Britain, the war in America was always a sideshow."}
   ]},
   {id:"ca", nm:"The Canadians", cls:"br", goals:[
     {id:"ca1", g:"Keep from being conquered by the United States", v:"got",
