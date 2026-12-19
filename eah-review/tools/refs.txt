@@ -1,0 +1,288 @@
+# Notes reference for every Blooket question.
+# Format: <first id>[-<last number>] <section> <heading in the Unit N Student Notes 26>
+# A ">" in a heading separates a main heading from the sub-heading under it.
+2A01-03 1 The Columbian Exchange
+2A04-06 1 The Impact of European Diseases (The Great Dying)
+2A07 1 The Introduction of Foreign Animals
+2A08 1 Agricultural Revolution
+2A09-10 1 The Spread of New Plants and Crops
+2A11 1 The Spread of New Plants and Crops > Cash Crops and Conquest
+2A12 1 The Spread of New Plants and Crops > The Pipeline to Slavery
+2A13 1 The Spread of New Plants and Crops
+2A14 1 The Global Seesaw
+2A15 2 Motivations for Settlement
+2A16 2 Territorial Claims
+2A17-20 2 Geography and Economy of New France
+2A21-25 2 Colonial Society and Native Dynamics
+2A26-27 2 Prominent French Explorers > Jacques Cartier
+2A28-29 2 Prominent French Explorers > Samuel de Champlain
+2A30 2 Prominent French Explorers > Robert de La Salle
+2B01-03 3 Motivations for English Settlement
+2B04-05 3 Regional Economies and Religion
+2B06 3 Regional Economies and Religion > Established Churches
+2B07 3 Regional Economies and Religion > Experiments in Toleration
+2B08 3 Social Structure and Native Dynamics > Social Mobility
+2B09 3 Social Structure and Native Dynamics > Representative Democracy
+2B10 3 Social Structure and Native Dynamics > Wars over Land
+2B11-12 4 The Mystery of Roanoke
+2B13-16 4 The Struggle and Success of Jamestown
+2B17-20 4 The Christian Foundations of Plymouth
+2B21-22 5 Motivations for Dutch Settlement
+2B23-24 5 Geography and Economy of New Netherland
+2B25-27 5 Society and Diversity in New Netherland
+2B28-29 5 Native American Relations and the English Conquest
+2B30 5 The Brief History of New Sweden
+3A01-03 1 Development of American English
+3A04 1 Status of Colonial Women
+3A05-06 1 Colonial Economy and Labor > The Coastal Cities
+3A07-08 1 Colonial Economy and Labor > The Inland Towns
+3A09 1 Role of Religion
+3A10-13 1 Colonial Education
+3A14 1 Diversity in Colonial Society
+3A15 1 Agriculture First > Cash Crops
+3A16-17 2 Causes of the Colonial Labor Shortage
+3A18-20 2 System of Indentured Servitude
+3A21-24 2 The Atlantic Slave Trade and Triangular Trade > Atlantic Slave Trade
+3A25 2 The Atlantic Slave Trade and Triangular Trade > The Triangular Trade Route
+3A26-29 2 The Middle Passage and American Arrival
+3A30 2 Long-Term Impacts of the Slave Trade
+3B01 3 Religion Before the Awakening
+3B02 3 Cultural and Social Impacts > The Political Connection
+3B03-04 3 Characteristics of the Revival > The Old Lights vs. New Lights Split
+3B05-06 3 Key Leaders of the Movement > Jonathan Edwards
+3B07 3 Key Leaders of the Movement > George Whitefield
+3B08 3 Cultural and Social Impacts > A Complex History with Slavery
+3B09 3 Cultural and Social Impacts > The Great Equalizer
+3B10 3 Cultural and Social Impacts > Changes and Growth in Denominations
+3B11-12 3 Cultural and Social Impacts > Reaching Ignored Groups Through Missions
+3B13-14 3 Overall Impact of the First Great Awakening
+3B15 4 Core Principles of the Enlightenment > The Power of Reason
+3B16 4 Core Principles of the Enlightenment > The Influence of Science
+3B17 4 Society Before the Enlightenment (The Old Regime) > Absolute Political Power
+3B18 4 Society Before the Enlightenment (The Old Regime)
+3B19-20 4 Influential Enlightenment Thinkers > John Locke
+3B21 4 Influential Enlightenment Thinkers > Voltaire
+3B22 4 Influential Enlightenment Thinkers > Montesquieu
+3B23-24 4 Influential Enlightenment Thinkers > Jean-Jacques Rousseau
+3B25 4 Influential Enlightenment Thinkers > Adam Smith
+3B26 4 The Enlightenment Paradox
+3B27-28 5 What Is Mercantilism?
+3B29 5 The Economic Purpose of the Colonies
+3B30 5 Enumerated Goods and Taxation
+3B31 5 The Navigation Acts (1651 and Later)
+3B32 5 Why Britain Looked the Other Way
+3B33 5 The Rise of Smuggling and Self-Governance
+3B34-35 5 The End of Neglect
+4A01 1 France vs. Britain: A Global Rivalry
+4A02-03 1 Setting the Stage for War
+4A04-05 1 Outbreak of War
+4A06-07 1 Sizing Up the Opposing Sides
+4A08 1 Battle of the Monongahela (July 9, 1755)
+4A09 1 The Tide Turns
+4A10 1 The Treaty of Paris of 1763
+4A11-12 2 Pontiac's Rebellion
+4A13-14 2 Global Consequences of the War
+4A15 2 Unhappy Native Americans
+4A16-17 3 British Economic Policy
+4A18-19 3 Enlightenment Ideas
+4A20 3 Rising Tensions: Acts and Incidents > Writs of Assistance
+4A21 3 Rising Tensions: Acts and Incidents > Intolerable Acts
+4A22-26 3 Increased Taxation and Enforcement of Old, Ignored Trade Laws
+4A27-28 3 Rising Tensions: Acts and Incidents > Townshend Acts
+4A29-30 3 Rising Tensions: Acts and Incidents > Tea Act of 1773
+4B01-06 4 Opening Shots of the Revolutionary War
+4B07 4 Reasons for Independence
+4B08 4 Reasons for Independence > Influence of Colonial Writings
+4B09-11 4 Reasons for Independence > The Declaration of Independence
+4B12 4 Reasons for Independence
+4B13 5 Sizing Up the Sides > British Advantages
+4B14 5 Sizing Up the Sides > Colonial/American Disadvantages
+4B15 5 Sizing Up the Sides > Colonial/American Advantages
+4B16 5 Sizing Up the Sides > British Disadvantages
+4B17-18 5 Sizing Up the Sides > British Advantages
+4B19 5 Sizing Up the Sides > Colonial/American Advantages
+4B20 5 Sizing Up the Sides > Colonial/American Disadvantages
+4B21 5 Significant Battles > Battle of Bunker Hill
+4B22-23 5 Significant Battles > The First Battle of Trenton
+4B24-25 5 Significant Battles > The Battle of Princeton
+4B26 5 Significant Battles > The Battle of Monmouth
+4B27-28 5 Significant Battles > Battle of Saratoga
+4B29 6 Birth of a New Nation
+4B30 6 Global Spread of Democratic Ideals
+4B31 6 Westward Expansion
+4B32-33 6 Social Shifts and Contradictions > Rise of Equality
+4B34 6 Social Shifts and Contradictions > The Paradox of Slavery
+5A01-03 1 The First American Government
+5A04 1 Defining a Confederation
+5A05 1 Structure of the New Government
+5A06-07 1 Limited Congressional Powers
+5A08 2 Missing Branches
+5A09 2 Military and Security Weaknesses
+5A10-13 2 Trade and Economic Chaos
+5A14-17 2 Financial Paralysis (Money Problems)
+5A18-20 3 The Western Land Problem
+5A21-24 3 The Land Ordinance of 1785
+5A25-26 3 The Northwest Ordinance of 1787
+5A27-29 4 Economic Breaking Point
+5A30-33 4 The Uprising
+5A34 4 The National Alarm
+5B01-03 5 The Constitutional Convention
+5B04 5 Notable Attendees
+5B05 5 Starting Over
+5B06 5 The Representation Conflict
+5B07 5 The Representation Conflict > Small States
+5B08-09 5 The Representation Conflict > The Virginia Plan
+5B10-13 5 The Representation Conflict > The New Jersey Plan
+5B14-15 5 The Great Compromise
+5B16 6 Debate Over Slavery and Representation
+5B17-18 6 The Three-Fifths Compromise
+5B19-21 6 The Commerce and Slave Trade Compromise
+5B22 7 Republic / Representative Democracy
+5B23-25 7 Federalism
+5B26-29 7 Separation of Powers
+5B30 7 Checks and Balances
+5B31-32 8 The Process Begins
+5B33-34 8 The Anti-Federalists
+5B35-37 8 The Federalists
+5B38-39 8 The Federalist Papers
+5B40 8 The States Decide
+6A01 1 The First Cabinet
+6A02 1 Election of 1789
+6A03-06 1 The First Cabinet
+6A07-09 2 Establishing Precedents
+6A10-15 2 The Rise of Political Parties
+6A16-20 3 The French Revolution (1789)
+6A21-22 3 War in Europe
+6A23-24 3 U.S. Response
+6A25-28 4 Trouble with Britain > Jay's Treaty
+6A29 4 Trouble with Native Americans in the Northwest Territory
+6A30 4 Battle of Fallen Timbers (1794)
+6A31 3 War in Europe
+6B01 5 The Whiskey Rebellion (1791-1794)
+6B02-03 5 The Government's Response
+6B04-08 5 Washington's Farewell Address
+6B09 5 The Government's Response
+6B10-12 6 Election of 1796
+6B13 6 The Quasi-War
+6B14-15 6 The XYZ Affair
+6B16-18 6 The XYZ Affair > American Backlash
+6B19-21 6 Silencing Critics
+6B22-23 6 The Quasi-War
+6B24 6 Silencing Critics
+6B25 7 The Crisis - A Deadlock Tie
+6B26-27 7 The Problem with the Original System - Two-Vote System
+6B28-29 7 The Outcome
+6B30 7 An Unlikely Hero
+7A01-03 1 The First Democratic-Republican President
+7A04 1 Jefferson's Core Goals > Shrink the Military
+7A05-06 2 The Strategic Problem
+7A07-08 2 The Deal
+7A09-11 2 The Lewis and Clark Expedition > The Journey
+7A12-15 2 The Lewis and Clark Expedition > Leadership
+7A16 2 Major Accomplishments
+7A17 2 The Lewis and Clark Expedition > The Mission
+7A18-22 3 Cause #3: British Support for Native Resistance
+7A23 3 Cause #3: British Support for Native Resistance > The Impact
+7A24 3 Cause #2: Trade Interference
+7A25 3 In Summary
+8A01-03 1 The Election of 1824
+8A04 1 How Did Voting Requirements Change After the War of 1812?
+8A05 1 The Election of 1828 and the Spoils System
+8A06 1 Comparing the New Political Parties > The Democratic Party
+8A07 1 Comparing the New Political Parties > The Whig Party
+8A08 1 Early Voting Rules (1790s)
+8A09 3 What Was the Second Great Awakening?
+8A10 3 The Rise of Voluntary Reform Groups
+8A11-12 3 The Abolitionist Movement (Ending Slavery)
+8A13-14 3 Radical Abolitionist Leaders
+8B01 4 Cherokee Resistance and the Supreme Court
+8B02 4 The Rebirth and Expansion of Slavery
+8B03 4 The Trail of Tears (1838-1839)
+8B04 4 The Rebirth and Expansion of Slavery
+8B05-06 4 The Conflict Over Land
+8B07-11 5 Four Major Developments in the Transportation Revolution
+8B12-13 5 Factors Driving the Revolution
+9A01-02 1 Why Did Many (But Not All) Americans Believe It?
+9A03 1 Manifest Destiny: What Does It Mean?
+9A04 1 Why Did Many (But Not All) Americans Believe It?
+9A05-06 2 Mexican Independence
+9A07 2 Reasons for Rebellion and Independence
+9A08-10 2 The War for Texas Independence
+9A11 2 The Lone Star Republic
+9A12 3 The Election of 1844
+9A13 3 Border Dispute over the Oregon Territory
+9A14 3 The Election of 1844
+9A15 3 Acquire California
+9A16-17 4 Military Overview
+9A18-21 4 Key Events and Major Battles
+9B01 5 Results of the Mexican War
+9B02-03 5 Gadsden Purchase (1853)
+9B04-05 6 The Discovery
+9B06 6 Impact on the US
+9B07 6 Moving West: The 3 Routes
+9B08 6 Impact on California
+9B09-10 6 Reality Check
+9B11 7 The Compromise of 1850
+9B12-13 7 The Wilmot Proviso (1846)
+9B14 7 The Compromise of 1850
+9B15 7 Popular Sovereignty
+9B16 7 The Fugitive Slave Law Details
+9B17 7 Impact of the Compromise of 1850
+9B18 7 Uncle Tom's Cabin (1852)
+9B19 7 The Kansas-Nebraska Act (1854)
+9B20-22 7 "Bleeding Kansas" (1855-1856)
+9C01 8 The Caning of Charles Sumner (May 22, 1856)
+9C02-06 8 The Rise of the Republican Party (1854)
+9C07 9 Who Was Dred Scott?
+9C08 9 The Dred Scott Case (Scott v. Sandford, 1857)
+9C09 9 The Supreme Court's Three Rulings
+9C10 10 The Outcome
+9C11-12 10 The Trial and Execution
+9C13 10 Reactions
+9C14 10 The Outcome
+9C15-16 11 A Divided Nation
+9C17-18 11 A New Party Emerges in the Chaos
+9C19 11 The Republican Choice
+9C20 11 The Voting Results
+9C21 11 Leaving the Union
+9C22 11 A New Confederacy
+10B01-02 5 Republican Economic Legislation > Pacific Railway Act
+10B03 5 Republican Economic Legislation > Homestead Act
+10B04-06 5 Republican Economic Legislation > National Banking Act
+10B07 6 The Shattered Ideal of a "Good Death"
+10B08-09 6 Rituals of Grief
+10B10 6 The Psychological Trauma
+10B11 6 Civil War Medicine and Disease
+10B12-13 6 Medical Innovations
+10B14-17 7 The Battle of Antietam (September 1862)
+10B18 7 The Battle of Gettysburg (July 1-3, 1863)
+10B19 7 The Fall of Vicksburg (May-July 4, 1863)
+10B20-21 8 General Grant's Overland Campaign (Summer of 1864)
+10B22 8 Total War Tactics and the March to the Sea
+10B23-24 8 Siege of Petersburg and Lee's Surrender
+10B25 8 The Pivotal Election of 1864
+10B26-27 9 The Reckoning: Casualties and Costs
+10B28-29 9 The Reckoning: Casualties and Costs > Devastation of the South
+10B30 9 Educational Expansion
+10B31-33 9 The Final Civil War Casualty
+# Units 1-4 Review set: questions not already in a unit set (the rest are duplicates and are matched by text)
+0R01 1:3 General Features of Native Cultures > View of Property
+0R02 1:7 The Influx of Wealth
+0R05 3:5 The Economic Purpose of the Colonies
+0R06 1:3 General Features of Native Cultures > Population and Size
+0R07 3:4 Influential Enlightenment Thinkers > John Locke
+0R11 1:5 The Silk Road and Blocked Trade Routes > The Ottoman Chokepoint (1453)
+0R14 3:3 Cultural and Social Impacts > Changes and Growth in Denominations
+0R17 1:7 Why Spain's Dominance Didn't Last
+0R18 1:4 Religious Change and Worldview > A Spiritual Mission
+0R21 1:6 The Encomienda System > How It Was Supposed to Work
+0R25 1:5 The Engine of Empire: Mercantilism > The Balance of Trade
+0R26 1:1 To Develop Discernment, Empathy, and Humility
+0R31 3:3 Characteristics of the Revival
+0R34 1:2 The Historical Process
+0R41 1:5 The Silk Road and Blocked Trade Routes > The Italian Monopoly
+0R42 1:4 Religious Change and Worldview > The Counter-Reformation
+0R44 1:7 Why Spain's Dominance Didn't Last
+0R47 3:4 Influential Enlightenment Thinkers > Jean-Jacques Rousseau
+0R48 1:3 General Features of Native Cultures > Comparing Technology
+0R49 1:3 General Features of Native Cultures > Diverse Political Structures
