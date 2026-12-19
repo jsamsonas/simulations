@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Bastille, July 14, 1789</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F0E1; --panel:#FBF8EF; --stage-a:#EEF3F6; --stage-b:#C7D5DE; --fog:#D3DEE5;
+  --ink:#1B2A4A; --ink-soft:#4C5874; --gold:#C9A227; --gold-ink:#7A6012;
+  --rule:rgba(27,42,74,.16); --card-shadow:0 10px 30px rgba(27,42,74,.18);
+  --pin-bg:#1B2A4A; --pin-fg:#F5F0E1; --ok:#2E7D4F;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1A2E; --panel:#14213A; --stage-a:#26385A; --stage-b:#0F1A2E; --fog:#1B2A45;
+    --ink:#F2EDDD; --ink-soft:#B7BFCF; --gold:#C9A227; --gold-ink:#E3C55E;
+    --rule:rgba(242,237,221,.14); --card-shadow:0 10px 30px rgba(0,0,0,.45);
+    --pin-bg:#C9A227; --pin-fg:#0F1A2E; --ok:#5FBF86;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1A2E; --panel:#14213A; --stage-a:#26385A; --stage-b:#0F1A2E; --fog:#1B2A45;
+  --ink:#F2EDDD; --ink-soft:#B7BFCF; --gold:#C9A227; --gold-ink:#E3C55E;
+  --rule:rgba(242,237,221,.14); --card-shadow:0 10px 30px rgba(0,0,0,.45);
+  --pin-bg:#C9A227; --pin-fg:#0F1A2E; --ok:#5FBF86;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%}
+body{height:100%;margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.6}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,"Times New Roman",serif;font-weight:400;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100%}
+.stage{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--stage-a) 0%,var(--stage-b) 70%)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;top:14px;left:16px;right:16px;max-width:30em;font-size:.85rem;color:var(--ink-soft);pointer-events:none;margin:0}
+.caption{position:absolute;top:14px;right:16px;width:min(360px,calc(100% - 32px));background:var(--panel);border-left:4px solid var(--gold);box-shadow:var(--card-shadow);padding:10px 14px;font-size:.95rem;border-radius:2px}
+.caption[hidden]{display:none}
+.caption .n{display:block;font-size:.8rem;color:var(--gold-ink);font-family:"Libre Caslon Text",Georgia,serif;font-weight:700}
+.caption button{margin-top:8px;background:var(--ink);color:var(--panel);border:0;border-radius:3px;padding:5px 12px;cursor:pointer;font-size:.88rem}
+.pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;border:0;padding:0;background:none;display:flex;align-items:center;gap:6px;cursor:pointer;transform:translate(-9px,-9px)}
+.pin .dot{width:18px;height:18px;border-radius:50%;background:var(--pin-bg);border:2px solid var(--gold);box-shadow:0 1px 4px rgba(0,0,0,.35);flex:none}
+.pin .lbl{font-size:.8rem;white-space:nowrap;background:var(--panel);color:var(--ink);padding:2px 8px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.25);opacity:0;transition:opacity .15s}
+.pin:hover .lbl,.pin:focus-visible .lbl,.pin.on .lbl{opacity:1}
+.pin.on .dot{background:var(--gold)}
+.pin.seen .dot{background:#2E7D4F}
+.pin.on.seen .dot{background:var(--gold)}
+.pins.off .pin:not(.on){display:none}
+.card{position:absolute;left:16px;bottom:16px;width:min(460px,calc(100% - 32px));max-height:64%;overflow:auto;background:var(--panel);border-left:4px solid var(--gold);box-shadow:var(--card-shadow);padding:18px 22px 20px;border-radius:2px}
+.card[hidden]{display:none}
+.card h2{font-size:1.4rem;line-height:1.2;margin-bottom:.55rem;padding-right:3.5rem}
+.card p{margin:0 0 .75rem;max-width:62ch}
+.card .close{position:absolute;top:12px;right:12px;background:none;border:1px solid var(--rule);border-radius:3px;padding:2px 10px;font-size:.85rem;cursor:pointer;color:var(--ink-soft)}
+.card .close:hover{color:var(--ink);border-color:var(--ink-soft)}
+.card .close-bottom{display:block;width:100%;margin-top:.5rem;background:none;border:1px solid var(--rule);border-radius:3px;padding:7px 10px;font-size:.9rem;cursor:pointer;color:var(--ink-soft)}
+.card blockquote{margin:.4rem 0 .9rem;padding:.2rem 0 .2rem 1rem;border-left:2px solid var(--gold);font-style:italic}
+.card blockquote cite{display:block;font-style:normal;font-size:.85rem;color:var(--ink-soft);margin-top:.25rem}
+.card .after{font-size:.95rem;border-left:3px solid var(--ink-soft);padding-left:.8rem}
+.card .fact{font-size:.9rem;color:var(--ink-soft);border-top:1px solid var(--rule);padding-top:.6rem;margin-top:.2rem}
+.panel{background:var(--panel);border-left:1px solid var(--rule);overflow:auto;padding:26px 24px 40px}
+.panel h1{font-size:1.75rem;line-height:1.15;margin-bottom:.35rem}
+.panel .sub{font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;color:var(--ink-soft);margin:0 0 1rem}
+.panel p{margin:0 0 1rem}
+.note{border:1px solid var(--rule);border-left:3px solid var(--gold);padding:12px 14px;font-size:.92rem;margin:0 0 1.2rem}
+.note p{margin:0}
+.panel h3{font-size:1.05rem;margin:1.4rem 0 .5rem;color:var(--gold-ink)}
+.run{display:grid;gap:.5rem}
+.run button{background:var(--ink);color:var(--panel);border:0;border-radius:3px;padding:9px 14px;cursor:pointer;text-align:left;font-size:.95rem}
+.run button:hover{opacity:.9}
+.run button[aria-pressed="true"]{outline:2px solid var(--gold);outline-offset:1px}
+.run .small{font-size:.85rem;color:var(--ink-soft);margin:0}
+.toggles{display:grid;gap:.45rem;margin:0}
+.toggles label{display:flex;gap:.6rem;align-items:center;cursor:pointer;font-size:.95rem}
+.toggles input{width:18px;height:18px;accent-color:var(--gold);margin:0}
+.reset{margin-top:.8rem;background:none;border:1px solid var(--ink-soft);border-radius:3px;padding:5px 14px;cursor:pointer;font-size:.92rem}
+.reset:hover{background:var(--ink);color:var(--panel)}
+.parts{list-style:none;margin:0;padding:0}
+.parts li{margin:0}
+.parts button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:7px 2px;cursor:pointer;font-size:.97rem}
+.parts button:hover{color:var(--gold-ink)}
+.parts button[aria-current="true"]{color:var(--gold-ink);font-weight:700}
+.parts button .ck{color:var(--ok);font-weight:700}
+.about-btn{margin-top:1.4rem;display:block;width:100%;text-align:left;background:none;border:1px solid var(--rule);border-left:3px solid var(--gold);padding:10px 14px;cursor:pointer}
+.about-btn strong{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:1.05rem;display:block}
+.about-btn span{font-size:.88rem;color:var(--ink-soft)}
+.fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:2rem;text-align:center}
+@media (max-width: 860px){
+  html,body{height:auto}
+  .app{grid-template-columns:1fr;height:auto}
+  .stage{height:64svh;min-height:380px}
+  .panel{border-left:0;border-top:1px solid var(--rule);overflow:visible;padding:22px 18px 36px}
+  .card{left:10px;right:10px;bottom:10px;width:auto;max-height:52%;padding:14px 16px 16px}
+  .card h2{font-size:1.22rem}
+  .hint{font-size:.8rem}
+  .caption{top:auto;bottom:10px;left:10px;right:10px;width:auto;font-size:.88rem}
+  .pin .dot{width:13px;height:13px;border-width:2px}
+}
+@media (prefers-reduced-motion: reduce){ .pin .lbl{transition:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage" id="stage" aria-label="3D model of the Bastille in Paris on the afternoon of July 14, 1789, with its eight towers, the ditch, the drawbridges, the crowd, and the defenders">
+    <p class="hint" id="hint">Drag to turn. Scroll or pinch to zoom. Right-drag or two-finger drag to slide. Tap any marker to learn about it.</p>
+    <div class="pins" id="pins"></div>
+    <div class="caption" id="caption" hidden aria-live="polite"><span class="n" id="capN"></span><span id="capT"></span><br><button type="button" id="capBack">Back to July 14, 1789</button></div>
+    <section class="card" id="card" hidden aria-live="polite">
+      <button class="close" id="closeCard" type="button">Close</button>
+      <div id="cardBody"></div>
+      <button class="close-bottom" id="closeCard2" type="button">Close</button>
+    </section>
+  </main>
+
+  <aside class="panel">
+    <h1>The Bastille</h1>
+    <p class="sub">Paris, the afternoon of July 14, 1789</p>
+    <p>For Parisians, this fortress stood for everything wrong with royal power. Explore what it really was, who was really inside, and what happened when the crowd came for it.</p>
+    <div class="note"><p>This is a simplified reconstruction based on old plans and descriptions. See “About this model.”</p></div>
+
+    <h3>Look around</h3>
+    <div class="run">
+      <button type="button" id="vXray" aria-pressed="false">See inside the towers</button>
+      <button type="button" id="vToday" aria-pressed="false">Show the site today</button>
+      <button type="button" id="vOver" aria-pressed="true">July 14, 1789</button>
+      <p class="small">See inside the towers to find the prisoners' rooms.</p>
+    </div>
+    <h3>Show</h3>
+    <div class="toggles">
+      <label><input type="checkbox" id="tPins" checked> Show markers</label>
+    </div>
+    <button class="reset" id="reset" type="button">Reset view</button>
+
+    <h3>The fortress</h3>
+    <ul class="parts" data-group="fortress"></ul>
+    <h3>The seven prisoners</h3>
+    <ul class="parts" data-group="prisoners"></ul>
+    <h3>July 14, 1789</h3>
+    <ul class="parts" data-group="day"></ul>
+    <h3>Afterward</h3>
+    <ul class="parts" data-group="after"></ul>
+
+    <button class="about-btn" type="button" data-key="about">
+      <strong>About this model</strong>
+      <span>What is known, and what is a reconstruction</span>
+    </button>
+  </aside>
+</div>
+
+<script src="../../brooks-ship/lib/three.min.js"></script>
+<script src="../../brooks-ship/lib/OrbitControls.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ---------------- Content ---------------- */
+const INFO = {
+  fortress:{group:"fortress",title:"The Bastille",body:[
+    "Built in the 1370s and 1380s to guard the eastern gate of Paris, the Bastille had eight round towers joined by walls 24 meters (78 feet) high and 3 meters (10 feet) thick at the base. A deep ditch surrounded it.",
+    "Over the centuries it became a state prison, a place for people the king wanted locked away. To Parisians in 1789 it stood for royal tyranny: a looming fortress where the king could hold anyone he chose."],
+    fact:"One of the eight towers was called the Tower of Liberty."},
+  lettres:{group:"fortress",title:"Lettres de cachet",body:[
+    "A lettre de cachet was an order under the king's seal to arrest and hold a named person. No trial was needed. Families sometimes asked for one to lock up a troublesome relative.",
+    "Most prisoners in the 1700s lived in rooms inside the towers, with a bed, a table, chairs, and a stove, and wealthier prisoners could bring their own furniture and books. Under Louis XVI, the Bastille received only about 20 new prisoners a year."],
+    after:"In August 1789, Article 7 of the Declaration of the Rights of Man promised that no one could be arrested or held except as the law allows (Document 1)."},
+  gunpowder:{group:"fortress",title:"250 barrels of gunpowder",body:[
+    "On the morning of July 14, crowds seized between 29,000 and 32,000 muskets from the Invalides, a hospital for old soldiers, but found no gunpowder there. A few days earlier, 250 barrels of gunpowder had been moved to the Bastille for safekeeping.",
+    "That is why the crowd marched on the Bastille: not to free prisoners, but to get gunpowder to defend Paris from the king's troops camped around the city."]},
+  forgers:{group:"prisoners",title:"Four forgers",body:[
+    "Four of the seven prisoners had been convicted of forging financial papers. A court, not a lettre de cachet, had sent them to the Bastille.",
+    "Once the crowd let them out, they slipped away into the city."]},
+  tavernier:{group:"prisoners",title:"Tavernier and Whyte",body:[
+    "Auguste-Claude Tavernier had been held for about 30 years, accused of a plot to kill King Louis XV. James Whyte, born in Ireland, was mentally ill and had been locked up at his family's request.",
+    "Whyte, an old man with a long white beard, looked like the crowd's idea of a victim of tyranny, and he was paraded through the streets. Both men were soon locked up again, in the asylum at Charenton."]},
+  solages:{group:"prisoners",title:"The Comte de Solages",body:[
+    "The only nobleman among the seven, the Comte de Solages, had been held for years under a lettre de cachet that his own father requested, on suspicion of murder.",
+    "The most famous prisoner of all, the writer known as the Marquis de Sade, wasn't there. He had been moved out about ten days earlier, after shouting from his window to people in the street that the prisoners were being massacred."]},
+  garrison:{group:"day",title:"The defenders",body:[
+    "The Bastille's regular garrison was 82 invalides, veteran soldiers too old or injured for the field army. On July 7, 32 grenadiers of the Swiss Salis-Samade regiment arrived to reinforce them.",
+    "The walls carried 30 cannons. But with only 114 soldiers, the governor, Bernard-René de Launay, had little hope of holding out against an armed city."]},
+  attack:{group:"day",title:"The attack",body:[
+    "In the afternoon, a few attackers climbed onto a roof beside the outer gate and broke the chains of the drawbridge. It crashed down, crushing one man. The defenders opened fire, and the fighting went on for hours. The attackers set carts of straw on fire to hide behind the smoke.",
+    "After 3 p.m., mutinous soldiers of the French Guards joined the crowd with cannons and aimed them at the gate. At 5 p.m. de Launay ordered his men to stop firing and opened the gates. About 98 attackers were killed or died of their wounds; one defender was killed in the fighting."]},
+  delaunay:{group:"day",title:"The governor's fate",body:[
+    "After the surrender, the crowd seized de Launay and dragged him toward the city hall. On the way he was stabbed to death, and his head was cut off and carried through the streets on a pike. Several more defenders were killed after they had surrendered.",
+    "The same day, the crowd also killed Jacques de Flesselles, the head of the city's merchants, whom they accused of betraying them."]},
+  demolition:{group:"after",title:"Tearing it down",body:[
+    "Right away, a building contractor named Pierre-François Palloy set about 1,000 workers to tearing the Bastille down. Within five months, most of it was gone.",
+    "Palloy sold souvenirs he called “relics of freedom,” including little models of the Bastille carved from its own stones, and sent models to towns all over France. July 14 is France's national holiday today."]},
+  key:{group:"after",title:"The key to the Bastille",body:[
+    "The Marquis de Lafayette, the French hero of the American Revolution, commanded the new National Guard of Paris. In 1790 he sent the main key of the Bastille to his old commander, President George Washington, as a sign that the ideas of the American Revolution had reached France.",
+    "Washington thanked him for this token of liberty's victory over despotism. The key still hangs at Mount Vernon, Washington's home in Virginia."]},
+  about:{group:null,title:"About this model",body:[
+    "Known: the eight towers, the height and thickness of the walls, the ditch, the drawbridges, the size of the garrison, the gunpowder, the seven prisoners, and the main events of the attack all come from records of the time and historians' studies.",
+    "Reconstructed: the layout of the courtyards and the buildings around the fortress is simplified. The crowd, the soldiers, and the smoke stand for what happened over several hours; the model doesn't show one exact moment. We don't know which rooms the seven prisoners were in, so their markers are placed in sample tower rooms.",
+    "“The site today” shows the Place de la Bastille with the July Column, built in the 1830s in memory of the revolution of 1830, not 1789.",
+    "Sources: “Bastille” and “Storming of the Bastille,” Wikipedia (and the works they cite); Frantz Funck-Brentano, Legends of the Bastille (1899); George Washington's Mount Vernon, “Bastille Key.”"]}
+};
+const ORDER=["fortress","lettres","gunpowder","forgers","tavernier","solages","garrison","attack","delaunay","demolition","key"];
+
+/* ---------------- Visited parts (the lab page saves them) ---------------- */
+const inFrame = window.parent !== window;
+const seen = new Set();
+try{ const s=JSON.parse(localStorage.getItem("frenchrev-lab-v1")||"{}"); String(s.bastSeen||"").split(",").forEach(k=>{ if(ORDER.includes(k)) seen.add(k); }); }catch(e){}
+function report(){ if(!inFrame) return; try{ window.parent.postMessage({lab:"bastille3d",seen:[...seen],total:ORDER.length},location.origin); }catch(e){} }
+
+const stage=document.getElementById("stage");
+function fail(msg){ const d=document.createElement("div"); d.className="fallback"; d.textContent=msg; stage.appendChild(d); }
+const prefersReduced=window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------------- Panel and cards (work even without 3D) ---------------- */
+const card=document.getElementById("card"), cardBody=document.getElementById("cardBody");
+function el(t,text,cls){ const e=document.createElement(t); if(text!=null) e.textContent=text; if(cls) e.className=cls; return e; }
+function renderCard(k){
+  cardBody.innerHTML=""; const d=INFO[k];
+  cardBody.appendChild(el("h2",d.title));
+  d.body.forEach(t=>cardBody.appendChild(el("p",t)));
+  if(d.quote){ const q=el("blockquote"); q.appendChild(el("span",d.quote.text)); q.appendChild(el("cite",d.quote.cite)); cardBody.appendChild(q); }
+  if(d.after) cardBody.appendChild(el("p",d.after,"after"));
+  if(d.fact) cardBody.appendChild(el("p",d.fact,"fact"));
+  card.scrollTop=0;
+}
+document.querySelectorAll(".parts").forEach(ul=>{
+  ORDER.filter(k=>INFO[k].group===ul.dataset.group).forEach(k=>{
+    const li=document.createElement("li"), b=document.createElement("button"); b.type="button"; b.dataset.key=k;
+    b.innerHTML='<span></span><span class="ck" aria-hidden="true"></span>'; b.firstChild.textContent=INFO[k].title;
+    b.addEventListener("click",()=>select(k,true)); li.appendChild(b); ul.appendChild(li);
+  });
+});
+let pins={};
+function markSeen(){
+  document.querySelectorAll(".parts button").forEach(b=>{ const s=seen.has(b.dataset.key); b.querySelector(".ck").textContent=s?"✓":""; b.setAttribute("aria-label",INFO[b.dataset.key].title+(s?" (visited)":"")); });
+  Object.entries(pins).forEach(([k,p])=>p.el.classList.toggle("seen",seen.has(k)));
+}
+markSeen();
+document.querySelector(".about-btn").addEventListener("click",()=>select("about",false));
+document.getElementById("closeCard").addEventListener("click",()=>select(null));
+document.getElementById("closeCard2").addEventListener("click",()=>select(null));
+let onSelect=null;
+function select(k,fly){
+  document.querySelectorAll(".parts button").forEach(b=>b.setAttribute("aria-current",b.dataset.key===k?"true":"false"));
+  Object.entries(pins).forEach(([pk,p])=>p.el.classList.toggle("on",pk===k));
+  if(onSelect) onSelect(k,fly);
+  if(!k){ card.hidden=true; return; }
+  if(k!=="about" && !seen.has(k)){ seen.add(k); markSeen(); report(); }
+  renderCard(k); card.hidden=false;
+  if(window.innerWidth<=860){ const r=stage.getBoundingClientRect(); if(r.bottom<80||r.top<-r.height*0.4) stage.scrollIntoView({behavior:prefersReduced?"auto":"smooth",block:"start"}); }
+}
+
+if(!window.THREE || !THREE.OrbitControls){ fail("The 3D model could not load. Try reloading the page. The descriptions in the side panel still work."); report(); return; }
+build();
+
+function build(){
+let renderer;
+try{ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); }
+catch(e){ fail("Your browser could not start 3D graphics (WebGL). Try a different browser or device. The descriptions in the side panel still work."); report(); return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setClearColor(0x000000,0);
+stage.insertBefore(renderer.domElement, stage.firstChild);
+
+/* Units: meters. The fortress stands at the origin; its long sides run along x. The rue Saint-Antoine runs past on the +z side. */
+const scene=new THREE.Scene();
+function fogColor(){ const c=getComputedStyle(document.documentElement).getPropertyValue("--fog").trim()||"#d3dee5"; return new THREE.Color(c); }
+scene.fog=new THREE.Fog(fogColor(),260,620);
+if(window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>scene.fog.color.copy(fogColor()));
+const camera=new THREE.PerspectiveCamera(40,1,0.5,3000);
+const HOME={pos:new THREE.Vector3(), target:new THREE.Vector3(0,9,14)};
+const HOME_DIR=new THREE.Vector3(0.62,0.52,1).normalize();
+function fitHome(){
+  const w=stage.clientWidth||1000, h=stage.clientHeight||700, asp=w/h, t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  const d=Math.max((asp<0.9?62:74)/(t*asp), 46/t);
+  HOME.pos.copy(HOME.target).addScaledVector(HOME_DIR,d);
+}
+fitHome(); camera.position.copy(HOME.pos);
+const controls=new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.copy(HOME.target); controls.enableDamping=true; controls.dampingFactor=0.08;
+controls.minDistance=12; controls.maxDistance=320; controls.maxPolarAngle=Math.PI*0.47; controls.enablePan=true; controls.screenSpacePanning=false;
+controls.update();
+
+scene.add(new THREE.HemisphereLight(0xf3f1ea,0x5c5448,0.66));
+const sun=new THREE.DirectionalLight(0xfff3df,0.78); sun.position.set(90,140,120); scene.add(sun);
+const fill=new THREE.DirectionalLight(0xdfe8ff,0.25); fill.position.set(-120,60,-80); scene.add(fill);
+
+const pickables=[], byKey={};
+function tag(obj,key){ obj.traverse(o=>{ if(o.isMesh){ o.userData.key=key; (byKey[key]=byKey[key]||[]).push(o); pickables.push(o); } }); return obj; }
+function mat(color,opts){ return new THREE.MeshStandardMaterial(Object.assign({color,roughness:0.92,metalness:0},opts||{})); }
+function box(w,h,d,color,x,y,z,opts){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,opts)); m.position.set(x,y,z); return m; }
+function cyl(rt,rb,h,color,x,y,z,opts,seg){ const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||12),mat(color,opts)); m.position.set(x,y,z); return m; }
+function rng(seed){ return ()=>{ seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const R=rng(1789);
+
+/* ---------------- The ground: streets of Paris ---------------- */
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),mat(0x9c9484)); ground.rotation.x=-Math.PI/2; scene.add(ground);
+const street=box(320,0.08,16,0x8a8478,0,0.04,66); scene.add(street);         // the rue Saint-Antoine
+const court=box(70,0.06,26,0xa39b8a,-8,0.05,44); scene.add(court);            // the outer courts
+
+/* ---------------- The ditch ---------------- */
+const ditchG=new THREE.Group(); scene.add(ditchG);
+{ const W=92, D=58, wall=1.6, depth=6;
+  // a recessed ring: four strips of dark floor, plus stone faces
+  const floorMat=mat(0x5d5446), faceMat=mat(0xa49a86);
+  [[0,-(D/2-7),W,14],[0,(D/2-7),W,14],[-(W/2-9),0,18,D-28],[(W/2-9),0,18,D-28]].forEach(([x,z,w,d])=>{ const f=new THREE.Mesh(new THREE.BoxGeometry(w,0.2,d),floorMat); f.position.set(x,-depth+0.1,z); ditchG.add(f); });
+  // outer stone face (counterscarp), with a low guards' walkway wall on top
+  [[0,-D/2,W,wall],[0,D/2,W,wall],[-W/2,0,wall,D],[W/2,0,wall,D]].forEach(([x,z,w,d])=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,depth+1.4,d),faceMat); m.position.set(x,-depth/2+0.7,z); ditchG.add(m); });
+  // the ground around the ditch has to have a hole: cover the ground inside the ditch with the floor
+  const cover=new THREE.Mesh(new THREE.BoxGeometry(W-2*wall,0.3,D-2*wall),floorMat); cover.position.set(0,-depth,0); ditchG.add(cover);
+}
+// the ground plane would cover the ditch: cut it with four big pieces instead of one plane
+scene.remove(ground);
+[[0,-364.5,1400,671],[0,364.5,1400,671],[-373,0,654,58],[373,0,654,58]].forEach(([x,z,w,d])=>{ const g=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(0x9c9484)); g.rotation.x=-Math.PI/2; g.position.set(x,0,z); scene.add(g); });
+
+/* ---------------- The fortress ---------------- */
+const fortress=new THREE.Group(); scene.add(fortress);
+const stoneCols=[0xb9ae99,0xb1a690,0xc1b6a1];
+const wallMats=[], towerMeshes=[];
+function stoneMat(i){ const m=mat(stoneCols[i%stoneCols.length],{side:THREE.DoubleSide}); wallMats.push(m); return m; }
+const TR=6.2, TH=24, TX=[-27,-9,9,27], TZ=[-12,12];
+const TOWER_NAMES=["Coin","Puits","Liberté","Bertaudière","Bazinière","Comté","Trésor","Chapelle"];
+const towers=[];
+TZ.forEach((z,zi)=>TX.forEach((x,xi)=>{
+  const t=new THREE.Mesh(new THREE.CylinderGeometry(TR,TR*1.08,TH+6,28,1,true),stoneMat(xi+zi)); t.position.set(x,(TH+6)/2-6,z); fortress.add(t); towers.push(t); towerMeshes.push(t);
+  const top=new THREE.Mesh(new THREE.CircleGeometry(TR,28),stoneMat(xi)); top.rotation.x=-Math.PI/2; top.position.set(x,TH,z); fortress.add(top); towerMeshes.push(top);
+  for(let k=0;k<14;k++){ const a=k/14*Math.PI*2; const m=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.4,0.9),wallMats[0]); m.position.set(x+Math.cos(a)*(TR-0.3),TH+0.7,z+Math.sin(a)*(TR-0.3)); m.lookAt(x,TH+0.7,z); fortress.add(m); towerMeshes.push(m); }
+}));
+// curtain walls
+const WT=3;
+[[0,-12,54,WT],[0,12,54,WT],[-27,0,WT,24],[27,0,WT,24]].forEach(([x,z,w,d],i)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,TH+6,d),stoneMat(i)); m.position.set(x,(TH+6)/2-6,z); fortress.add(m); towerMeshes.push(m);
+  // crenellations along the top
+  const n=Math.round(Math.max(w,d)/2.2); for(let k=0;k<n;k++){ const f=(k+0.5)/n-0.5; const c=new THREE.Mesh(new THREE.BoxGeometry(w>d?1.2:WT+0.2,1.3,w>d?WT+0.2:1.2),wallMats[1]); c.position.set(x+(w>d?f*w:0),TH+0.65,z+(w>d?0:f*d)); if(k%2===0){ fortress.add(c); towerMeshes.push(c); } } });
+// the inner courtyards and the wing between them
+const yard=box(50,0.2,20,0x8f8778,0,0.1,0); fortress.add(yard);
+const wing=box(5,13,20,0xc8bda6,-4,6.5,0); fortress.add(wing); fortress.add(box(5.6,0.6,20.6,0x6b5b4c,-4,13.3,0));
+// cannons on the walls
+const cannonMat=mat(0x2b2b2e,{metalness:0.5,roughness:0.5});
+[[-18,13],[0,13],[18,13],[-27,6],[27,-6],[9,-13]].forEach(([x,z])=>{ const c=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.4,3,10),cannonMat); c.rotation.x=Math.PI/2; c.position.set(x,TH+0.9,z+(z>0?1.2:-1.2)); fortress.add(c); });
+tag(fortress,"fortress");
+// tower names on hover? (the card tells the story; a name label would clutter)
+
+/* inside the towers (shown in the inside view) */
+const inside=new THREE.Group(); inside.visible=false; scene.add(inside);
+const floorMat=mat(0xa58a6a,{transparent:true,opacity:0.28,depthWrite:false});
+towers.forEach(t=>{ [3,9,15,20].forEach(y=>{ const f=new THREE.Mesh(new THREE.CylinderGeometry(TR-0.6,TR-0.6,0.3,24),floorMat); f.position.set(t.position.x,y,t.position.z); inside.add(f); }); });
+const skin=0xd9a77e, cloth=[0x5a4a3a,0x7a3b2e,0x3f4f6e,0x6e6a4a,0x4f3d5c,0x8a6b4a,0x2e3f5a];
+function person(scale,clothCol,hat){
+  const g=new THREE.Group(), s=scale||1;
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(0.28*s,0.36*s,1.2*s,8),mat(clothCol)); body.position.y=0.7*s; g.add(body);
+  const legs=new THREE.Mesh(new THREE.CylinderGeometry(0.22*s,0.2*s,0.4*s,6),mat(0x3a3330)); legs.position.y=0.15*s; g.add(legs);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.24*s,10,8),mat(skin)); head.position.y=1.5*s; g.add(head);
+  if(hat){ const h=new THREE.Mesh(new THREE.CylinderGeometry(0.34*s,0.34*s,0.12*s,10),mat(hat)); h.position.y=1.72*s; g.add(h); }
+  return g;
+}
+function room(tower,y,people,label){
+  const g=new THREE.Group(); g.position.set(tower.position.x,y+0.15,tower.position.z);
+  const fl=new THREE.Mesh(new THREE.CylinderGeometry(TR-0.6,TR-0.6,0.3,24),mat(0x8a6e52)); fl.position.y=-0.15; g.add(fl);
+  g.add(box(1.4,0.5,2.2,0x9a7a5a,-2.4,0.25,0)); g.add(box(1.2,0.8,0.8,0x7a5a3a,1.8,0.4,-1.5)); g.add(box(0.6,0.5,0.6,0x7a5a3a,1.8,0.25,-0.4));
+  const st=cyl(0.5,0.6,1.4,0x3a3a3c,2.6,0.7,1.8); g.add(st);
+  people.forEach((c,i)=>{ const p=person(1.05,c,null); p.position.set(-0.6+i*0.9,0,0.8+(i%2)*0.6); p.rotation.y=i; g.add(p); });
+  inside.add(g); return g;
+}
+const rmForgers=room(towers[1],9,[0x5a4a3a,0x6e6a4a,0x3f4f6e,0x8a6b4a]);
+const rmTav=room(towers[5],15,[0x4f3d5c,0x7a3b2e]);
+const rmSol=room(towers[6],3,[0x2e3f5a]);
+tag(rmForgers,"forgers"); tag(rmTav,"tavernier"); tag(rmSol,"solages");
+
+/* ---------------- Gunpowder in the courtyard ---------------- */
+const powder=new THREE.Group(); scene.add(powder);
+{ const bm=mat(0x7a5634); for(let i=0;i<14;i++){ const b=new THREE.Mesh(new THREE.CylinderGeometry(0.45,0.38,0.95,10),bm); const r=Math.floor(i/5); b.position.set(14+(i%5)*1.0+(r%2)*0.5,0.6+r*0.9,-5+(r>1?0.6:0)); powder.add(b); } }
+fortress.add(powder);
+tag(powder,"gunpowder");
+
+/* ---------------- Gates and drawbridges ---------------- */
+const gates=new THREE.Group(); scene.add(gates);
+const wood=mat(0x6b4a2e);
+// the inner gate in the south wall, with its drawbridge still raised
+gates.add(box(5,7,1.2,0x1b1510,0,3.5,13.7));
+const innerBridge=box(4.6,0.5,9,0x6b4a2e,0,4.6,18.6); innerBridge.rotation.x=-1.15; innerBridge.position.set(0,7.2,15.2); gates.add(innerBridge);
+// the outer gate, at the edge of the courts, its drawbridge fallen across the ditch
+gates.add(box(6,8,2,0xb1a690,-10,4,31)); gates.add(box(4,6,2.2,0x1b1510,-10,3,31));
+const outerBridge=box(4,0.5,8,0x6b4a2e,-10,0.1,27); gates.add(outerBridge);
+// chains
+const chainMat=mat(0x333333,{metalness:0.7,roughness:0.4});
+[-11.8,-8.2].forEach(x=>{ const c=new THREE.Mesh(new THREE.CylinderGeometry(0.08,0.08,7,6),chainMat); c.position.set(x,3.6,28.5); c.rotation.x=0.9; gates.add(c); });
+tag(gates,"key");
+const innerGateKey=gates;
+
+/* ---------------- Buildings around: the outer courts and the governor's house ---------------- */
+const courts=new THREE.Group(); scene.add(courts);
+const govHouse=new THREE.Group(); courts.add(govHouse);
+govHouse.position.set(-30,0,42);
+govHouse.add(box(16,10,10,0xd8ccb2,0,5,0)); const gr=new THREE.Mesh(new THREE.ConeGeometry(11.5,4.5,4),mat(0x5c6470)); gr.rotation.y=Math.PI/4; gr.scale.set(1,1,0.62); gr.position.y=12.2; govHouse.add(gr);
+for(let i=-2;i<=2;i++){ govHouse.add(box(1.2,2,0.2,0x2b2b2e,i*3,6.5,5.05)); govHouse.add(box(1.2,2,0.2,0x2b2b2e,i*3,2.8,5.05)); }
+tag(govHouse,"delaunay");
+// a row of shops along the outer court
+for(let i=0;i<5;i++){ const s=box(6.5,6,6,0xcdbf9f,10+i*7,3,52); courts.add(s); const r=new THREE.Mesh(new THREE.ConeGeometry(5,2.6,4),mat(0x5c6470)); r.rotation.y=Math.PI/4; r.scale.set(1,1,0.9); r.position.set(10+i*7,7.3,52); courts.add(r); }
+
+/* ---------------- Paris all around ---------------- */
+{ const spots=[];
+  for(let x=-200;x<=200;x+=11) for(let z=-160;z<=200;z+=11){
+    if(Math.abs(x)<64 && Math.abs(z)<40) continue;             // the fortress and its ditch
+    if(x>-56 && x<48 && z>28 && z<58) continue;                 // the outer courts
+    if(z>57 && z<75) continue;                                  // the rue Saint-Antoine
+    if(Math.abs(x)<10 && z>-160 && z<-40) continue;
+    if(R()<0.14) continue;
+    spots.push([x+R()*2,z+R()*2,7+R()*3,8+R()*8,7+R()*3]);
+  }
+  const hg=new THREE.BoxGeometry(1,1,1), rg=new THREE.ConeGeometry(0.72,1,4); rg.rotateY(Math.PI/4);
+  const houses=new THREE.InstancedMesh(hg,mat(0xe0d6c0),spots.length), roofs=new THREE.InstancedMesh(rg,mat(0x5d6672),spots.length);
+  const M=new THREE.Matrix4(), Q=new THREE.Quaternion(), S=new THREE.Vector3(), V=new THREE.Vector3(), C=new THREE.Color();
+  spots.forEach(([x,z,w,h,d],i)=>{ V.set(x,h/2,z); S.set(w,h,d); M.compose(V,Q,S); houses.setMatrixAt(i,M); C.setHSL(0.1,0.18+R()*0.12,0.74+R()*0.1); houses.setColorAt(i,C);
+    V.set(x,h+1.4,z); S.set(w*1.2,2.8,d*1.2); M.compose(V,Q,S); roofs.setMatrixAt(i,M); C.setHSL(0.58,0.08,0.38+R()*0.1); roofs.setColorAt(i,C); });
+  scene.add(houses); scene.add(roofs);
+  var paris={houses,roofs};
+}
+
+/* ---------------- The crowd, the French Guards, and the defenders ---------------- */
+const crowd=new THREE.Group(); scene.add(crowd);
+{ const pts=[];
+  for(let i=0;i<330;i++){ let x,z; if(i<190){ x=-40+R()*60; z=34+R()*20; } else { x=-90+R()*170; z=60+R()*10; } if(x>4&&x<46&&z>48&&z<56) continue; if(x>-40&&x<-20&&z>35&&z<49) continue; if(x>-9&&x<9&&z>35&&z<43) continue; if(x>-14&&x<-6&&z<33) continue; pts.push([x,z]); }
+  const bg=new THREE.CylinderGeometry(0.28,0.36,1.2,7), hg=new THREE.SphereGeometry(0.24,8,6);
+  const bodies=new THREE.InstancedMesh(bg,mat(0xffffff),pts.length), heads=new THREE.InstancedMesh(hg,mat(skin),pts.length);
+  const M=new THREE.Matrix4(), Q=new THREE.Quaternion(), S=new THREE.Vector3(1,1,1), V=new THREE.Vector3(), C=new THREE.Color();
+  pts.forEach(([x,z],i)=>{ V.set(x,0.7,z); M.compose(V,Q,S); bodies.setMatrixAt(i,M); C.set(cloth[i%cloth.length]); C.offsetHSL(0,0,(R()-0.5)*0.15); bodies.setColorAt(i,C); V.set(x,1.5,z); M.compose(V,Q,S); heads.setMatrixAt(i,M); });
+  crowd.add(bodies); crowd.add(heads);
+  // pikes
+  const pk=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.04,0.04,3.4,5),mat(0x6b5a44),40);
+  for(let i=0;i<40;i++){ const [x,z]=pts[i*4]; V.set(x+0.25,1.7,z); M.compose(V,Q,S); pk.setMatrixAt(i,M); }
+  crowd.add(pk);
+}
+tag(crowd,"attack");
+// the French Guards and their cannons, aimed at the inner gate
+const guards=new THREE.Group(); scene.add(guards);
+[[-5,38],[5,38]].forEach(([x,z])=>{ const g=new THREE.Group(); g.position.set(x,0,z);
+  g.add(box(1.6,0.8,2.6,0x5a4630,0,0.6,0)); [-0.9,0.9].forEach(w=>{ const wh=new THREE.Mesh(new THREE.TorusGeometry(0.6,0.12,6,14),wood); wh.rotation.y=Math.PI/2; wh.position.set(w,0.6,0.4); g.add(wh); });
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(0.25,0.35,3.2,10),cannonMat); b.rotation.x=Math.PI/2+0.08; b.position.set(0,1.2,-1.2); g.add(b);
+  guards.add(g); });
+for(let i=0;i<8;i++){ const p=person(1,0x2c3e78,0x1b1b1b); p.position.set(-7+i*2,0,41+(i%2)); p.rotation.y=Math.PI; guards.add(p); }
+tag(guards,"attack");
+// burning carts of straw and the smoke
+const carts=new THREE.Group(); scene.add(carts);
+const fireMat=new THREE.MeshBasicMaterial({color:0xff8a2a});
+const smokeMat=new THREE.MeshStandardMaterial({color:0x8f8f8f,transparent:true,opacity:0.45,depthWrite:false});
+const smokes=[];
+[[9,37],[-19,33]].forEach(([x,z],ci)=>{ const g=new THREE.Group(); g.position.set(x,0,z);
+  g.add(box(2.2,0.6,3,0x6b4a2e,0,0.8,0)); const straw=new THREE.Mesh(new THREE.SphereGeometry(1.3,10,8),mat(0xc9a64a)); straw.scale.set(1,0.6,1.2); straw.position.y=1.6; g.add(straw);
+  const fl=new THREE.Mesh(new THREE.ConeGeometry(0.9,2.2,8),fireMat); fl.position.y=2.6; g.add(fl);
+  carts.add(g);
+  for(let k=0;k<7;k++){ const s=new THREE.Mesh(new THREE.SphereGeometry(1.1+k*0.2,10,8),smokeMat.clone()); s.position.set(x,4+k*2.6,z); s.userData={x,z,ph:k/7+ci*0.3}; scene.add(s); smokes.push(s); }
+});
+// defenders on the walls: invalides (blue) and Swiss (red)
+const defenders=new THREE.Group(); scene.add(defenders);
+[[-20,13.4,0x3a4a7a],[-14,13.4,0x3a4a7a],[-4,13.4,0x3a4a7a],[4,13.4,0x3a4a7a],[14,13.4,0x3a4a7a],[22,13.4,0x3a4a7a],[-9,17.2,0x3a4a7a],[9,17.2,0x3a4a7a]].forEach(([x,z,c])=>{ const p=person(1.1,c,0x1b1b1b); p.position.set(x,TH,z-1.2); defenders.add(p); });
+[[-2,9],[1,9],[4,9],[-5,9],[7,9]].forEach(([x,z])=>{ const p=person(1.05,0xa02a24,0x1b1b1b); p.position.set(x,0.2,z); defenders.add(p); });
+tag(defenders,"garrison");
+
+/* ---------------- Workers on top (the demolition marker) ---------------- */
+const demo=new THREE.Group(); demo.position.set(27,TH,-12); scene.add(demo);
+{ const sc=new THREE.Group(); for(let i=0;i<4;i++){ const a=i/4*Math.PI*2+0.4; const p=cyl(0.12,0.12,4,0x7a5a3a,Math.cos(a)*3.5,2,Math.sin(a)*3.5); sc.add(p); } demo.add(sc); demo.visible=false; }
+
+/* ---------------- The site today ---------------- */
+const today=new THREE.Group(); today.visible=false; scene.add(today);
+{ const plaza=new THREE.Mesh(new THREE.CylinderGeometry(55,55,0.2,48),mat(0x8d8a84)); plaza.position.set(0,0.1,14); today.add(plaza);
+  const ring=new THREE.Mesh(new THREE.CylinderGeometry(14,14,0.3,40),mat(0x6f8f5a)); ring.position.set(0,0.2,14); today.add(ring);
+  today.add(box(8,4,8,0xd8cdb4,0,2,14)); today.add(box(5,3,5,0xcfc3a8,0,5.5,14));
+  const col=new THREE.Mesh(new THREE.CylinderGeometry(1.9,2.2,40,24),mat(0x3f4a3a,{metalness:0.6,roughness:0.4})); col.position.set(0,27,14); today.add(col);
+  for(let y=10;y<46;y+=4){ const b=new THREE.Mesh(new THREE.TorusGeometry(2.05,0.18,6,24),mat(0x4f5a46,{metalness:0.6})); b.rotation.x=Math.PI/2; b.position.set(0,y,14); today.add(b); }
+  today.add(box(4.6,1.2,4.6,0x3f4a3a,0,47.6,14,{metalness:0.6}));
+  const statue=person(2.2,0xd9b84a,null); statue.traverse(o=>{ if(o.isMesh) o.material=mat(0xd9b84a,{metalness:0.85,roughness:0.3,emissive:0x3a2a00,emissiveIntensity:0.3}); }); statue.position.set(0,48.2,14); today.add(statue);
+  // the old towers' outline, marked on the ground
+  towers.forEach(t=>{ const r=new THREE.Mesh(new THREE.RingGeometry(TR-0.4,TR,28),new THREE.MeshBasicMaterial({color:0xc9a227,side:THREE.DoubleSide})); r.rotation.x=-Math.PI/2; r.position.set(t.position.x,0.35,t.position.z); today.add(r); });
+}
+const pastStuff=[fortress,ditchG,gates,courts,crowd,guards,carts,defenders,inside];
+
+/* ---------------- Markers ---------------- */
+const ANCH={ fortress:[27,TH+5,12], lettres:[-9,TH+4,-12], gunpowder:[16,4,-5], forgers:[towers[1].position.x,12,towers[1].position.z], tavernier:[towers[5].position.x,18,towers[5].position.z],
+  solages:[towers[6].position.x,6,towers[6].position.z], garrison:[-14,TH+4,12], attack:[-10,6,30], delaunay:[-30,15,42], demolition:[27,TH+7,-12], key:[-5,8,24] };
+const INSIDE_KEYS=new Set(["forgers","tavernier","solages"]);
+const XRAY_KEYS=new Set(["forgers","tavernier","solages"]);
+const pinsEl=document.getElementById("pins");
+ORDER.forEach(k=>{
+  const b=document.createElement("button"); b.type="button"; b.className="pin"+(seen.has(k)?" seen":"");
+  b.innerHTML='<span class="dot"></span><span class="lbl"></span>'; b.querySelector(".lbl").textContent=INFO[k].title;
+  b.setAttribute("aria-label",INFO[k].title); b.addEventListener("click",e=>{e.stopPropagation(); select(k,true);});
+  pinsEl.appendChild(b); pins[k]={el:b,v:new THREE.Vector3(...ANCH[k])};
+});
+markSeen();
+
+/* ---------------- Views ---------------- */
+const capEl=document.getElementById("caption"), capN=document.getElementById("capN"), capT=document.getElementById("capT");
+const vX=document.getElementById("vXray"), vT=document.getElementById("vToday"), vO=document.getElementById("vOver");
+let mode="past";
+function setMode(m){
+  mode=m;
+  const x=m==="inside", t=m==="today";
+  wallMats.forEach(mm=>{ mm.transparent=x; mm.opacity=x?0.2:1; mm.depthWrite=!x; mm.needsUpdate=true; });
+  inside.visible=x;
+  pastStuff.forEach(o=>{ if(o!==inside) o.visible=!t; });
+  smokes.forEach(s=>s.visible=!t && !x);
+  today.visible=t;
+  demo.visible=(selected==="demolition") && !t;
+  vX.setAttribute("aria-pressed",x?"true":"false"); vT.setAttribute("aria-pressed",t?"true":"false"); vO.setAttribute("aria-pressed",m==="past"?"true":"false");
+  capEl.hidden=m==="past";
+  if(x){ capN.textContent="Inside the towers"; capT.textContent="Prisoners lived in rooms on the middle floors of the towers. The markers show where the seven prisoners might have been; no one knows their exact rooms."; }
+  if(t){ capN.textContent="The site today"; capT.textContent="The Place de la Bastille, a busy traffic circle. The July Column (built in the 1830s) honors the revolution of 1830. Gold rings mark where some of the old towers stood."; }
+  Object.entries(pins).forEach(([k,p])=>{ p.el.hidden = t || (INSIDE_KEYS.has(k) && !x); });
+}
+function fly(to,camTo,dur){ if(prefersReduced){ controls.target.copy(to); camera.position.copy(camTo); } else tween={t0:performance.now(),dur:dur||800,from:controls.target.clone(),to,camFrom:camera.position.clone(),camTo}; userMoved=true; }
+vX.addEventListener("click",()=>{ setMode("inside"); fly(new THREE.Vector3(0,8,0),new THREE.Vector3(40,78,92)); });
+vT.addEventListener("click",()=>{ setMode("today"); select(null); fly(new THREE.Vector3(0,16,14),new THREE.Vector3(60,48,110)); });
+vO.addEventListener("click",()=>setMode("past"));
+document.getElementById("capBack").addEventListener("click",()=>setMode("past"));
+document.getElementById("reset").addEventListener("click",()=>{ setMode("past"); fitHome(); fly(HOME.target.clone(),HOME.pos.clone(),900); });
+const tPins=document.getElementById("tPins"); tPins.addEventListener("change",()=>pinsEl.classList.toggle("off",!tPins.checked));
+
+/* ---------------- Selection, glow, and flying to a place ---------------- */
+const GOLD=new THREE.Color(0xc9a227), BLACK=new THREE.Color(0x000000);
+function setGlow(k,amt){ (byKey[k]||[]).forEach(o=>{ if(o.isInstancedMesh) return; if(o.material&&o.material.emissive&&!wallMats.includes(o.material)){ if(!o.userData.own){ o.material=o.material.clone(); o.userData.own=true; } o.material.emissive.copy(amt?GOLD:BLACK); o.material.emissiveIntensity=amt||0; } }); }
+let selected=null, tween=null, userMoved=false;
+const DIST={fortress:110, lettres:60, gunpowder:62, forgers:34, tavernier:34, solages:34, garrison:55, attack:62, delaunay:58, demolition:70, key:72};
+const VIEW={fortress:[0.62,0.52,1], lettres:[0.2,0.7,-1], gunpowder:[0.12,2,0.3], forgers:[0.3,0.5,-1], tavernier:[0.4,0.5,1], solages:[0.5,0.5,-1],
+  garrison:[0.3,0.5,1], attack:[0.7,0.6,1], delaunay:[-0.4,0.5,1], demolition:[0.8,0.7,-0.6], key:[0.45,0.6,1]};
+onSelect=function(k,flyTo){
+  if(selected) setGlow(selected,0);
+  selected=k;
+  demo.visible=(k==="demolition") && mode!=="today";
+  if(!k||k==="about") return;
+  if(mode==="today") setMode("past");
+  if(XRAY_KEYS.has(k) && mode!=="inside") setMode("inside");
+  if(!XRAY_KEYS.has(k) && mode==="inside" && k!=="lettres" && k!=="fortress") setMode("past");
+  if(k!=="fortress") setGlow(k,0.18);
+  const a=pins[k]?pins[k].v:null; if(!a||!flyTo) return;
+  const d=DIST[k]||60, off=new THREE.Vector3(...(VIEW[k]||[0.5,0.55,1])).normalize().multiplyScalar(d);
+  const fwd=off.clone().negate().normalize(), right=new THREE.Vector3().crossVectors(fwd,new THREE.Vector3(0,1,0)).normalize();
+  const to=a.clone(); to.y=Math.max(1,to.y-3);
+  if(window.innerWidth>860) to.addScaledVector(right,-d*0.2); else to.y-=d*0.12;
+  fly(to,to.clone().add(off),750);
+};
+
+/* ---------------- Picking ---------------- */
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+function visibleObj(o){ let v=true; o.traverseAncestors(a=>{ if(a.visible===false) v=false; }); return v&&o.visible; }
+function pick(ev){
+  const r=renderer.domElement.getBoundingClientRect();
+  ndc.set(((ev.clientX-r.left)/r.width)*2-1, -((ev.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc,camera);
+  const hits=ray.intersectObjects(pickables.filter(visibleObj),false);
+  for(const h of hits){ if(mode==="inside" && towerMeshes.includes(h.object)) continue; return h.object.userData.key; }
+  return null;
+}
+let down=null, hovered=null;
+renderer.domElement.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY};});
+renderer.domElement.addEventListener("pointerup",e=>{ if(!down) return; const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y); down=null; if(mv>6||mode==="today") return; const k=pick(e); if(k) select(k,false); });
+renderer.domElement.addEventListener("pointermove",e=>{ if(e.pointerType!=="mouse") return; const k=mode==="today"?null:pick(e); if(k!==hovered){ hovered=k; renderer.domElement.style.cursor=k?"pointer":"grab"; } });
+
+/* ---------------- Resize + loop ---------------- */
+function resize(){
+  const w=stage.clientWidth, h=stage.clientHeight; if(!w||!h) return;
+  renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+  if(!userMoved){ fitHome(); camera.position.copy(HOME.pos); controls.target.copy(HOME.target); }
+}
+controls.addEventListener("start",()=>{userMoved=true; tween=null;});
+new ResizeObserver(resize).observe(stage); resize();
+const v=new THREE.Vector3();
+function updatePins(){
+  const w=stage.clientWidth, h=stage.clientHeight;
+  Object.values(pins).forEach(p=>{
+    if(p.el.hidden){ p.el.style.display="none"; return; }
+    v.copy(p.v).project(camera);
+    if(v.z>1 || v.x<-1.1 || v.x>1.1 || v.y<-1.1 || v.y>1.1){ p.el.style.display="none"; return; }
+    p.el.style.display="";
+    const o=window.innerWidth<=860?6.5:9; p.el.style.transform=`translate(${(v.x*0.5+0.5)*w-o}px,${(-v.y*0.5+0.5)*h-o}px)`;
+  });
+}
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function loop(now){
+  if(!prefersReduced){
+    const t=now/1000;
+    smokes.forEach((s,i)=>{ const f=(t*0.06+s.userData.ph)%1; s.position.set(s.userData.x+f*6,3+f*22,s.userData.z-f*4); s.material.opacity=0.42*(1-f); s.scale.setScalar(0.7+f*1.1); });
+    carts.children.forEach((c,i)=>{ const fl=c.children[2]; fl.scale.set(1,0.85+0.25*Math.sin(t*9+i),1); });
+  }
+  if(tween){ const t=Math.min((now-tween.t0)/tween.dur,1), e=ease(t); controls.target.lerpVectors(tween.from,tween.to,e); camera.position.lerpVectors(tween.camFrom,tween.camTo,e); if(t>=1) tween=null; }
+  controls.target.x=Math.max(-160,Math.min(160,controls.target.x)); controls.target.z=Math.max(-120,Math.min(160,controls.target.z)); controls.target.y=Math.max(0,Math.min(50,controls.target.y));
+  controls.update();
+  renderer.render(scene,camera);
+  updatePins();
+  requestAnimationFrame(loop);
+}
+setMode("past");
+requestAnimationFrame(loop);
+report();
+window.__bast={select,setMode,controls,camera,seen};
+}
+})();
+</script>
+</body>
+</html>
