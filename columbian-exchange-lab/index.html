@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Columbian Exchange Lab</title>
+<meta name="description" content="History Lab, World History Unit 2: Who gained the most from the Columbian Exchange?">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* History Lab look: the paper, navy and gold of the 3D tours, with Atkinson Hyperlegible
+   for body text and numbers (clear digits for the Data Lab). */
+:root{
+  --paper:#F5F0E1; --panel:#FBF8EF; --well:#F1EBDA;
+  --ink:#1B2A4A; --ink-soft:#4C5874; --gold:#C9A227; --gold-ink:#7A6012;
+  --rule:rgba(27,42,74,.16); --shadow:0 8px 24px rgba(27,42,74,.10); --sel:rgba(201,162,39,.16);
+  --ok:#2E7D4F;
+  /* regions: Europe (blue), the Americas / Native Americans (red), Africa (orange-brown), Asia (violet).
+     map categories: crops, animals, diseases, people, silver. --en marks wrong answers. */
+  --eu:#2464A8; --am:#A63A2A; --af:#A8561A; --as:#6E5A9C;
+  --crop:#3F7D2C; --animal:#8A5A2B; --disease:#B0302A; --people:#6E5A9C; --silver:#5B6878; --en:#A63A2A;
+  --land:#EFE6CF; --water:#D6E3E8; --coast:#9AA3AE; --river:#6E9CC0; --river-ink:#3F6A8C;
+  --f-head:"Libre Caslon Text", Georgia, "Times New Roman", serif;
+  --f-body:"Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1A2E; --panel:#14213A; --well:#1A2A47;
+    --ink:#F2EDDD; --ink-soft:#B7BFCF; --gold:#C9A227; --gold-ink:#E3C55E;
+    --rule:rgba(242,237,221,.14); --shadow:0 8px 24px rgba(0,0,0,.4); --sel:rgba(201,162,39,.16);
+    --ok:#5FBF86;
+    --eu:#5E9BE0; --am:#E07A63; --af:#E39A5A; --as:#AE9AE0;
+    --crop:#7CC067; --animal:#C9976A; --disease:#E86A5F; --people:#AE9AE0; --silver:#AEB8C6; --en:#D9705A;
+    --land:#223352; --water:#0E1B30; --coast:#56657F; --river:#4F7FA8; --river-ink:#8FB4D6;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1A2E; --panel:#14213A; --well:#1A2A47;
+  --ink:#F2EDDD; --ink-soft:#B7BFCF; --gold:#C9A227; --gold-ink:#E3C55E;
+  --rule:rgba(242,237,221,.14); --shadow:0 8px 24px rgba(0,0,0,.4); --sel:rgba(201,162,39,.16);
+  --ok:#5FBF86;
+  --eu:#5E9BE0; --am:#E07A63; --af:#E39A5A; --as:#AE9AE0;
+    --crop:#7CC067; --animal:#C9976A; --disease:#E86A5F; --people:#AE9AE0; --silver:#AEB8C6; --en:#D9705A;
+  --land:#223352; --water:#0E1B30; --coast:#56657F; --river:#4F7FA8; --river-ink:#8FB4D6;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.55}
+h1,h2,h3{font-family:var(--f-head);font-weight:400;line-height:1.2;margin:0;text-wrap:balance}
+p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+a{color:var(--gold-ink)}
+
+.wrap{max-width:1080px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px))}
+.crumb{display:inline-block;font-size:.9rem;color:var(--ink-soft);text-decoration:none;margin-bottom:14px}
+.crumb:hover{color:var(--gold-ink)}
+.eyebrow{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink);font-weight:700}
+.muted{color:var(--ink-soft)}
+
+/* ---------- hub ---------- */
+.hero{display:grid;gap:10px;margin-bottom:26px}
+.hero h1{font-size:clamp(2rem,5vw,2.9rem)}
+.question{margin-top:8px;background:var(--panel);border:1px solid var(--rule);border-left:5px solid var(--gold);
+  border-radius:4px;padding:18px 20px;box-shadow:var(--shadow)}
+.question .k{font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);font-weight:700}
+.question p.q{font-family:var(--f-head);font-size:clamp(1.35rem,3.2vw,1.8rem);line-height:1.25;margin-top:4px}
+.question p.q2{font-family:var(--f-head);font-style:italic;font-size:clamp(1.05rem,2.4vw,1.25rem);color:var(--ink-soft);margin-top:4px}
+.how{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.how span{background:var(--panel);border:1px solid var(--rule);border-radius:999px;padding:4px 12px;font-size:.9rem}
+.how b{color:var(--gold-ink)}
+
+h2.sec{font-size:1.35rem;margin:28px 0 12px}
+.stations{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.st{display:grid;grid-template-rows:auto auto 1fr auto;gap:6px;height:100%;text-align:left;width:100%;
+  background:var(--panel);border:1px solid var(--rule);border-top:4px solid var(--gold);border-radius:4px;padding:16px;
+  color:inherit;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}
+a.st:hover,a.st:focus-visible{transform:translateY(-2px);box-shadow:var(--shadow)}
+.st.soon{cursor:default;border-top-color:var(--rule);opacity:.8}
+.st .kind{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.st .nm{font-family:var(--f-head);font-size:1.2rem;line-height:1.25}
+.st .bl{font-size:.93rem;color:var(--ink-soft)}
+.chip{justify-self:start;font-size:.75rem;padding:2px 10px;border-radius:99px;border:1px solid var(--rule);color:var(--ink-soft);white-space:nowrap}
+.chip.ready{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.chip.done{background:transparent;border-color:var(--ok);color:var(--ok);font-weight:700}
+.st.report{border-top-color:var(--ink)}
+.st{position:relative}
+.st.done{border-top-color:var(--ok);background:color-mix(in srgb, var(--ok) 6%, var(--panel))}
+.st .badge{position:absolute;top:-14px;right:12px;width:32px;height:32px;border-radius:50%;background:var(--ok);color:var(--panel);
+  display:grid;place-items:center;font-size:1.1rem;font-weight:700;box-shadow:0 0 0 3px var(--paper)}
+.sec .prog{font-family:var(--f-body);font-size:.9rem;font-weight:700;color:var(--ink-soft);margin-left:10px;white-space:nowrap}
+.sec .prog.all{color:var(--ok)}
+.finish{display:grid;gap:10px}
+.finish .fs{display:flex;gap:10px;align-items:center;font-weight:700}
+.finish .fs .ic{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;border:2px solid var(--ink-soft);color:var(--ink-soft)}
+.finish .fs.ok{color:var(--ok)}
+.finish .fs.ok .ic{background:var(--ok);border-color:var(--ok);color:var(--panel)}
+.finish p{font-size:.92rem;color:var(--ink-soft)}
+.turnin .out{min-height:340px;font-size:.9rem;line-height:1.5}
+.turnin .copyrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.turnin .btn.big{font-size:1.05rem;padding:10px 22px}
+.turnin ol{margin:0;padding-left:1.3rem;font-size:.95rem}
+.turnin ol li{margin:.2rem 0}
+.warn{font-size:.92rem;font-weight:700;color:var(--gold-ink)}
+
+.note{margin-top:22px;font-size:.92rem;color:var(--ink-soft);max-width:70ch}
+
+/* ---------- station + report shared ---------- */
+.shead{display:grid;gap:6px;margin-bottom:18px}
+.shead h1{font-size:clamp(1.8rem,4.5vw,2.5rem)}
+.shead .lede{max-width:66ch;color:var(--ink-soft)}
+.minidq{font-size:.92rem;color:var(--ink-soft);border-left:3px solid var(--gold);padding-left:10px;margin-top:4px}
+.minidq b{color:var(--ink);font-weight:700}
+.col{max-width:880px}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:4px;padding:20px 22px;margin:0 0 18px;box-shadow:var(--shadow)}
+.card > header{display:grid;gap:2px;margin-bottom:12px}
+.card > header .n{font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-ink);font-weight:700}
+.card > header h2{font-size:1.45rem}
+.card p + p{margin-top:.7rem}
+.card .intro{max-width:66ch}
+.turn{display:grid;gap:6px;margin-top:16px}
+.turn label{font-weight:700}
+textarea,input[type=text],input[type=number]{width:100%;background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;font-size:1rem}
+textarea{min-height:92px;resize:vertical}
+textarea:focus,input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.btn{appearance:none;display:inline-block;text-decoration:none;color:inherit;border:1px solid var(--ink-soft);background:transparent;border-radius:4px;padding:8px 16px;cursor:pointer;font-weight:700}
+.btn:hover{background:var(--sel)}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.btn.primary:hover{opacity:.92}
+.btn[disabled]{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.status{font-size:.92rem;font-weight:700;color:var(--ok);min-height:1.2em}
+.tip{font-size:.92rem;background:var(--well);border-radius:6px;padding:10px 14px;margin-top:12px}
+.tip b{color:var(--gold-ink)}
+.when{display:inline-block;font-size:.8rem;border:1px dashed var(--ink-soft);border-radius:4px;padding:2px 8px;color:var(--ink-soft);margin-top:10px}
+details.src{margin-top:8px;font-size:.92rem}
+details.src summary{cursor:pointer;font-weight:700;color:var(--ink-soft)}
+details.src ul{margin:.5rem 0 0;padding-left:1.2rem}
+details.src li{margin:.25rem 0}
+.foot{display:grid;gap:12px}
+.idrow{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+@media (max-width:560px){.idrow{grid-template-columns:1fr}}
+.out{min-height:150px;font-size:.88rem}
+
+/* report */
+.checklist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.checklist li{display:flex;gap:10px;align-items:baseline}
+.checklist .mk{width:1.4em;flex:none;font-weight:700}
+.checklist .mk.ok{color:var(--ok)}
+.cer{display:grid;gap:4px;margin-top:14px}
+.cer .lbl{font-family:var(--f-head);font-size:1.15rem}
+.cer .help{font-size:.9rem;color:var(--ink-soft)}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= HUB ================= -->
+  <main id="hub">
+    <a class="crumb" href="../">← All simulations</a>
+    <div class="hero">
+      <div class="eyebrow">World History · Unit 2 · History Lab</div>
+      <h1>The Columbian Exchange Lab</h1>
+      <div class="question">
+        <div class="k">The question</div>
+        <p class="q">Who gained the most from the Columbian Exchange?</p>
+        <p class="q2">And who paid the highest price?</p>
+      </div>
+      <div class="how" aria-label="How the lab works">
+        <span><b>1</b> Visit the stations in order if you can</span>
+        <span><b>2</b> Each one gives you a different kind of evidence</span>
+        <span><b>3</b> Answer the question in your lab report</span>
+        <span><b>4</b> Copy it into Canvas</span>
+      </div>
+    </div>
+
+    <h2 class="sec">Stations<span class="prog" id="hubProg"></span></h2>
+    <ul class="stations" id="stationList"></ul>
+
+    <p class="note">Your answers save in this browser as you type, so use the same Chromebook each time. Nothing is sent anywhere until you copy it into Canvas.</p>
+  </main>
+
+  <!-- ================= ONE STATION ================= -->
+  <main id="station" hidden>
+    <a class="crumb" href="#">← Back to the lab</a>
+    <div id="stationBody"></div>
+  </main>
+
+  <!-- ================= LAB REPORT ================= -->
+  <main id="report" hidden>
+    <a class="crumb" href="#">← Back to the lab</a>
+    <div class="shead">
+      <div class="eyebrow">The Columbian Exchange Lab · Lab report</div>
+      <h1>Answer the question</h1>
+      <p class="lede">Use what you found at the stations to answer the lab question. A strong answer uses more than one kind of evidence.</p>
+    </div>
+    <div class="col">
+      <section class="card">
+        <header><span class="n">Your evidence so far</span><h2>Stations</h2></header>
+        <ul class="checklist" id="checklist"></ul>
+      </section>
+      <section class="card">
+        <header><span class="n">Claim · Evidence · Reasoning</span><h2>Who gained the most? Who paid the most?</h2></header>
+        <div class="cer">
+          <label class="lbl" for="r-claim">Claim #1: Who gained the most from the Columbian Exchange?</label>
+          <span class="help">Answer in one or two sentences. Name a group (Europeans, Native Americans, Africans, or Asians), or a smaller group inside one, like Spain's kings or Chinese merchants, and say what they gained.</span>
+          <textarea id="r-claim" data-key="claim"></textarea>
+        </div>
+        <div class="cer">
+          <label class="lbl" for="r-claim2">Claim #2: Who paid the highest price for the Columbian Exchange?</label>
+          <span class="help">Answer in one or two sentences. Say who paid, and what they lost.</span>
+          <textarea id="r-claim2" data-key="claim2"></textarea>
+        </div>
+        <div class="cer">
+          <label class="lbl" for="r-evidence">Evidence</label>
+          <span class="help">List at least three pieces of evidence from different stations: a map, the silver mountain, a number from the Data Lab, a document, or your Scorecard. Include evidence for both claims.</span>
+          <textarea id="r-evidence" data-key="evidence" style="min-height:130px"></textarea>
+        </div>
+        <div class="cer">
+          <label class="lbl" for="r-reasoning">Reasoning</label>
+          <span class="help">Explain how your evidence supports your two claims. Did the group that gained the most gain in every way? Which piece of evidence matters most, and why?</span>
+          <textarea id="r-reasoning" data-key="reasoning" style="min-height:120px"></textarea>
+        </div>
+      </section>
+      <section class="card foot turnin">
+        <header><span class="n">Turn it in</span><h2>Copy your whole lab into Canvas</h2></header>
+        <div class="idrow">
+          <div class="turn" style="margin:0"><label for="r-name">Your name</label><input type="text" id="r-name" data-key="name" autocomplete="name"></div>
+          <div class="turn" style="margin:0"><label for="r-period">Class period</label><input type="text" id="r-period" data-key="period" inputmode="numeric"></div>
+        </div>
+        <p class="warn" id="unfinished" hidden></p>
+        <label class="lbl" for="allOut">All your answers from every station, ready to paste:</label>
+        <textarea id="allOut" class="out" readonly></textarea>
+        <div class="copyrow"><button class="btn primary big" id="copyAll" type="button">Copy</button><span class="status" id="copyAllStatus" aria-live="polite"></span></div>
+        <ol>
+          <li>Click <b>Copy</b>.</li>
+          <li>Open the Columbian Exchange Lab assignment in Canvas and click in its text box.</li>
+          <li>Paste with <b>Ctrl+V</b>, then submit.</li>
+        </ol>
+        <p class="muted" style="font-size:.9rem">If the Copy button doesn't work, click in the box above, press <b>Ctrl+A</b> to select everything, then <b>Ctrl+C</b> to copy it.</p>
+      </section>
+    </div>
+  </main>
+
+  <noscript><p>This lab needs JavaScript turned on.</p></noscript>
+</div>
+
+<!-- Each station lives in its own file. Add new ones here as they're built. -->
+<script src="maps-data.js"></script>
+<script src="station-maps.js"></script>
+<script src="station-mine.js"></script>
+<script src="station-data.js"></script>
+<script src="station-docs.js"></script>
+<script src="station-score.js"></script>
+
+<script>
+(function(){
+"use strict";
+const LAB = window.LAB = window.LAB || {};
+LAB.stations = LAB.stations || {};
+const $ = id => document.getElementById(id);
+
+/* ---------- saved answers (this browser only) ---------- */
+const KEY = "columbian-lab-v1";
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch(e) { store = {}; }
+LAB.store = store;
+LAB.save = function(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch(e) {} };
+LAB.filled = k => !!String(store[k] == null ? "" : store[k]).trim();
+
+/* Hook up every [data-key] field inside root to the saved answers. */
+LAB.bind = function(root){
+  root.querySelectorAll("[data-key]").forEach(el => {
+    if (el.dataset.bound) return;
+    el.dataset.bound = "1";
+    el.value = store[el.dataset.key] || "";
+    el.addEventListener("input", () => { store[el.dataset.key] = el.value; LAB.save(); if (LAB.onChange) LAB.onChange(); });
+  });
+};
+
+/* Copy text to the clipboard, with a select-it-yourself fallback. */
+LAB.copy = function(text, statusEl, outEl, note){
+  if (outEl) outEl.value = text;
+  const ok = () => { statusEl.textContent = note || "Copied! Now paste it into Canvas."; };
+  const fallback = () => {
+    if (outEl) { outEl.focus(); outEl.select(); }
+    statusEl.textContent = "Your answers are selected in the box below. Press Ctrl+C to copy.";
+  };
+  let settled = false;
+  const finish = fn => () => { if (!settled) { settled = true; fn(); } };
+  setTimeout(finish(fallback), 1500);   // some browsers never answer; don't leave students waiting
+  try { navigator.clipboard.writeText(text).then(finish(ok), finish(fallback)); } catch(e) { finish(fallback)(); }
+};
+LAB.ans = k => (String(store[k] || "").trim() || "(no answer yet)");
+LAB.header = function(title){
+  return [title, "Name: " + (store.name || "") + "    Period: " + (store.period || ""), ""];
+};
+
+/* ---------- the stations (in suggested order) ---------- */
+const STATIONS = [
+  {id:"maps",  kind:"Maps",      name:"The Map Room",
+   blurb:"Sort out what crossed the ocean in each direction, watch it spread, then follow Potosí's silver all the way around the world."},
+  {id:"mine",  kind:"3D model",  name:"The Silver Mountain",
+   blurb:"Explore Potosí, the mountain of silver that made Spain rich: the mine shafts, the forced laborers, the mills, and the mint."},
+  {id:"data",  kind:"Data",      name:"The Data Lab",
+   blurb:"Predict, then check: how far the Native population fell, what American silver did to prices in Spain, and what the potato did for Europe."},
+  {id:"docs",  kind:"Documents", name:"The Document Desk",
+   blurb:"HIPP Columbus, a Nahua account of smallpox, a Spanish soldier who marched with Cortés, and Bartolomé de las Casas."},
+  {id:"score", kind:"Scorecard", name:"The Scorecard",
+   blurb:"Sort the gains and losses for Europeans, Native Americans, Africans, and Asians, and decide who came out ahead."}
+];
+
+function isDone(s){ const mod = LAB.stations[s.id]; return !!(mod && mod.done && mod.done()); }
+function finishedCount(){ return STATIONS.filter(isDone).length; }
+function unfinishedNote(){
+  const left = STATIONS.filter(s => !isDone(s)).map(s => s.name);
+  $("unfinished").hidden = !left.length;
+  $("unfinished").textContent = left.length ? "Not finished yet: " + left.join(", ") + ". You can still copy, but finish these first if you can." : "";
+}
+
+/* The end of every station: is it finished, and where to go next. */
+function renderFinish(root, meta){
+  const box = root.querySelector("[data-finish]"); if (!box) return;
+  const done = isDone(meta), left = STATIONS.length - finishedCount();
+  box.className = "finish";
+  box.innerHTML = `<div class="fs${done ? " ok" : ""}"><span class="ic" aria-hidden="true">${done ? "✓" : ""}</span><span>${done
+      ? "You've finished " + meta.name + "!"
+      : "Answer every question on this page to finish " + meta.name + "."}</span></div>
+    <p>Your answers save automatically. ${done && left === 0
+      ? "All five stations are done. Open the Lab Report to answer the lab question and copy everything into Canvas."
+      : "When every station is finished, you'll copy all your answers into Canvas at once, from the Lab Report."}</p>
+    <div class="row"><a class="btn primary" href="#">Back to the lab</a>${done && left === 0 ? '<a class="btn" href="#report">Go to the Lab Report</a>' : ""}</div>`;
+}
+
+function renderHub(){
+  const list = $("stationList");
+  list.innerHTML = "";
+  STATIONS.forEach((s, i) => {
+    const mod = LAB.stations[s.id];
+    const li = document.createElement("li");
+    const ready = !!mod;
+    const done = ready && mod.done && mod.done();
+    const chip = done ? '<span class="chip done">✓ Finished</span>' : ready ? '<span class="chip ready">Open</span>' : '<span class="chip">Coming soon</span>';
+    const badge = done ? '<span class="badge" aria-hidden="true">✓</span>' : "";
+    const inner = `${badge}<span class="kind"><span>Station ${i+1} · ${s.kind}</span></span><span class="nm">${s.name}</span><span class="bl">${s.blurb}</span>${chip}`;
+    li.innerHTML = ready ? `<a class="st${done ? " done" : ""}" href="#${s.id}"${done ? ` aria-label="${s.name}, finished"` : ""}>${inner}</a>` : `<div class="st soon" aria-disabled="true">${inner}</div>`;
+    list.appendChild(li);
+  });
+  const n = finishedCount(), prog = $("hubProg");
+  prog.textContent = n + " of " + STATIONS.length + " finished";
+  prog.classList.toggle("all", n === STATIONS.length);
+  const li = document.createElement("li");
+  li.innerHTML = `<a class="st report" href="#report"><span class="kind"><span>Last step</span></span><span class="nm">Lab Report</span><span class="bl">Answer the question with evidence from the stations, then copy your whole lab into Canvas.</span><span class="chip ready">Open</span></a>`;
+  list.appendChild(li);
+}
+
+function renderReport(){
+  const ul = $("checklist");
+  ul.innerHTML = "";
+  STATIONS.forEach(s => {
+    const mod = LAB.stations[s.id];
+    const done = mod && mod.done && mod.done();
+    const state = !mod ? "coming soon" : done ? "done" : "not finished yet";
+    ul.insertAdjacentHTML("beforeend", `<li><span class="mk ${done ? "ok" : ""}" aria-hidden="true">${done ? "✓" : "○"}</span><span>${s.name} <span class="muted">(${state})</span></span></li>`);
+  });
+  LAB.bind($("report"));
+  $("allOut").value = buildAll();
+  unfinishedNote();
+}
+
+function buildAll(){
+  const L = LAB.header("THE COLUMBIAN EXCHANGE LAB: Lab Report");
+  L.push("QUESTION: Who gained the most from the Columbian Exchange? And who paid the highest price?", "");
+  L.push("CLAIM #1: Who gained the most from the Columbian Exchange?", LAB.ans("claim"), "",
+         "CLAIM #2: Who paid the highest price?", LAB.ans("claim2"), "", "EVIDENCE", LAB.ans("evidence"), "", "REASONING", LAB.ans("reasoning"));
+  STATIONS.forEach(s => {
+    const mod = LAB.stations[s.id];
+    if (mod && mod.lines) { L.push("", "------------------------------", s.name.toUpperCase(), ""); L.push(...mod.lines()); }
+  });
+  return L.join("\n");
+}
+$("copyAll").addEventListener("click", () => {
+  const blanks = ["claim","claim2","evidence","reasoning","name"].filter(k => !LAB.filled(k)).length;
+  LAB.copy(buildAll(), $("copyAllStatus"), $("allOut"),
+    blanks ? `Copied. Heads up: ${blanks} box${blanks > 1 ? "es are" : " is"} still blank.` : "Copied! Now paste it into Canvas.");
+});
+LAB.onChange = function(){
+  if (!$("report").hidden) { $("allOut").value = buildAll(); unfinishedNote(); }
+  if (!$("station").hidden && mounted) renderFinish($("stationBody"), STATIONS.find(s => s.id === mounted));
+};
+
+/* ---------- simple page switching by #address ---------- */
+let mounted = null;
+function route(){
+  const id = (location.hash || "").replace("#", "");
+  const mod = LAB.stations[id];
+  $("hub").hidden = !!(mod || id === "report");
+  $("station").hidden = !mod;
+  $("report").hidden = id !== "report";
+  if (mod) {
+    const meta = STATIONS.find(s => s.id === id);
+    const body = $("stationBody");
+    if (mounted !== id) {
+      body.innerHTML = "";
+      mod.mount(body, {meta, number: STATIONS.indexOf(meta) + 1});
+      LAB.bind(body);
+      mounted = id;
+    }
+    renderFinish(body, meta);
+    document.title = meta.name + " · The Columbian Exchange Lab";
+  } else if (id === "report") {
+    renderReport();
+    document.title = "Lab Report · The Columbian Exchange Lab";
+  } else {
+    renderHub();
+    document.title = "The Columbian Exchange Lab";
+  }
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+route();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Silver Mountain of Potosí, about 1600</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F0E1; --panel:#FBF8EF; --stage-a:#EEF3F6; --stage-b:#C7D5DE; --fog:#D3DEE5;
+  --ink:#1B2A4A; --ink-soft:#4C5874; --gold:#C9A227; --gold-ink:#7A6012;
+  --rule:rgba(27,42,74,.16); --card-shadow:0 10px 30px rgba(27,42,74,.18);
+  --pin-bg:#1B2A4A; --pin-fg:#F5F0E1; --ok:#2E7D4F;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1A2E; --panel:#14213A; --stage-a:#26385A; --stage-b:#0F1A2E; --fog:#1B2A45;
+    --ink:#F2EDDD; --ink-soft:#B7BFCF; --gold:#C9A227; --gold-ink:#E3C55E;
+    --rule:rgba(242,237,221,.14); --card-shadow:0 10px 30px rgba(0,0,0,.45);
+    --pin-bg:#C9A227; --pin-fg:#0F1A2E; --ok:#5FBF86;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1A2E; --panel:#14213A; --stage-a:#26385A; --stage-b:#0F1A2E; --fog:#1B2A45;
+  --ink:#F2EDDD; --ink-soft:#B7BFCF; --gold:#C9A227; --gold-ink:#E3C55E;
+  --rule:rgba(242,237,221,.14); --card-shadow:0 10px 30px rgba(0,0,0,.45);
+  --pin-bg:#C9A227; --pin-fg:#0F1A2E; --ok:#5FBF86;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%}
+body{height:100%;margin:0;background:var(--paper);color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-size:16px;line-height:1.6}
+h1,h2,h3{font-family:"Libre Caslon Text",Georgia,"Times New Roman",serif;font-weight:400;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100%}
+.stage{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--stage-a) 0%,var(--stage-b) 70%)}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.hint{position:absolute;top:14px;left:16px;right:16px;max-width:30em;font-size:.85rem;color:var(--ink-soft);pointer-events:none;margin:0}
+.caption{position:absolute;top:14px;right:16px;width:min(360px,calc(100% - 32px));background:var(--panel);border-left:4px solid var(--gold);box-shadow:var(--card-shadow);padding:10px 14px;font-size:.95rem;border-radius:2px}
+.caption[hidden]{display:none}
+.caption .n{display:block;font-size:.8rem;color:var(--gold-ink);font-family:"Libre Caslon Text",Georgia,serif;font-weight:700}
+.caption button{margin-top:8px;background:var(--ink);color:var(--panel);border:0;border-radius:3px;padding:5px 12px;cursor:pointer;font-size:.88rem}
+.pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;border:0;padding:0;background:none;display:flex;align-items:center;gap:6px;cursor:pointer;transform:translate(-9px,-9px)}
+.pin .dot{width:18px;height:18px;border-radius:50%;background:var(--pin-bg);border:2px solid var(--gold);box-shadow:0 1px 4px rgba(0,0,0,.35);flex:none}
+.pin .lbl{font-size:.8rem;white-space:nowrap;background:var(--panel);color:var(--ink);padding:2px 8px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.25);opacity:0;transition:opacity .15s}
+.pin:hover .lbl,.pin:focus-visible .lbl,.pin.on .lbl{opacity:1}
+.pin.on .dot{background:var(--gold)}
+.pin.seen .dot{background:#2E7D4F}
+.pin.on.seen .dot{background:var(--gold)}
+.pins.off .pin:not(.on){display:none}
+.card{position:absolute;left:16px;bottom:16px;width:min(460px,calc(100% - 32px));max-height:64%;overflow:auto;background:var(--panel);border-left:4px solid var(--gold);box-shadow:var(--card-shadow);padding:18px 22px 20px;border-radius:2px}
+.card[hidden]{display:none}
+.card h2{font-size:1.4rem;line-height:1.2;margin-bottom:.55rem;padding-right:3.5rem}
+.card p{margin:0 0 .75rem;max-width:62ch}
+.card .close{position:absolute;top:12px;right:12px;background:none;border:1px solid var(--rule);border-radius:3px;padding:2px 10px;font-size:.85rem;cursor:pointer;color:var(--ink-soft)}
+.card .close:hover{color:var(--ink);border-color:var(--ink-soft)}
+.card .close-bottom{display:block;width:100%;margin-top:.5rem;background:none;border:1px solid var(--rule);border-radius:3px;padding:7px 10px;font-size:.9rem;cursor:pointer;color:var(--ink-soft)}
+.card blockquote{margin:.4rem 0 .9rem;padding:.2rem 0 .2rem 1rem;border-left:2px solid var(--gold);font-style:italic}
+.card blockquote cite{display:block;font-style:normal;font-size:.85rem;color:var(--ink-soft);margin-top:.25rem}
+.card .after{font-size:.95rem;border-left:3px solid var(--ink-soft);padding-left:.8rem}
+.card .fact{font-size:.9rem;color:var(--ink-soft);border-top:1px solid var(--rule);padding-top:.6rem;margin-top:.2rem}
+.panel{background:var(--panel);border-left:1px solid var(--rule);overflow:auto;padding:26px 24px 40px}
+.panel h1{font-size:1.75rem;line-height:1.15;margin-bottom:.35rem}
+.panel .sub{font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;color:var(--ink-soft);margin:0 0 1rem}
+.panel p{margin:0 0 1rem}
+.note{border:1px solid var(--rule);border-left:3px solid var(--gold);padding:12px 14px;font-size:.92rem;margin:0 0 1.2rem}
+.note p{margin:0}
+.panel h3{font-size:1.05rem;margin:1.4rem 0 .5rem;color:var(--gold-ink)}
+.run{display:grid;gap:.5rem}
+.run button{background:var(--ink);color:var(--panel);border:0;border-radius:3px;padding:9px 14px;cursor:pointer;text-align:left;font-size:.95rem}
+.run button:hover{opacity:.9}
+.run button[aria-pressed="true"]{outline:2px solid var(--gold);outline-offset:1px}
+.run .small{font-size:.85rem;color:var(--ink-soft);margin:0}
+.toggles{display:grid;gap:.45rem;margin:0}
+.toggles label{display:flex;gap:.6rem;align-items:center;cursor:pointer;font-size:.95rem}
+.toggles input{width:18px;height:18px;accent-color:var(--gold);margin:0}
+.reset{margin-top:.8rem;background:none;border:1px solid var(--ink-soft);border-radius:3px;padding:5px 14px;cursor:pointer;font-size:.92rem}
+.reset:hover{background:var(--ink);color:var(--panel)}
+.parts{list-style:none;margin:0;padding:0}
+.parts li{margin:0}
+.parts button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:7px 2px;cursor:pointer;font-size:.97rem}
+.parts button:hover{color:var(--gold-ink)}
+.parts button[aria-current="true"]{color:var(--gold-ink);font-weight:700}
+.parts button .ck{color:var(--ok);font-weight:700}
+.about-btn{margin-top:1.4rem;display:block;width:100%;text-align:left;background:none;border:1px solid var(--rule);border-left:3px solid var(--gold);padding:10px 14px;cursor:pointer}
+.about-btn strong{font-family:"Libre Caslon Text",Georgia,serif;font-weight:400;font-size:1.05rem;display:block}
+.about-btn span{font-size:.88rem;color:var(--ink-soft)}
+.fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:2rem;text-align:center}
+@media (max-width: 860px){
+  html,body{height:auto}
+  .app{grid-template-columns:1fr;height:auto}
+  .stage{height:64svh;min-height:380px}
+  .panel{border-left:0;border-top:1px solid var(--rule);overflow:visible;padding:22px 18px 36px}
+  .card{left:10px;right:10px;bottom:10px;width:auto;max-height:52%;padding:14px 16px 16px}
+  .card h2{font-size:1.22rem}
+  .hint{font-size:.8rem}
+  .caption{top:auto;bottom:10px;left:10px;right:10px;width:auto;font-size:.88rem}
+  .pin .dot{width:13px;height:13px;border-width:2px}
+}
+@media (prefers-reduced-motion: reduce){ .pin .lbl{transition:none} }
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage" id="stage" aria-label="3D model of the silver mountain of Potosí and the city at its foot, about 1600, with its mine shafts, mills, artificial lakes, and royal mint">
+    <p class="hint" id="hint">Drag to turn. Scroll or pinch to zoom. Right-drag or two-finger drag to slide. Tap any marker to learn about it.</p>
+    <div class="pins" id="pins"></div>
+    <div class="caption" id="caption" hidden aria-live="polite"><span class="n" id="capN"></span><span id="capT"></span><br><button type="button" id="capBack">Back to the outside view</button></div>
+    <section class="card" id="card" hidden aria-live="polite">
+      <button class="close" id="closeCard" type="button">Close</button>
+      <div id="cardBody"></div>
+      <button class="close-bottom" id="closeCard2" type="button">Close</button>
+    </section>
+  </main>
+
+  <aside class="panel">
+    <h1>The Silver Mountain</h1>
+    <p class="sub">Potosí, in the Andes of what is now Bolivia, about 1600</p>
+    <p>For a century after 1545, this one mountain produced more silver than anywhere else on Earth. Explore how the silver was dug, crushed, refined, and turned into coins, and who did the work.</p>
+    <div class="note"><p>This is a simplified reconstruction. The mountain, the city, the mills, and the lakes are squeezed together so they fit on one screen. See “About this model.”</p></div>
+
+    <h3>Look around</h3>
+    <div class="run">
+      <button type="button" id="vXray" aria-pressed="false">See inside the mountain</button>
+      <button type="button" id="vOver" aria-pressed="true">Outside view</button>
+      <p class="small">See inside the mountain to follow the tunnels and shafts where the miners worked.</p>
+    </div>
+    <h3>Show</h3>
+    <div class="toggles">
+      <label><input type="checkbox" id="tPins" checked> Show markers</label>
+    </div>
+    <button class="reset" id="reset" type="button">Reset view</button>
+
+    <h3>The mountain</h3>
+    <ul class="parts" data-group="mountain"></ul>
+    <h3>The workers</h3>
+    <ul class="parts" data-group="workers"></ul>
+    <h3>From ore to silver</h3>
+    <ul class="parts" data-group="silver"></ul>
+    <h3>The city and the road</h3>
+    <ul class="parts" data-group="city"></ul>
+
+    <button class="about-btn" type="button" data-key="about">
+      <strong>About this model</strong>
+      <span>What is known, and what is a reconstruction</span>
+    </button>
+  </aside>
+</div>
+
+<script src="../../brooks-ship/lib/three.min.js"></script>
+<script src="../../brooks-ship/lib/OrbitControls.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ---------------- Content ---------------- */
+const INFO = {
+  mountain:{group:"mountain",title:"Cerro Rico, the Rich Mountain",body:[
+    "In 1545 Spaniards learned that this mountain, high in the Andes, was full of silver ore. Spanish accounts give the credit for finding it to a Native man named Diego Huallpa. Within a few years it was the richest silver mine in the world.",
+    "The mountain rises to about 4,800 meters (more than 15,700 feet). The city at its foot sits at about 4,000 meters (more than 13,000 feet), so high that little food grows nearby. Almost everything people ate, wore, or used had to be carried up into the mountains."],
+    fact:"Spaniards made the mountain's name a word for great wealth: vale un Potosí, “it's worth a Potosí.” Spanish dictionaries still define potosí as “extraordinary wealth.”"},
+  huayras:{group:"mountain",title:"Wind furnaces",body:[
+    "In the first years, Native smelters melted the silver out of the richest ore in small clay furnaces called huayras, from the Quechua word for wind. Holes in their sides let the strong mountain wind fan the charcoal fire until it was hot enough to melt silver.",
+    "The Spanish depended on this Andean technology. Visitors wrote that at night the hillsides glowed with the furnaces' fires."],
+    after:"By the 1560s the richest ore was running out. The furnaces couldn't profit from poorer ore, and Potosí's output fell, until mercury changed everything (see “Mercury”)."},
+  shafts:{group:"mountain",title:"Into the mountain",body:[
+    "Miners followed the silver veins deep into the mountain through tunnels and shafts. They worked by candlelight in cold, dusty, airless passages, broke the ore loose with iron bars and hammers, and carried it up to the surface on their backs, climbing long ladders.",
+    "Cave-ins, falls, and bad air killed and injured many miners. Breathing the rock dust ruined their lungs."],
+    quote:{text:"About four years ago, to finish ruining this land, a mouth of hell was discovered, which a great number of people enter every year, whom the greed of the Spaniards sacrifices to their god. It is a silver mine called Potosí.",cite:"Domingo de Santo Tomás, a Dominican friar, in a letter to the Council of the Indies, July 1, 1550 (translated for this lab)"}},
+  mitayos:{group:"workers",title:"The mita: forced labor",body:[
+    "There weren't enough willing workers for such dangerous work. In 1573 the viceroy of Peru, Francisco de Toledo, turned an old Inca labor tax, the mit'a, into a forced draft for the mines. Sixteen provinces of the Andes had to send one out of every seven adult men to Potosí each year, about 13,500 men.",
+    "Many walked for weeks to get here, often bringing their wives and children. Their pay was too low to live on, so many also worked for wages in their weeks off. Over time, many Native families fled their home villages to escape the draft."],
+    fact:"Not everyone here was a draftee. Thousands of wage workers, called mingas, worked in the mines too, and enslaved Africans worked in the mint, the mills, and the city."},
+  coca:{group:"workers",title:"Coca leaves",body:[
+    "Andean peoples had chewed coca leaves for centuries, and under the Inca coca was precious. At Potosí, miners chewed it to dull their hunger, the cold, and exhaustion during long shifts underground.",
+    "Selling coca to the miners became one of the biggest businesses in Peru, and Spanish growers and merchants made fortunes from it."]},
+  mercury:{group:"silver",title:"Mercury",body:[
+    "In the 1570s, refiners began mixing finely ground ore with mercury, salt, and water, spread out in paved yards like this one. Mercury grabs onto silver. Heating the mixture afterward drives the mercury off and leaves the silver behind.",
+    "The new method could pull silver out of poorer ore, and production soared. Most of the mercury came from Huancavelica, in Peru, where Native draftees dug it out of a mine so deadly that it was called the mine of death."],
+    fact:"Mercury vapor is poisonous. Refinery workers who breathed it suffered from trembling, sickness, and early death."},
+  mills:{group:"silver",title:"Mills and lakes",body:[
+    "Before it could be mixed with mercury, the ore had to be crushed to powder. Water-powered mills, called ingenios, did the job: a big water wheel lifted heavy hammers that pounded the ore. About 140 mills lined the water channel that ran through the city.",
+    "There isn't much water at 4,000 meters, so workers built dams in the hills above the city to store rain and melting snow. About 22 of these artificial lakes, called lagunas, fed the channel and kept the mills turning."]},
+  mint:{group:"silver",title:"The royal mint",body:[
+    "Refined silver was cast into bars, and the king of Spain took a fifth of all of it, a tax called the royal fifth. In the 1570s Spain built a royal mint here to turn silver into coins.",
+    "Its most famous coin was the piece of eight, worth eight reales. Pieces of eight from Potosí and Mexico were used all over the world, from China to the Thirteen Colonies. The Spanish dollar was legal money in the United States until 1857."],
+    fact:"Enslaved Africans were among the workers who ran the mint. The grand mint building that stands in Potosí today was built in the 1750s and 1760s."},
+  city:{group:"city",title:"A city of 160,000",body:[
+    "By the 1600s, around 160,000 people lived in Potosí, one of the biggest cities in the world at the time. It had dozens of churches, mansions for rich Spaniards, gambling halls, and theaters.",
+    "Merchants brought luxuries from everywhere: silk from China, fine cloth from Flanders, wine from Spain. Native workers lived in their own neighborhoods around the Spanish center."],
+    fact:"Potosí is a UNESCO World Heritage Site today, and miners still dig in the mountain."},
+  llamas:{group:"city",title:"The road to the sea",body:[
+    "Llama trains, driven by Native herders, carried silver bars down to Arica, on the Pacific coast, and came back loaded with food, wine, cloth, and mercury. A llama can carry about 25 to 30 kilograms (55 to 65 pounds) through thin mountain air.",
+    "From Arica, the silver began its long journey to Spain, and to China. (Follow it on Map 2 in the Map Room.)"]},
+  about:{group:null,title:"About this model",body:[
+    "Known: the mountain, the mine shafts, the wind furnaces, the mita, the water-powered mills, the artificial lakes, the royal mint, and the llama trains are all well documented.",
+    "Reconstructed: the layout is simplified and squeezed together so it fits on one screen. The buildings, mills, and people stand for things that were really there; they are not exact copies. The real city lies north of the mountain, and the lakes are in the hills to the east.",
+    "Sources: Kris Lane, Potosí: The Silver City That Changed the World (2019); Peter Bakewell, Miners of the Red Mountain (1984); UNESCO World Heritage Centre, “City of Potosí”; Domingo de Santo Tomás to the Council of the Indies, July 1, 1550; Real Academia Española, Diccionario de la lengua española, “potosí.”"]}
+};
+const ORDER=["mountain","huayras","shafts","mitayos","coca","mercury","mills","mint","city","llamas"];
+
+/* ---------------- Visited parts (the lab page saves them) ---------------- */
+const inFrame = window.parent !== window;
+const seen = new Set();
+try{ const s=JSON.parse(localStorage.getItem("columbian-lab-v1")||"{}"); String(s.mineSeen||"").split(",").forEach(k=>{ if(ORDER.includes(k)) seen.add(k); }); }catch(e){}
+function report(){ if(!inFrame) return; try{ window.parent.postMessage({lab:"potosi3d",seen:[...seen],total:ORDER.length},location.origin); }catch(e){} }
+
+const stage=document.getElementById("stage");
+function fail(msg){ const d=document.createElement("div"); d.className="fallback"; d.textContent=msg; stage.appendChild(d); }
+const prefersReduced=window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------------- Panel and cards (work even without 3D) ---------------- */
+const card=document.getElementById("card"), cardBody=document.getElementById("cardBody");
+function el(t,text,cls){ const e=document.createElement(t); if(text!=null) e.textContent=text; if(cls) e.className=cls; return e; }
+function renderCard(k){
+  cardBody.innerHTML=""; const d=INFO[k];
+  cardBody.appendChild(el("h2",d.title));
+  d.body.forEach(t=>cardBody.appendChild(el("p",t)));
+  if(d.quote){ const q=el("blockquote"); q.appendChild(el("span",d.quote.text)); q.appendChild(el("cite",d.quote.cite)); cardBody.appendChild(q); }
+  if(d.after) cardBody.appendChild(el("p",d.after,"after"));
+  if(d.fact) cardBody.appendChild(el("p",d.fact,"fact"));
+  card.scrollTop=0;
+}
+document.querySelectorAll(".parts").forEach(ul=>{
+  ORDER.filter(k=>INFO[k].group===ul.dataset.group).forEach(k=>{
+    const li=document.createElement("li"), b=document.createElement("button"); b.type="button"; b.dataset.key=k;
+    b.innerHTML='<span></span><span class="ck" aria-hidden="true"></span>'; b.firstChild.textContent=INFO[k].title;
+    b.addEventListener("click",()=>select(k,true)); li.appendChild(b); ul.appendChild(li);
+  });
+});
+let pins={};
+function markSeen(){
+  document.querySelectorAll(".parts button").forEach(b=>{ const s=seen.has(b.dataset.key); b.querySelector(".ck").textContent=s?"✓":""; b.setAttribute("aria-label",INFO[b.dataset.key].title+(s?" (visited)":"")); });
+  Object.entries(pins).forEach(([k,p])=>p.el.classList.toggle("seen",seen.has(k)));
+}
+markSeen();
+document.querySelector(".about-btn").addEventListener("click",()=>select("about",false));
+document.getElementById("closeCard").addEventListener("click",()=>select(null));
+document.getElementById("closeCard2").addEventListener("click",()=>select(null));
+let onSelect=null;
+function select(k,fly){
+  document.querySelectorAll(".parts button").forEach(b=>b.setAttribute("aria-current",b.dataset.key===k?"true":"false"));
+  Object.entries(pins).forEach(([pk,p])=>p.el.classList.toggle("on",pk===k));
+  if(onSelect) onSelect(k,fly);
+  if(!k){ card.hidden=true; return; }
+  if(k!=="about" && !seen.has(k)){ seen.add(k); markSeen(); report(); }
+  renderCard(k); card.hidden=false;
+  if(window.innerWidth<=860){ const r=stage.getBoundingClientRect(); if(r.bottom<80||r.top<-r.height*0.4) stage.scrollIntoView({behavior:prefersReduced?"auto":"smooth",block:"start"}); }
+}
+
+if(!window.THREE || !THREE.OrbitControls){ fail("The 3D model could not load. Try reloading the page. The descriptions in the side panel still work."); report(); return; }
+build();
+
+function build(){
+let renderer;
+try{ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true}); }
+catch(e){ fail("Your browser could not start 3D graphics (WebGL). Try a different browser or device. The descriptions in the side panel still work."); report(); return; }
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setClearColor(0x000000,0);
+stage.insertBefore(renderer.domElement, stage.firstChild);
+
+/* Units: about 10 meters each, squeezed. The mountain stands at the origin; the city lies in front of it (+z). */
+const scene=new THREE.Scene();
+function fogColor(){ const c=getComputedStyle(document.documentElement).getPropertyValue("--fog").trim()||"#d3dee5"; return new THREE.Color(c); }
+scene.fog=new THREE.Fog(fogColor(),330,720);
+if(window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>scene.fog.color.copy(fogColor()));
+const camera=new THREE.PerspectiveCamera(40,1,0.5,3000);
+const HOME={pos:new THREE.Vector3(), target:new THREE.Vector3(18,16,52)};
+const HOME_DIR=new THREE.Vector3(0.42,0.5,1).normalize();
+function fitHome(){
+  const w=stage.clientWidth||1000, h=stage.clientHeight||700, asp=w/h, t=Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  const d=Math.max((asp<0.9?150:175)/(t*asp), 95/t);
+  HOME.pos.copy(HOME.target).addScaledVector(HOME_DIR,d);
+}
+fitHome(); camera.position.copy(HOME.pos);
+const controls=new THREE.OrbitControls(camera, renderer.domElement);
+controls.target.copy(HOME.target); controls.enableDamping=true; controls.dampingFactor=0.08;
+controls.minDistance=22; controls.maxDistance=520; controls.maxPolarAngle=Math.PI*0.47; controls.enablePan=true; controls.screenSpacePanning=false;
+controls.update();
+
+scene.add(new THREE.HemisphereLight(0xf1f0ec,0x5e5446,0.62));
+const sun=new THREE.DirectionalLight(0xfff5e6,0.72); sun.position.set(120,200,160); scene.add(sun);
+const fill=new THREE.DirectionalLight(0xdfe8ff,0.25); fill.position.set(-150,80,-60); scene.add(fill);
+
+const pickables=[], byKey={};
+function tag(obj,key){ obj.traverse(o=>{ if(o.isMesh){ o.userData.key=key; (byKey[key]=byKey[key]||[]).push(o); pickables.push(o); } }); return obj; }
+function mat(color,opts){ return new THREE.MeshStandardMaterial(Object.assign({color,roughness:0.92,metalness:0},opts||{})); }
+function box(w,h,d,color,x,y,z,opts){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color,opts)); m.position.set(x,y,z); return m; }
+function cyl(rt,rb,h,color,x,y,z,opts,seg){ const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||12),mat(color,opts)); m.position.set(x,y,z); return m; }
+function rng(seed){ return ()=>{ seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const R=rng(1545);
+
+/* ---------------- The ground ---------------- */
+const groundGeo=new THREE.PlaneGeometry(1400,1400,70,70); groundGeo.rotateX(-Math.PI/2);
+{ const pos=groundGeo.attributes.position, col=[];
+  const c1=new THREE.Color(0xa29479), c2=new THREE.Color(0x8c806a), c3=new THREE.Color(0xb3a68d);
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i), z=pos.getZ(i), d=Math.hypot(x,z);
+    let y=0;
+    if(d>230) y=(d-230)*0.09*(1+0.5*Math.sin(x*0.013)*Math.cos(z*0.011));           // distant hills
+    y+=1.2*Math.sin(x*0.05)*Math.sin(z*0.043)*(d>120?1:0.2);
+    // the eastern hills, where the lakes are
+    const hx=x-175, hz=z-20; y+=Math.max(0,26-0.0026*(hx*hx+hz*hz*1.3));
+    pos.setY(i,Math.max(y,-0.2));
+    const t=0.5+0.5*Math.sin(x*0.031+z*0.017), c=c1.clone().lerp(t>0.5?c3:c2,Math.abs(t-0.5)*1.2);
+    col.push(c.r,c.g,c.b);
+  }
+  groundGeo.setAttribute("color",new THREE.Float32BufferAttribute(col,3)); groundGeo.computeVertexNormals(); }
+const ground=new THREE.Mesh(groundGeo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1})); scene.add(ground);
+function groundY(x,z){ const d=Math.hypot(x,z); let y=0; if(d>230) y=(d-230)*0.09*(1+0.5*Math.sin(x*0.013)*Math.cos(z*0.011)); y+=1.2*Math.sin(x*0.05)*Math.sin(z*0.043)*(d>120?1:0.2); const hx=x-175, hz=z-20; y+=Math.max(0,26-0.0026*(hx*hx+hz*hz*1.3)); return Math.max(y,-0.2); }
+
+/* ---------------- Cerro Rico ---------------- */
+const PROFILE=[[72,0],[62,6],[50,14],[38,24],[27,35],[18,45],[10,53],[4,58.5],[0.01,61]];
+function radiusAt(y){ for(let i=0;i<PROFILE.length-1;i++){ const a=PROFILE[i], b=PROFILE[i+1]; if(y>=a[1]&&y<=b[1]){ const t=(y-a[1])/(b[1]-a[1]); return a[0]+(b[0]-a[0])*t; } } return 0; }
+function bump(phi,y){ return (2.0*Math.sin(5*phi+y*0.25)+1.3*Math.sin(11*phi-y*0.4)+0.8*Math.sin(23*phi+y*0.9)+0.5*Math.sin(41*phi-y*1.3))*Math.min(1,y/6)*(1-y/70); }
+function surface(phi,y,out){ const r=Math.max(0,radiusAt(y)+bump(phi,y)); return [r*Math.sin(phi), y, r*Math.cos(phi)]; }
+const mtnGeo=new THREE.LatheGeometry(PROFILE.map(p=>new THREE.Vector2(p[0],p[1])),96);
+{ const pos=mtnGeo.attributes.position, col=[];
+  const red=new THREE.Color(0x8c4a34), ochre=new THREE.Color(0xa06a4c), dark=new THREE.Color(0x5e3424), grey=new THREE.Color(0x857469);
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i), y=pos.getY(i), z=pos.getZ(i), r=Math.hypot(x,z), phi=Math.atan2(x,z);
+    if(r>0.05){ const nr=r+bump(phi,y); pos.setX(i,x/r*nr); pos.setZ(i,z/r*nr); }
+    const band=0.5+0.5*Math.sin(y*0.55+3*Math.sin(phi*3)), streak=0.5+0.5*Math.sin(phi*17+y*0.2);
+    const c=red.clone().lerp(ochre,band*0.7).lerp(dark,streak>0.86?0.5:0).lerp(grey,Math.max(0,(y-46)/20));
+    col.push(c.r,c.g,c.b);
+  }
+  mtnGeo.setAttribute("color",new THREE.Float32BufferAttribute(col,3)); mtnGeo.computeVertexNormals(); }
+const mtnMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.95,side:THREE.DoubleSide});
+const mountain=new THREE.Mesh(mtnGeo,mtnMat); scene.add(mountain); tag(mountain,"mountain");
+
+// mine entrances (bocaminas) and the spoil heaps below them, on the side facing the city
+const ENTR=[[0.05,30],[-0.32,22],[0.4,18],[0.18,40],[-0.55,34],[0.7,27],[-0.1,12]];
+const mouths=new THREE.Group(); scene.add(mouths);
+const blackMat=mat(0x140c08,{roughness:1});
+ENTR.forEach(([phi,y])=>{
+  const p=surface(phi,y), n=new THREE.Vector3(Math.sin(phi),0.35,Math.cos(phi)).normalize();
+  const g=new THREE.Group(); g.position.set(p[0]+n.x*0.4,p[1],p[2]+n.z*0.4); g.lookAt(g.position.clone().add(n));
+  const hole=new THREE.Mesh(new THREE.BoxGeometry(2.2,2.6,1.6),blackMat); hole.position.set(0,1.3,-0.5); g.add(hole);
+  g.add(box(3.2,0.45,0.6,0x5a3a24,0,2.75,0.35));
+  [-1.35,1.35].forEach(dx=>g.add(box(0.4,2.7,0.6,0x5a3a24,dx,1.35,0.35)));
+  mouths.add(g);
+  const sp=surface(phi,Math.max(1,y-5)), heap=new THREE.Mesh(new THREE.ConeGeometry(3.2,2.6,9),mat(0x7d6a58)); heap.scale.set(1,0.55,1.4);
+  heap.position.set(sp[0]+Math.sin(phi)*1.2,sp[1]-0.4,sp[2]+Math.cos(phi)*1.2); mouths.add(heap);
+});
+tag(mouths,"shafts");
+
+// inside the mountain: tunnels, a shaft with ladders, candles, miners (shown in the inside view)
+const inside=new THREE.Group(); inside.visible=false; scene.add(inside);
+const tunMat=new THREE.MeshStandardMaterial({color:0x2a1810,roughness:1,emissive:0x2a1408,emissiveIntensity:0.5});
+const candleMat=new THREE.MeshBasicMaterial({color:0xffc35a});
+function tunnel(pts,r){
+  const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));
+  inside.add(new THREE.Mesh(new THREE.TubeGeometry(curve,48,r||0.75,8,false),tunMat));
+  for(let t=0.15;t<0.95;t+=0.22){ const q=curve.getPointAt(t); const c=new THREE.Mesh(new THREE.SphereGeometry(0.35,8,6),candleMat); c.position.copy(q).add(new THREE.Vector3(0,0.9,0)); inside.add(c); }
+  return curve;
+}
+const main=surface(0.05,30);
+const curves=[
+  tunnel([main,[main[0]*0.7,28,main[2]*0.7],[2,26,12],[0,25,2],[-6,23,-6]]),
+  tunnel((()=>{const a=surface(-0.32,22); return [a,[a[0]*0.6,20,a[2]*0.6],[-4,18,8],[-1,16,0]];})()),
+  tunnel((()=>{const a=surface(0.4,18); return [a,[a[0]*0.6,17,a[2]*0.6],[7,15,10],[3,14,2],[6,12,-8]];})()),
+  tunnel((()=>{const a=surface(0.18,40); return [a,[a[0]*0.5,38,a[2]*0.6],[2,36,4],[0,34,0]];})()),
+  tunnel([[0,34,0],[0,25,2]],0.7), tunnel([[0,25,2],[-1,16,0]],0.7), tunnel([[-1,16,0],[0,6,-2]],0.7),
+  tunnel([[0,6,-2],[10,5,-6],[18,4.5,-2],[22,4,6]]), tunnel([[0,6,-2],[-12,5,4],[-20,4,2]])
+];
+// ladders in the central shaft
+[[0,34,0,0,25,2],[0,25,2,-1,16,0],[-1,16,0,0,6,-2]].forEach(([x1,y1,z1,x2,y2,z2])=>{
+  const g=new THREE.Group(), a=new THREE.Vector3(x1,y1,z1), b=new THREE.Vector3(x2,y2,z2), len=a.distanceTo(b);
+  const wood=mat(0xc9a36a,{emissive:0x3a2a10,emissiveIntensity:0.6});
+  [-0.45,0.45].forEach(dx=>{ const r=new THREE.Mesh(new THREE.BoxGeometry(0.14,len,0.14),wood); r.position.x=dx; g.add(r); });
+  for(let s=-len/2+0.6;s<len/2;s+=1.1){ const r=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.1,0.1),wood); r.position.y=s; g.add(r); }
+  g.position.copy(a).add(b).multiplyScalar(0.5); g.position.z+=0.6;
+  g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());
+  inside.add(g);
+});
+/* little people */
+const skin=0x7b4a2e, cloth=[0x6b4f3a,0x8a3b2e,0x3f5a6e,0x7a6a3a,0x5a3d5c,0xa27b4a];
+function person(scale,clothCol,load){
+  const g=new THREE.Group(), s=scale||1;
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(0.35*s,0.5*s,1.5*s,8),mat(clothCol)); body.position.y=0.95*s; g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.3*s,10,8),mat(skin)); head.position.y=2.0*s; g.add(head);
+  const hat=new THREE.Mesh(new THREE.CylinderGeometry(0.22*s,0.32*s,0.22*s,8),mat(0x3b2f25)); hat.position.y=2.28*s; g.add(hat);
+  if(load){ const sack=new THREE.Mesh(new THREE.SphereGeometry(0.42*s,8,6),mat(load)); sack.scale.set(1,1.1,0.8); sack.position.set(0,1.45*s,-0.42*s); g.add(sack); }
+  return g;
+}
+const insideMiners=[];
+curves.slice(0,4).forEach((c,i)=>{ [0.35,0.7].forEach((t,j)=>{ const m=person(0.55,cloth[(i+j)%cloth.length],0x8b6a4a); const q=c.getPointAt(t); m.position.copy(q).add(new THREE.Vector3(0,-0.8,0)); inside.add(m); insideMiners.push({m,c,t,sp:0.012+0.004*j}); }); });
+[[0.3,30,0.6],[-0.6,21,0.6],[-0.6,11,0.6]].forEach(([x,y,z])=>{ const m=person(0.55,0x6b4f3a,0x8b6a4a); m.position.set(x,y,z+0.9); inside.add(m); });
+tag(inside,"shafts");
+
+/* ---------------- Wind furnaces (huayras) on the western slope ---------------- */
+const huayras=new THREE.Group(); scene.add(huayras);
+const clay=mat(0x8a5a3a), glowMat=new THREE.MeshBasicMaterial({color:0xff8a2a});
+const HUAY=[[-1.25,9],[-1.35,13],[-1.15,15],[-1.45,8],[-1.05,11],[-1.3,18],[-1.55,12],[-1.2,6],[-1.4,16],[-0.95,7],[-1.6,7],[-1.1,19],[-1.5,17],[-0.9,13],[-1.7,10],[-1.25,22]];
+const glows=[];
+HUAY.forEach(([phi,y])=>{
+  const p=surface(phi,y), g=new THREE.Group(); g.position.set(p[0]*1.02,p[1]-0.3,p[2]*1.02); g.scale.setScalar(1.5);
+  g.add(cyl(0.8,1.15,3.2,0x8a5a3a,0,1.6,0,null,10));
+  const top=new THREE.Mesh(new THREE.CylinderGeometry(0.62,0.62,0.12,10),glowMat); top.position.y=3.22; g.add(top); glows.push(top);
+  for(let k=0;k<3;k++){ const a=k*2.1; const h=new THREE.Mesh(new THREE.BoxGeometry(0.28,0.28,0.2),glowMat); h.position.set(Math.sin(a)*1.0,0.9+k*0.6,Math.cos(a)*1.0); h.lookAt(0,h.position.y,0); g.add(h); glows.push(h); }
+  huayras.add(g);
+});
+tag(huayras,"huayras");
+
+/* ---------------- Workers climbing to the mine ---------------- */
+const climbers=new THREE.Group(); scene.add(climbers);
+const pathPts=[]; for(let i=0;i<=14;i++){ const y=1+i*2.0, phi=0.12+0.22*Math.sin(i*0.9); const p=surface(phi,y); pathPts.push(new THREE.Vector3(p[0]*1.01,p[1]+0.1,p[2]*1.01)); }
+const climbCurve=new THREE.CatmullRomCurve3(pathPts);
+{ const pts=climbCurve.getPoints(80), geo=new THREE.BufferGeometry().setFromPoints(pts); climbers.add(new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xd9c3a0}))); }
+const climbList=[];
+for(let i=0;i<9;i++){ const m=person(1.1,cloth[i%cloth.length],i%3===0?null:0x9a7a55); climbers.add(m); climbList.push({m,t:0.05+i*0.1}); }
+function placeClimbers(dt){ climbList.forEach(c=>{ c.t=(c.t+dt*0.0004)%1; const p=climbCurve.getPointAt(c.t), q=climbCurve.getPointAt(Math.min(1,c.t+0.01)); c.m.position.copy(p); c.m.lookAt(q.x,p.y,q.z); }); }
+placeClimbers(0);
+tag(climbers,"mitayos");
+
+/* ---------------- The coca seller at the foot of the path ---------------- */
+const coca=new THREE.Group(); scene.add(coca);
+{ const p=surface(0.05,1.5); coca.position.set(p[0]+9,0,p[2]+8);
+  coca.add(box(5,0.3,3,0x8a6a44,0,1.2,0)); [[-2.2,-1.2],[2.2,-1.2],[-2.2,1.2],[2.2,1.2]].forEach(([x,z])=>coca.add(box(0.25,1.2,0.25,0x6b4f30,x,0.6,z)));
+  coca.add(box(6,0.2,4,0x9b7b55,0,3.6,0)); [[-2.8,-1.8],[2.8,-1.8],[-2.8,1.8],[2.8,1.8]].forEach(([x,z])=>coca.add(box(0.2,3.6,0.2,0x6b4f30,x,1.8,z)));
+  for(let k=0;k<6;k++){ const b=new THREE.Mesh(new THREE.SphereGeometry(0.55,8,6),mat(0x4f7a2e)); b.scale.set(1,0.6,1); b.position.set(-1.8+k*0.72,1.65,(k%2)*0.6-0.3); coca.add(b); }
+  const v=person(1.1,0x8a3b2e,null); v.position.set(0,0,-2.4); coca.add(v);
+  const b2=person(1.1,0x3f5a6e,null); b2.position.set(1.2,0,2.6); b2.rotation.y=Math.PI; coca.add(b2); }
+tag(coca,"coca");
+
+/* ---------------- The eastern hills: lakes and dams ---------------- */
+const lakes=new THREE.Group(); scene.add(lakes);
+const water=new THREE.MeshStandardMaterial({color:0x5f8fa8,roughness:0.35,metalness:0.1});
+[[160,10,11,7],[188,30,9,6],[172,48,8,5],[196,2,7,5]].forEach(([x,z,rx,rz])=>{
+  const y=groundY(x,z)+0.35, m=new THREE.Mesh(new THREE.CircleGeometry(1,28),water); m.rotation.x=-Math.PI/2; m.scale.set(rx,rz,1); m.position.set(x,y,z); lakes.add(m);
+  const dam=box(rx*1.6,1.6,1.3,0x8d8478,x,y+0.3,z+rz+0.4); lakes.add(dam);
+});
+// the channel from the lakes down through the city (the Ribera)
+const chanPts=[[160,10],[150,40],[140,66],[110,78],[60,80],[0,80],[-60,79],[-120,77]].map(([x,z])=>new THREE.Vector3(x,groundY(x,z)+0.25,z));
+const chanCurve=new THREE.CatmullRomCurve3(chanPts);
+function ribbon(curve,width,color,yOff,n){
+  const pts=curve.getPoints(n||120), pos=[], idx=[];
+  for(let i=0;i<pts.length;i++){ const a=pts[Math.max(0,i-1)], b=pts[Math.min(pts.length-1,i+1)]; const d=new THREE.Vector3().subVectors(b,a).setY(0).normalize(); const nx=-d.z*width/2, nz=d.x*width/2;
+    pos.push(pts[i].x+nx,pts[i].y+(yOff||0),pts[i].z+nz, pts[i].x-nx,pts[i].y+(yOff||0),pts[i].z-nz);
+    if(i<pts.length-1){ const k=i*2; idx.push(k,k+1,k+2, k+1,k+3,k+2); } }
+  const g=new THREE.BufferGeometry(); g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3)); g.setIndex(idx); g.computeVertexNormals();
+  return new THREE.Mesh(g,new THREE.MeshStandardMaterial({color,roughness:0.6,side:THREE.DoubleSide}));
+}
+lakes.add(ribbon(chanCurve,2.6,0x5f8fa8,0.05));
+tag(lakes,"mills");
+
+/* ---------------- Water-powered mills (ingenios) along the channel ---------------- */
+const mills=new THREE.Group(); scene.add(mills);
+const wheels=[], stamps=[];
+[0.36,0.42,0.48,0.54,0.66,0.72,0.8,0.88].forEach((t,i)=>{
+  const p=chanCurve.getPointAt(t), q=chanCurve.getPointAt(Math.min(1,t+0.01)), dir=new THREE.Vector3().subVectors(q,p).setY(0).normalize();
+  const side=new THREE.Vector3(-dir.z,0,dir.x).multiplyScalar(i%2?-1:1);
+  const g=new THREE.Group(); g.position.copy(p).addScaledVector(side,6); g.position.y=groundY(g.position.x,g.position.z);
+  g.lookAt(p.x,g.position.y,p.z);
+  g.add(box(8,5,7,0xc9b08a,0,2.5,-1.5)); const roof=box(8.8,0.5,7.8,0x8a4a32,0,5.2,-1.5); g.add(roof);
+  const wheel=new THREE.Group(); wheel.position.set(4.6,3.0,2.2);
+  wheel.add(new THREE.Mesh(new THREE.TorusGeometry(2.6,0.28,6,18),mat(0x6b4f30)));
+  for(let k=0;k<6;k++){ const s=box(0.22,5.0,0.22,0x6b4f30,0,0,0); s.rotation.z=k*Math.PI/6; wheel.add(s); }
+  wheel.rotation.y=Math.PI/2; g.add(wheel); wheels.push(wheel);
+  for(let k=0;k<3;k++){ const st=box(0.6,2.2,0.6,0x7a6a5a,-2+k*1.2,6.2,2.4); g.add(st); stamps.push({m:st,ph:k*2.1+i}); }
+  g.add(box(4.4,0.6,1.4,0x5a4a3a,-0.8,5.2,2.4));
+  mills.add(g);
+});
+tag(mills,"mills");
+
+/* ---------------- The refining yard (patio) ---------------- */
+const patio=new THREE.Group(); scene.add(patio);
+{ const p=chanCurve.getPointAt(0.6); patio.position.set(p.x+2,0,p.z+14);
+  patio.add(box(22,0.3,14,0xa8a196,0,0.15,0));
+  for(let i=0;i<6;i++){ const pile=new THREE.Mesh(new THREE.SphereGeometry(2,12,8),mat(0x7c7a76,{roughness:0.6,metalness:0.2})); pile.scale.set(1,0.28,1); pile.position.set(-7+(i%3)*7,0.4,(i<3?-3:3)); patio.add(pile); }
+  [[-3.5,0],[3.5,0.5],[7,-3]].forEach(([x,z],i)=>{ const w=person(1.1,cloth[i+1],null); w.position.set(x,0.3,z); patio.add(w); });
+  const flask=cyl(0.5,0.5,1.4,0x5a5f66,9.5,1,5.5,{metalness:0.6,roughness:0.4}); patio.add(flask); }
+tag(patio,"mercury");
+
+/* ---------------- The city ---------------- */
+const road=new THREE.CatmullRomCurve3([[-12,0,128],[-40,0,150],[-80,0,170],[-130,0,176],[-190,0,172],[-260,0,160],[-330,0,150]].map(([x,y,z])=>new THREE.Vector3(x,groundY(x,z)+0.12,z)));
+const roadPts=road.getPoints(200);
+const nearRoad=(x,z,r)=>roadPts.some(q=>Math.hypot(q.x-x,q.z-z)<r);
+const city=new THREE.Group(); scene.add(city);
+const houseGeo=new THREE.BoxGeometry(1,1,1), roofGeo=new THREE.ConeGeometry(0.72,1,4); roofGeo.rotateY(Math.PI/4);
+const spots=[];
+for(let x=-95;x<=100;x+=8) for(let z=90;z<=160;z+=7.5){
+  if(x>-22&&x<38&&z>96&&z<128) continue;            // the main square and the mint
+  if(nearRoad(x,z,7)) continue;                      // keep the road clear
+  if(R()<0.18) continue;
+  spots.push([x+R()*2.5,z+R()*2,4+R()*3,2.6+R()*2.4,4+R()*2.5]);
+}
+// Native neighborhoods: round houses on the far side of the channel
+const huts=[];
+for(let i=0;i<70;i++){ const x=-150+R()*70, z=20+R()*52; if(Math.hypot(x,z)<85) continue; huts.push([x,z]); }
+for(let i=0;i<40;i++){ const x=95+R()*45, z=95+R()*55; huts.push([x,z]); }
+const houses=new THREE.InstancedMesh(houseGeo,mat(0xe2d3b5),spots.length), roofs=new THREE.InstancedMesh(roofGeo,mat(0xa5523a),spots.length);
+const M=new THREE.Matrix4(), Q=new THREE.Quaternion(), S=new THREE.Vector3(), V=new THREE.Vector3(), C=new THREE.Color();
+spots.forEach(([x,z,w,h,d],i)=>{
+  V.set(x,h/2,z); S.set(w,h,d); M.compose(V,Q,S); houses.setMatrixAt(i,M);
+  C.setHSL(0.09+R()*0.03,0.25+R()*0.2,0.72+R()*0.12); houses.setColorAt(i,C);
+  V.set(x,h+0.9,z); S.set(w*1.15,1.8,d*1.15); M.compose(V,Q,S); roofs.setMatrixAt(i,M);
+  C.setHSL(0.03+R()*0.03,0.45,0.38+R()*0.1); roofs.setColorAt(i,C);
+});
+city.add(houses); city.add(roofs);
+const hutGeo=new THREE.CylinderGeometry(1,1.1,1,10), thatchGeo=new THREE.ConeGeometry(1.25,1,10);
+const hutM=new THREE.InstancedMesh(hutGeo,mat(0xa07a55),huts.length), thM=new THREE.InstancedMesh(thatchGeo,mat(0xc9a95e),huts.length);
+huts.forEach(([x,z],i)=>{ const y=groundY(x,z); V.set(x,y+1,z); S.set(1.6,2,1.6); M.compose(V,Q,S); hutM.setMatrixAt(i,M); V.set(x,y+2.8,z); S.set(1.6,1.6,1.6); M.compose(V,Q,S); thM.setMatrixAt(i,M); });
+scene.add(hutM); scene.add(thM); tag(hutM,"mitayos"); tag(thM,"mitayos");
+// the main square
+city.add(box(60,0.25,32,0xcfc4ad,8,0.12,112));
+function church(x,z,ry,big){
+  const g=new THREE.Group(), s=big?1.25:1; g.position.set(x,0,z); g.rotation.y=ry||0;
+  g.add(box(9*s,8*s,18*s,0xe8dcc2,0,4*s,0)); g.add(box(9.6*s,0.6*s,18.6*s,0x9a5a3e,0,8.3*s,0));
+  g.add(box(4.4*s,18*s,4.4*s,0xe8dcc2,-2.6*s,9*s,9.5*s));
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(3.1*s,4*s,4),mat(0x9a5a3e)); cap.rotation.y=Math.PI/4; cap.position.set(-2.6*s,20*s,9.5*s); g.add(cap);
+  const bell=box(2*s,2.6*s,4.6*s,0x2a2420,-2.6*s,15*s,9.5*s); g.add(bell);
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(3.2*s,14,8,0,Math.PI*2,0,Math.PI/2),mat(0xd9cbb0)); dome.position.set(0,8.6*s,-4*s); g.add(dome);
+  city.add(g); return g;
+}
+church(-12,104,0,true); church(-62,132,0.3); church(62,150,-0.4); church(-34,158,0.1); church(88,104,-0.2);
+tag(city,"city");
+
+/* ---------------- The royal mint ---------------- */
+const mint=new THREE.Group(); scene.add(mint);
+{ mint.position.set(20,0,113);
+  mint.add(box(26,9,18,0xd8c9ab,0,4.5,0)); mint.add(box(27,0.7,19,0x8f4b34,0,9.3,0));
+  mint.add(box(12,9.2,7,0xc4b391,0,4.6,0));                      // the courtyard, darker
+  for(let i=-4;i<=4;i++){ mint.add(box(1.4,3.2,0.3,0x3b2f26,i*2.7,1.8,9.05)); }
+  mint.add(box(6,4,0.4,0xb89a5a,0,6.8,9.1));
+  for(let i=0;i<5;i++){ const bar=box(1.6,0.5,0.8,0xcfd3d8,-3+i*0.5,0.5+i*0.0,12+(i%2)*1.0,{metalness:0.8,roughness:0.25}); mint.add(bar); }
+  const g1=person(1.1,0x2e2a28,null); g1.position.set(-4,0,11.5); mint.add(g1); const g2=person(1.1,0x5a3d5c,null); g2.position.set(4,0,12); mint.add(g2); }
+tag(mint,"mint");
+
+/* ---------------- The road to the coast, with a llama train ---------------- */
+scene.add(ribbon(road,3.4,0xcbb48c,0.06,160));
+const train=new THREE.Group(); scene.add(train);
+const llamaCols=[0xf1ead8,0x8a5a3a,0xd9c3a0,0x5a3d2a,0xece3cf,0xb08a60,0xf1ead8];
+const llamas=[];
+function llama(col){
+  const g=new THREE.Group(), m=mat(col);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(1.0,1.0,2.2),m); body.position.y=1.6; g.add(body);
+  const neck=new THREE.Mesh(new THREE.BoxGeometry(0.45,1.5,0.45),m); neck.position.set(0,2.5,1.0); g.add(neck);
+  const head=new THREE.Mesh(new THREE.BoxGeometry(0.45,0.45,0.85),m); head.position.set(0,3.25,1.3); g.add(head);
+  [[-0.32,-0.8],[0.32,-0.8],[-0.32,0.8],[0.32,0.8]].forEach(([x,z])=>{ const l=new THREE.Mesh(new THREE.BoxGeometry(0.2,1.1,0.2),m); l.position.set(x,0.55,z); g.add(l); });
+  [-0.7,0.7].forEach(x=>{ const bag=box(0.4,0.6,1.2,0x7a5a3a,x,1.75,0); g.add(bag); const bar=box(0.28,0.22,0.9,0xcfd3d8,x,2.15,0,{metalness:0.8,roughness:0.3}); g.add(bar); });
+  return g;
+}
+llamaCols.forEach((c,i)=>{ const l=llama(c); train.add(l); llamas.push({m:l,t:0.08+i*0.012}); });
+const herder=person(1.1,0x8a3b2e,null); train.add(herder); llamas.push({m:herder,t:0.08+7*0.012});
+function placeTrain(dt){ llamas.forEach((l,i)=>{ l.t=(l.t+dt*0.00025)%0.34; const t=0.2+l.t, p=road.getPointAt(t), q=road.getPointAt(Math.min(1,t+0.005)); l.m.position.copy(p); l.m.lookAt(q.x,p.y,q.z); }); }
+placeTrain(0);
+tag(train,"llamas");
+
+/* ---------------- Markers ---------------- */
+const ANCH={ mountain:[0,64,0], huayras:[-34,22,8], shafts:(()=>{const p=surface(0.05,30); return [p[0],p[1]+4.5,p[2]];})(),
+  mitayos:(()=>{const p=climbCurve.getPointAt(0.45); return [p.x,p.y+4,p.z];})(), coca:[coca.position.x,6,coca.position.z],
+  mercury:[patio.position.x,5,patio.position.z], mills:(()=>{const g=mills.children[2]; return [g.position.x,10,g.position.z];})(),
+  mint:[20,13,113], city:[-14.6,30,117], llamas:(()=>{const p=road.getPointAt(0.34); return [p.x,6,p.z];})() };
+const pinsEl=document.getElementById("pins");
+ORDER.forEach(k=>{
+  const b=document.createElement("button"); b.type="button"; b.className="pin"+(seen.has(k)?" seen":"");
+  b.innerHTML='<span class="dot"></span><span class="lbl"></span>'; b.querySelector(".lbl").textContent=INFO[k].title;
+  b.setAttribute("aria-label",INFO[k].title); b.addEventListener("click",e=>{e.stopPropagation(); select(k,true);});
+  pinsEl.appendChild(b); pins[k]={el:b,v:new THREE.Vector3(...ANCH[k])};
+});
+markSeen();
+
+/* ---------------- Selection, glow, and flying to a place ---------------- */
+const GOLD=new THREE.Color(0xc9a227), BLACK=new THREE.Color(0x000000);
+function setGlow(k,amt){ (byKey[k]||[]).forEach(o=>{ if(o.material&&o.material.emissive&&o.material!==tunMat){ if(!o.userData.own){ o.material=o.material.clone(); o.userData.own=true; } o.material.emissive.copy(amt?GOLD:BLACK); o.material.emissiveIntensity=amt||0; } }); }
+let selected=null, tween=null, userMoved=false, xray=false;
+const DIST={mountain:200, shafts:75, huayras:85, mitayos:90, coca:42, mercury:55, mills:60, mint:85, city:105, llamas:70};
+// the side each place is best seen from
+const VIEW={mountain:[0.42,0.5,1], shafts:[0.15,0.45,1], huayras:[-1,0.55,0.55], mitayos:[0.35,0.5,1], coca:[0.4,0.6,1], mercury:[0.2,0.75,1],
+  mills:[0.6,0.6,1], mint:[0.3,0.85,1], city:[0.1,0.75,1], llamas:[0.15,0.5,1]};
+onSelect=function(k,fly){
+  if(selected&&byKey[selected]&&selected!=="mountain") setGlow(selected,0);
+  selected=k;
+  if(!k||k==="about") return;
+  if(k!=="mountain") setGlow(k,0.1);
+  if(k==="shafts" && !xray) setXray(true);
+  const a=pins[k]?pins[k].v:null; if(!a||!fly) return;
+  userMoved=true;
+  const d=DIST[k]||70, off=new THREE.Vector3(...(VIEW[k]||[0.3,0.55,1])).normalize().multiplyScalar(d);
+  // aim a little to the side so the place isn't hidden under the description card
+  const fwd=off.clone().negate().normalize(), right=new THREE.Vector3().crossVectors(fwd,new THREE.Vector3(0,1,0)).normalize();
+  const to=a.clone(); to.y=Math.max(2,to.y-4);
+  if(window.innerWidth>860) to.addScaledVector(right,-d*0.2); else to.y-=d*0.12;
+  if(prefersReduced){ controls.target.copy(to); camera.position.copy(to.clone().add(off)); }
+  else tween={t0:performance.now(),dur:750,from:controls.target.clone(),to,camFrom:camera.position.clone(),camTo:to.clone().add(off)};
+};
+
+/* ---------------- Inside the mountain ---------------- */
+const capEl=document.getElementById("caption"), capN=document.getElementById("capN"), capT=document.getElementById("capT");
+const vX=document.getElementById("vXray"), vO=document.getElementById("vOver"), hint=document.getElementById("hint");
+function setXray(on){
+  xray=on; inside.visible=on;
+  mtnMat.transparent=on; mtnMat.opacity=on?0.22:1; mtnMat.depthWrite=!on; mtnMat.needsUpdate=true;
+  mouths.visible=true;
+  vX.setAttribute("aria-pressed",on?"true":"false"); vO.setAttribute("aria-pressed",on?"false":"true");
+  capEl.hidden=!on;
+  if(on){ capN.textContent="Inside the mountain"; capT.textContent="Tunnels run from the entrances deep into the rock, joined by a central shaft with ladders. Each glowing dot is a candle; each small figure, a miner carrying ore."; }
+}
+function goInside(){
+  setXray(true); userMoved=true;
+  const to=new THREE.Vector3(-6,24,2), camTo=new THREE.Vector3(48,44,118);
+  if(prefersReduced){ controls.target.copy(to); camera.position.copy(camTo); }
+  else tween={t0:performance.now(),dur:900,from:controls.target.clone(),to,camFrom:camera.position.clone(),camTo};
+  if(window.innerWidth<=860) stage.scrollIntoView({behavior:prefersReduced?"auto":"smooth",block:"start"});
+}
+function goHome(){
+  setXray(false); fitHome();
+  if(prefersReduced){ camera.position.copy(HOME.pos); controls.target.copy(HOME.target); }
+  else tween={t0:performance.now(),dur:900,from:controls.target.clone(),to:HOME.target.clone(),camFrom:camera.position.clone(),camTo:HOME.pos.clone()};
+}
+vX.addEventListener("click",goInside); vO.addEventListener("click",()=>setXray(false));
+document.getElementById("capBack").addEventListener("click",()=>setXray(false));
+document.getElementById("reset").addEventListener("click",goHome);
+const tPins=document.getElementById("tPins"); tPins.addEventListener("change",()=>pinsEl.classList.toggle("off",!tPins.checked));
+
+/* ---------------- Picking ---------------- */
+const ray=new THREE.Raycaster(), ndc=new THREE.Vector2();
+function pick(ev){
+  const r=renderer.domElement.getBoundingClientRect();
+  ndc.set(((ev.clientX-r.left)/r.width)*2-1, -((ev.clientY-r.top)/r.height)*2+1);
+  ray.setFromCamera(ndc,camera);
+  const hits=ray.intersectObjects(pickables.filter(o=>{ let v=true; o.traverseAncestors(a=>{ if(a.visible===false) v=false; }); return v&&o.visible; }),false);
+  // in the inside view, let clicks go through the see-through mountain
+  for(const h of hits){ if(xray && h.object===mountain) continue; return h.object.userData.key; }
+  return null;
+}
+let down=null, hovered=null;
+renderer.domElement.addEventListener("pointerdown",e=>{down={x:e.clientX,y:e.clientY};});
+renderer.domElement.addEventListener("pointerup",e=>{ if(!down) return; const mv=Math.hypot(e.clientX-down.x,e.clientY-down.y); down=null; if(mv>6) return; const k=pick(e); if(k) select(k,false); });
+renderer.domElement.addEventListener("pointermove",e=>{ if(e.pointerType!=="mouse") return; const k=pick(e); if(k!==hovered){ hovered=k; renderer.domElement.style.cursor=k?"pointer":"grab"; } });
+
+/* ---------------- Resize + loop ---------------- */
+function resize(){
+  const w=stage.clientWidth, h=stage.clientHeight; if(!w||!h) return;
+  renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+  if(!userMoved){ fitHome(); camera.position.copy(HOME.pos); controls.target.copy(HOME.target); }
+}
+controls.addEventListener("start",()=>{userMoved=true; tween=null;});
+new ResizeObserver(resize).observe(stage); resize();
+const v=new THREE.Vector3();
+function updatePins(){
+  const w=stage.clientWidth, h=stage.clientHeight;
+  Object.values(pins).forEach(p=>{
+    v.copy(p.v).project(camera);
+    if(v.z>1 || v.x<-1.1 || v.x>1.1 || v.y<-1.1 || v.y>1.1){ p.el.style.display="none"; return; }
+    p.el.style.display="";
+    const o=window.innerWidth<=860?6.5:9; p.el.style.transform=`translate(${(v.x*0.5+0.5)*w-o}px,${(-v.y*0.5+0.5)*h-o}px)`;
+  });
+}
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.1,(now-last)/1000)*60; last=now;
+  if(!prefersReduced){
+    const t=now/1000;
+    wheels.forEach((w,i)=>{ w.rotation.x=t*0.9+i; });
+    stamps.forEach(s=>{ s.m.position.y=6.2+Math.max(0,Math.sin(t*3+s.ph))*0.9; });
+    glows.forEach((g,i)=>{ g.material.color.setHSL(0.07,1,0.52+0.08*Math.sin(t*6+i)); });
+    placeTrain(dt); placeClimbers(dt);
+    if(inside.visible) insideMiners.forEach(o=>{ o.t=(o.t+o.sp*dt*0.05)%1; const q=o.c.getPointAt(o.t); o.m.position.set(q.x,q.y-0.8,q.z); });
+  }
+  if(tween){ const t=Math.min((now-tween.t0)/tween.dur,1), e=ease(t); controls.target.lerpVectors(tween.from,tween.to,e); camera.position.lerpVectors(tween.camFrom,tween.camTo,e); if(t>=1) tween=null; }
+  // keep the view near the model
+  controls.target.x=Math.max(-200,Math.min(220,controls.target.x)); controls.target.z=Math.max(-90,Math.min(210,controls.target.z)); controls.target.y=Math.max(0,Math.min(70,controls.target.y));
+  controls.update();
+  renderer.render(scene,camera);
+  updatePins();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+report();
+window.__mine={select,setXray,goInside,goHome,controls,camera,seen};
+}
+})();
+</script>
+</body>
+</html>
