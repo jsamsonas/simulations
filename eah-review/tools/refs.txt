@@ -408,36 +408,53 @@
 8E03 3 The Rise of Voluntary Reform Groups
 8E04 3 The Rise of Voluntary Reform Groups
 8E05 3 The Rise of Voluntary Reform Groups
-8E06 3 The Abolitionist Movement (Ending Slavery)
-8E07 3 The Abolitionist Movement (Ending Slavery)
-8E08 3 The Abolitionist Movement (Ending Slavery)
-8E09 3 Radical Abolitionist Leaders
-8E10 3 Radical Abolitionist Leaders
-8E11 3 The Underground Railroad
-8E12 4 The Conflict Over Land
-8E13 4 The Conflict Over Land
-8E14 4 The Conflict Over Land
-8E15 4 The Trail of Tears (1838-1839)
-8E16 4 The Trail of Tears (1838-1839)
-8E17 4 The Trail of Tears (1838-1839)
-8E18 4 The Trail of Tears (1838-1839)
-8E19 4 The Rebirth and Expansion of Slavery
-8E20 4 The Rebirth and Expansion of Slavery
-8E21 4 The Rebirth and Expansion of Slavery
-8E22 4 Cherokee Resistance and the Supreme Court
-8E23 4 Cherokee Resistance and the Supreme Court
-8E24 4 Eli Whitney's Invention (1793)
-8E25 5 What Was the Market Revolution?
-8E26 5 Factors Driving the Revolution
-8E27 5 Factors Driving the Revolution
-8E28 5 Factors Driving the Revolution
-8E29 5 Factors Driving the Revolution
-8E30 5 Factors Driving the Revolution
-8E31 5 Four Major Developments in the Transportation Revolution
-8E32 5 Four Major Developments in the Transportation Revolution
-8E33 5 Four Major Developments in the Transportation Revolution
-8E34 5 Four Major Developments in the Transportation Revolution
-8E35 5 Four Major Developments in the Transportation Revolution
-8E36 5 Four Major Developments in the Transportation Revolution
-8E37 5 Four Major Developments in the Transportation Revolution
-8E38 5 Samuel Morse & The Telegraph (1837)
+8E06 3 The Temperance Movement (Alcohol Reform)
+8E07 3 The Temperance Movement (Alcohol Reform)
+8E08 3 The Temperance Movement (Alcohol Reform)
+8E09 3 The Abolitionist Movement (Ending Slavery)
+8E10 3 The Abolitionist Movement (Ending Slavery)
+8E11 3 The Abolitionist Movement (Ending Slavery)
+8E12 3 Radical Abolitionist Leaders
+8E13 3 Radical Abolitionist Leaders
+8E14 3 The Underground Railroad
+8E15 3 The Underground Railroad
+8E16 3 The Underground Railroad
+8E17 3 The Underground Railroad
+8E18 3 How Did Reform Spark the Women's Rights Movement? > Women's Place in Society
+8E19 3 How Did Reform Spark the Women's Rights Movement? > Women in Reform
+8E20 3 How Did Reform Spark the Women's Rights Movement? > Women in Reform
+8E21 3 How Did Reform Spark the Women's Rights Movement? > The Seneca Falls Convention (1848)
+8E22 3 How Did Reform Spark the Women's Rights Movement? > The Seneca Falls Convention (1848)
+8E23 3 How Did Reform Spark the Women's Rights Movement? > The Seneca Falls Convention (1848)
+8E24 3 How Did Reform Spark the Women's Rights Movement? > The Seneca Falls Convention (1848)
+8E25 3 How Did Reform Spark the Women's Rights Movement? > The Seneca Falls Convention (1848)
+8E26 3 How Did Reform Spark the Women's Rights Movement? > Spreading the Movement
+8E27 3 How Did Reform Spark the Women's Rights Movement? > Spreading the Movement
+8E28 3 How Did Reform Spark the Women's Rights Movement? > Spreading the Movement
+8E29 4 The Conflict Over Land
+8E30 4 The Conflict Over Land
+8E31 4 The Conflict Over Land
+8E32 4 The Trail of Tears (1838-1839)
+8E33 4 The Trail of Tears (1838-1839)
+8E34 4 The Trail of Tears (1838-1839)
+8E35 4 The Trail of Tears (1838-1839)
+8E36 4 The Rebirth and Expansion of Slavery
+8E37 4 The Rebirth and Expansion of Slavery
+8E38 4 The Rebirth and Expansion of Slavery
+8E39 4 Cherokee Resistance and the Supreme Court
+8E40 4 Cherokee Resistance and the Supreme Court
+8E41 4 Eli Whitney's Invention (1793)
+8E42 5 What Was the Market Revolution?
+8E43 5 Factors Driving the Revolution
+8E44 5 Factors Driving the Revolution
+8E45 5 Factors Driving the Revolution
+8E46 5 Factors Driving the Revolution
+8E47 5 Factors Driving the Revolution
+8E48 5 Four Major Developments in the Transportation Revolution
+8E49 5 Four Major Developments in the Transportation Revolution
+8E50 5 Four Major Developments in the Transportation Revolution
+8E51 5 Four Major Developments in the Transportation Revolution
+8E52 5 Four Major Developments in the Transportation Revolution
+8E53 5 Four Major Developments in the Transportation Revolution
+8E54 5 Four Major Developments in the Transportation Revolution
+8E55 5 Samuel Morse & The Telegraph (1837)
