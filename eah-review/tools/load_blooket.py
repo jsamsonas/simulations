@@ -1,6 +1,6 @@
 # Load every Blooket set from the project files into one JSON list.
 import openpyxl, glob, json, os, re, sys
-SRC = '/tmp/claude-0/s/875943197580/scratchpad/eah/src'
+SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'xlsx')  # folder holding the Blooket .xlsx exports
 FILES = [  # (unit, file code, filename fragment)
  (2,'A','EAH_Unit_2_Sections_1_2_Blooket_Questions.xlsx'), (2,'B','EAH_Unit_2_Sections_3_5_Blooket_Questions.xlsx'),
  (3,'A','EAH_Unit_3_Sections_1_2_Blooket_Questions.xlsx'), (3,'B','EAH_Unit_3_Blooket_Sections_3_5_Revised.xlsx'),
@@ -8,7 +8,6 @@ FILES = [  # (unit, file code, filename fragment)
  (5,'A','EAH_Unit_5_Sections_1_4_Blooket_Questions.xlsx'), (5,'B','EAH_Unit_5_Sections_5_8_Blooket_Questions.xlsx'),
  (6,'A','EAH_Unit_6_Sections_1_4_Blooket_Questions.xlsx'), (6,'B','EAH_Unit_6_Sections_5_7_Blooket_Questions.xlsx'),
  (7,'A','EAH_Unit_7_Sections_1_3_Blooket_Questions.xlsx'),
- (8,'A','EAH_Unit_8_Sections_1_2_Blooket_Questions.xlsx'), (8,'B','EAH_Unit_8_Sections_3_4_Blooket_Questions.xlsx'),
  (9,'A','EAH_Unit_9_Sections_1_4_Blooket_Questions.xlsx'), (9,'B','EAH_Unit_9_Sections_5_7_Blooket_Questions.xlsx'), (9,'C','EAH_Unit_9_Sections_8_11_Blooket_Questions.xlsx'),
  (10,'B','EAH_Unit_10_Sections_5_9_Blooket_Questions.xlsx'),
  (0,'R','EAH_Units_1_4_Review_Blooket_Questions.xlsx'),
@@ -40,7 +39,7 @@ for unit, code, frag in FILES:
                         concept=(str(rr[2]) if rr and len(rr) > 3 and code != 'R' else '')))
 TEXTDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sets')
 # Sets copied from the Blooket set pages as text (one "#n question" line, then "* right" / "- wrong" answer lines)
-TEXT = [(1,'A','1A.txt'), (1,'B','1B.txt'), (7,'B','7B.txt'), (8,'C','8C.txt'), (10,'A','10A.txt')]
+TEXT = [(1,'A','1A.txt'), (1,'B','1B.txt'), (7,'B','7B.txt'), (8,'D','8D.txt'), (8,'E','8E.txt'), (10,'A','10A.txt')]
 for unit, code, fn in TEXT:
     qs = []
     for line in open(os.path.join(TEXTDIR, fn), encoding='utf-8'):
