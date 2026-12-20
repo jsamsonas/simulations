@@ -268,7 +268,8 @@ h2 { font-size: 20px; font-weight: 900; }
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const CHEERS = ["Great job!", "You're on a roll!", "You're going to crush this test!", "Keep it up!", "Unstoppable!",
     "That's how a historian does it!", "Look at you go!", "Your notes are paying off!", "Nothing can stop you now!", "Test day? Bring it on!"];
-  const MIXED = 0;
+  const MIXED = 0; // the Final Exam Review (Units 6-10) uses unit 0
+  const FINAL = n => n >= 6;
   const getQ = key => { const [u, i] = key.split('.').map(Number); return UNITS[u - 1].qs[i]; };
   const unitOf = key => Number(key.split('.')[0]);
   const secName = (u, s) => UNITS[u - 1].sections[s - 1];
@@ -283,7 +284,7 @@ h2 { font-size: 20px; font-weight: 900; }
   const saved = store.get('prefs', {});
   const G = {
     screen: 'start', teacher: saved.teacher || '', period: saved.period || '', first: saved.first || '', initial: saved.initial || '',
-    unit: saved.unit ?? 6, secs: null, showWhere: saved.showWhere !== false, err: '',
+    unit: /[?&]final\b/.test(location.search) ? MIXED : (saved.unit ?? 6), secs: null, showWhere: saved.showWhere !== false, err: '',
     pool: [], queue: [], mastered: new Set(), missed: new Map(), firstTry: new Map(), reviewKeys: null,
     cur: null, order: [], picked: null, answered: 0, correct: 0, wrong: 0, streak: 0, best: 0,
     cheerIdx: Math.floor(Math.random() * CHEERS.length), post: null,
@@ -293,7 +294,7 @@ h2 { font-size: 20px; font-weight: 900; }
   const chosenSecs = () => G.unit === MIXED ? [] : (G.secs || availSecs(G.unit));
   const playLabel = () => {
     if (G.reviewKeys) return 'Missed questions';
-    if (G.unit === MIXED) return 'Mixed review: all units';
+    if (G.unit === MIXED) return 'Final Exam Review: Units 6–10';
     const all = availSecs(G.unit), ch = chosenSecs();
     return `Unit ${G.unit}` + (ch.length === all.length ? '' : `, Section${ch.length > 1 ? 's' : ''} ${rangeText(ch)}`);
   };
@@ -390,7 +391,7 @@ h2 { font-size: 20px; font-weight: 900; }
   function render() { meter(); if (G.screen === 'start') renderStart(); else if (G.screen === 'play') renderPlay(); else renderEnd(); }
 
   function renderStart() {
-    const total = UNITS.reduce((n, u) => n + u.qs.length, 0);
+    const total = UNITS.filter(u => FINAL(u.n)).reduce((n, u) => n + u.qs.length, 0);
     const unitBtn = u => `<button class="unit" data-unit="${u.n}" aria-pressed="${G.unit === u.n}"><b>Unit ${u.n}</b><span>${u.qs.length} questions</span></button>`;
     let secHTML = '';
     if (G.unit !== MIXED) {
@@ -415,7 +416,7 @@ h2 { font-size: 20px; font-weight: 900; }
         </div>
         <span class="lbl">Choose a unit</span>
         <div class="units-pick">${UNITS.map(unitBtn).join('')}
-          <button class="unit mixed" data-unit="0" aria-pressed="${G.unit === MIXED}"><b>★ Mixed review: all units</b><span>${total} questions</span></button></div>
+          <button class="unit mixed" data-unit="0" aria-pressed="${G.unit === MIXED}"><b>★ Final Exam Review: Units 6–10</b><span>${total} questions</span></button></div>
         ${secHTML}
         <label class="toggle"><input type="checkbox" id="where" ${G.showWhere ? 'checked' : ''}><span><b>Show me where to find it</b><span class="small muted">When you miss a question, show the section and heading of your notes where the answer is.</span></span></label>
         ${G.err ? `<p class="err" role="alert">${esc(G.err)}</p>` : ''}
@@ -498,7 +499,7 @@ h2 { font-size: 20px; font-weight: 900; }
     G.first = first[0].toUpperCase() + first.slice(1).toLowerCase(); G.initial = initial;
     store.set('prefs', { teacher: G.teacher, period: G.period, first: G.first, initial: G.initial, unit: G.unit, showWhere: G.showWhere });
     if (G.reviewKeys) G.pool = [...G.reviewKeys];
-    else if (G.unit === MIXED) G.pool = UNITS.flatMap(u => u.qs.map((_, i) => `${u.n}.${i}`));
+    else if (G.unit === MIXED) G.pool = UNITS.filter(u => FINAL(u.n)).flatMap(u => u.qs.map((_, i) => `${u.n}.${i}`));
     else { const ch = chosenSecs(); G.pool = UNITS[G.unit - 1].qs.map((q, i) => ch.includes(q.s) ? `${G.unit}.${i}` : null).filter(Boolean); }
     G.queue = shuffle([...G.pool]); G.mastered = new Set(); G.missed = new Map(); G.firstTry = new Map();
     G.answered = G.correct = G.wrong = G.streak = G.best = 0; G.post = null; G.screen = 'play';
@@ -523,7 +524,7 @@ h2 { font-size: 20px; font-weight: 900; }
       return `<li class="lvl-${l}"><span>Unit ${r.u}, Section ${r.s}: ${esc(secName(r.u, r.s))} <span class="muted">· ${r.ok}/${r.n}</span></span><span class="ub"><i style="width:${Math.round(r.p * 100)}%"></i></span><span class="tag">${Math.round(r.p * 100)}% · ${label[l]}</span></li>`;
     }).join('')}</ul>`;
     const nMissed = G.missed.size;
-    if (!nMissed) return `<div class="report"><h2>Your study list</h2><p>You didn’t miss a single question this session, so there’s nothing to look up. Try another unit, or the mixed review, to find your weak spots.</p>${secsHTML}</div>`;
+    if (!nMissed) return `<div class="report"><h2>Your study list</h2><p>You didn’t miss a single question this session, so there’s nothing to look up. Try another unit, or the Final Exam Review, to find your weak spots.</p>${secsHTML}</div>`;
     // group missed: unit -> section -> heading (keep notes order: section number, then first appearance in the bank)
     const groups = new Map();
     const keys = [...G.missed.keys()].sort((a, b) => unitOf(a) - unitOf(b) || getQ(a).s - getQ(b).s || Number(a.split('.')[1]) - Number(b.split('.')[1]));
