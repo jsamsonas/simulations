@@ -196,6 +196,7 @@ h2 { font-size: 20px; font-weight: 900; }
 }
 
 /* EAH Review additions */
+.pick { margin: 8px 0 0; font-weight: 800; }
 .opts { display: flex; flex-wrap: wrap; gap: 8px; }
 .opt { border: 2px solid var(--line); background: var(--bg); border-radius: 10px; padding: 8px 14px; font-weight: 800; cursor: pointer; }
 .opt[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; color: var(--accent); }
@@ -405,7 +406,8 @@ h2 { font-size: 20px; font-weight: 900; }
         <h1>Study mode</h1>
         <p class="muted" style="margin-top:0">Answer at your own pace. Miss one and it comes back later. When you finish, you get a study list that shows exactly where to find each missed question in your notes.</p>
         <span class="lbl">Who’s playing?</span>
-        <div class="opts" style="margin:8px 0 10px">${Object.entries(TEACHERS).map(([k, v]) => `<button class="opt" data-teacher="${k}" aria-pressed="${G.teacher === k}">${esc(v)}</button>`).join('')}</div>
+        <p class="pick">Select your teacher:</p>
+        <div class="opts" style="margin:6px 0 10px">${Object.entries(TEACHERS).map(([k, v]) => `<button class="opt" data-teacher="${k}" aria-pressed="${G.teacher === k}">${esc(v)}</button>`).join('')}</div>
         <div class="who">
           <label>Class period<select id="period"><option value="">Choose…</option>${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${String(G.period) === String(n) ? 'selected' : ''}>Period ${n}</option>`).join('')}</select></label>
           <label>First name<input id="first" maxlength="15" autocomplete="off" value="${esc(G.first)}"></label>

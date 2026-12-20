@@ -1,5 +1,5 @@
 # Load every Blooket set from the project files into one JSON list.
-import openpyxl, glob, json, re, sys
+import openpyxl, glob, json, os, re, sys
 SRC = '/tmp/claude-0/s/875943197580/scratchpad/eah/src'
 FILES = [  # (unit, file code, filename fragment)
  (2,'A','EAH_Unit_2_Sections_1_2_Blooket_Questions.xlsx'), (2,'B','EAH_Unit_2_Sections_3_5_Blooket_Questions.xlsx'),
@@ -38,5 +38,21 @@ for unit, code, frag in FILES:
             if m2: srcunit = int(m2.group(1))
         out.append(dict(id=f'{unit}{code}{n:02d}', unit=srcunit, sec=sec, q=str(r[1]).strip(), a=answers, c=ci[0]-1,
                         concept=(str(rr[2]) if rr and len(rr) > 3 and code != 'R' else '')))
+TEXTDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sets')
+# Sets copied from the Blooket set pages as text (one "#n question" line, then "* right" / "- wrong" answer lines)
+TEXT = [(1,'A','1A.txt'), (1,'B','1B.txt'), (7,'B','7B.txt'), (8,'C','8C.txt'), (10,'A','10A.txt')]
+for unit, code, fn in TEXT:
+    qs = []
+    for line in open(os.path.join(TEXTDIR, fn), encoding='utf-8'):
+        line = line.rstrip('\n')
+        if not line.strip(): continue
+        m = re.match(r'#(\d+) (.+)$', line)
+        if m: qs.append(dict(n=int(m.group(1)), q=m.group(2).strip(), a=[], c=None)); continue
+        assert line[:2] in ('* ', '- '), (fn, line)
+        if line[0] == '*': assert qs[-1]['c'] is None, (fn, line); qs[-1]['c'] = len(qs[-1]['a'])
+        qs[-1]['a'].append(line[2:].strip())
+    for i, x in enumerate(qs, 1):
+        assert x['n'] == i and x['c'] is not None and len(x['a']) == 4, (fn, x)
+        out.append(dict(id=f'{unit}{code}{i:02d}', unit=unit, sec=None, q=x['q'], a=x['a'], c=x['c'], concept=''))
 json.dump(out, open(sys.argv[1], 'w'), indent=0, ensure_ascii=False)
 print(len(out), 'questions')

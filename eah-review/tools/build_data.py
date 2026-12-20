@@ -29,9 +29,9 @@ units = {u: [] for u in range(1, 11)}
 problems, moved, dupes = [], [], 0
 for x in raw:
     if x['id'].startswith('0R'):
+        twin = by_text.get(norm(x['q']))
+        if twin and twin['a'][twin['c']] == x['a'][x['c']]: dupes += 1; continue
         if x['id'] not in refs:
-            twin = by_text.get(norm(x['q']))
-            if twin and twin['a'][twin['c']] == x['a'][x['c']]: dupes += 1; continue
             problems.append('review question with no reference and no twin: ' + x['id']); continue
         unit, sec, head = refs[x['id']]
     else:
@@ -40,6 +40,9 @@ for x in raw:
         if x['sec'] and x['sec'] != sec: moved.append(f"{x['id']}: Blooket section {x['sec']} -> notes section {sec}")
     assert 1 <= sec <= len(SECTIONS[unit]), (x['id'], unit, sec)
     units[unit].append(dict(q=x['q'], a=x['a'], c=x['c'], s=sec, h=head, id=x['id']))
+seen = collections.Counter(norm(q['q']) for u in units.values() for q in u)
+rep = [k for k, n in seen.items() if n > 1]
+if rep: problems.append(f'{len(rep)} question stems appear twice: ' + ' | '.join(rep[:5]))
 extra = set(refs) - {x['id'] for x in raw}
 if extra: problems.append('references with no question: ' + ', '.join(sorted(extra)))
 data = [dict(n=u, sections=SECTIONS[u], qs=units[u]) for u in range(1, 11)]

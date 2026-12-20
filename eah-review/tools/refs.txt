@@ -286,3 +286,116 @@
 0R47 3:4 Influential Enlightenment Thinkers > Jean-Jacques Rousseau
 0R48 1:3 General Features of Native Cultures > Comparing Technology
 0R49 1:3 General Features of Native Cultures > Diverse Political Structures
+# Unit 1 Sections 1-4 (Blooket set exported Dec 2026)
+1A01 2 Analyzing Primary Sources: The HIPP Framework > Intended Audience
+1A02 1 To Discover God's Providential Story (His-Story)
+1A03 3 General Features of Native Cultures > Adapting to the Environment
+1A04 3 General Features of Native Cultures > Advanced Infrastructure
+1A05 5 The Engine of Empire: Mercantilism > The Role of Colonies
+1A06 2 Analyzing Primary Sources: The HIPP Framework > Historical Context
+1A07 1 To Develop Discernment, Empathy, and Humility
+1A08 1 To Understand Human Nature (Imago Dei vs. The Fall)
+1A09 3 General Features of Native Cultures > Diverse Political Structures
+1A10 4 The Renaissance & Scientific Innovation > A Rebirth of Curiosity: The Renaissance
+1A11 3 General Features of Native Cultures > Adapting to the Environment
+1A12 1 To Understand Human Nature (Imago Dei vs. The Fall)
+1A13 2 Analyzing Primary Sources: The HIPP Framework > Point of View
+1A14 2 How Historians "Do" History > Types of Knowledge
+1A15 2 Analyzing Primary Sources: The HIPP Framework > Purpose
+1A16 3 General Features of Native Cultures > Comparing Technology
+1A17 4 The Renaissance & Scientific Innovation > The Printing Press (1440)
+1A18 2 Primary Sources
+1A19 4 Political Changes > Paying for Exploration
+1A20 2 How Historians "Do" History > Types of Knowledge
+1A21 4 The Renaissance & Scientific Innovation > Joint-Stock Companies
+1A22 3 Pre-Contact America (The 1400s) > Other Views About How People Arrived
+1A23 2 Primary Sources
+1A24 4 Religious Change and Worldview > The Protestant Reformation
+1A25 3 Pre-Contact America (The 1400s) > The Land Bridge Theory
+1A26 1 To Develop Discernment, Empathy, and Humility
+1A27 1 To Understand Human Nature (Imago Dei vs. The Fall)
+1A28 2 Secondary Sources
+# Unit 1 Sections 5-7
+1B01 5 The Silk Road and Blocked Trade Routes > The Ottoman Chokepoint (1453)
+1B02 4 Political Changes > Paying for Exploration
+1B03 4 The Renaissance & Scientific Innovation > Maritime Tools
+1B04 4 Religious Change and Worldview > A Spiritual Mission
+1B05 5 The Engine of Empire: Mercantilism > The Balance of Trade
+1B06 5 The Engine of Empire: Mercantilism > The Role of Colonies
+1B07 4 The Renaissance & Scientific Innovation > Joint-Stock Companies
+1B08 6 Early Spanish Expeditions > The Conquistadors' Mission
+1B09 5 The Silk Road and Blocked Trade Routes > The Collapse of the Pax Mongolica
+1B10 4 The Renaissance & Scientific Innovation > The Printing Press (1440)
+1B11 6 The Encomienda System > The Structure of the Encomienda System
+1B12 6 The Encomienda System > What Really Happened and Calls for Reform
+1B13-16 7 Why Spain's Dominance Didn't Last
+1B17 7 The Open Door > The Rise of France and England
+1B18 6 The Encomienda System > What Really Happened and Calls for Reform
+1B19 1 To Understand Human Nature (Imago Dei vs. The Fall)
+1B20 5 The Engine of Empire: Mercantilism > The Finite (Limited) Wealth Theory
+1B21 4 Political Changes > Paying for Exploration
+1B22 5 The Silk Road and Blocked Trade Routes > The Ottoman Chokepoint (1453)
+1B23 2 Primary Sources
+1B24 7 The Open Door > The Rise of France and England
+1B25 1 To Develop Discernment, Empathy, and Humility
+1B26 2 Secondary Sources
+1B27 2 Analyzing Primary Sources: The HIPP Framework > Purpose
+1B28 1 To Diagnose the Present by Consulting the Past
+1B29 1 To Develop Discernment, Empathy, and Humility
+1B30 2 Analyzing Primary Sources: The HIPP Framework > Historical Context
+1B31 2 Analyzing Primary Sources: The HIPP Framework > Intended Audience
+1B32 2 Primary Sources
+# Unit 7 Sections 4-6
+7B01-03 4 Significant Battles > Battle of Lake Erie (September 1813)
+7B04-08 4 Significant Battles > The Battle of Baltimore (September 1814)
+7B09-11 4 Significant Battles > The Battle of New Orleans (January 1815)
+7B12 4 The Outcomes of the War > The Treaty of Ghent (Dec. 1814)
+7B13 4 The Outcomes of the War > Collapse of the Federalist Party
+7B14 4 The Outcomes of the War > Economic Boost
+7B15 4 The War of 1812: "The Second War for Independence"
+7B16 5 The Administration of James Monroe > The Election of 1816
+7B17 5 The Administration of James Monroe > The "Era of Good Feelings"
+7B18 5 Spanish Florida & Andrew Jackson > The First Seminole War (1818)
+7B19 5 Spanish Florida & Andrew Jackson > The Florida Problem
+7B20-22 5 Spanish Florida & Andrew Jackson > The First Seminole War (1818)
+7B23 5 Spanish Florida & Andrew Jackson > The Result
+7B24-25 5 The Monroe Doctrine (1823) > The Purpose
+7B26 6 The Changing Economics of Slavery > The Planter Class
+7B27-28 6 The Missouri Crisis (1819) > The Tallmadge Amendment
+7B29-30 6 The Missouri Compromise (1820) > The Terms
+7B31-33 6 The Missouri Compromise (1820) > Significance
+# Unit 8 Sections 3-5
+8C01-02 3 What Was the Second Great Awakening?
+8C03-04 3 The Rise of Voluntary Reform Groups
+8C05-06 3 The Abolitionist Movement (Ending Slavery)
+8C07 3 Radical Abolitionist Leaders
+8C08 3 The Underground Railroad
+8C09 4 The Conflict Over Land
+8C10-11 4 The Trail of Tears (1838-1839)
+8C12-13 4 The Rebirth and Expansion of Slavery
+8C14-15 4 Cherokee Resistance and the Supreme Court
+8C16 4 The Trail of Tears (1838-1839)
+8C17 5 What Was the Market Revolution?
+8C18-20 5 Factors Driving the Revolution
+8C21-26 5 Four Major Developments in the Transportation Revolution
+8C27 5 Factors Driving the Revolution
+8C28 5 Samuel Morse & The Telegraph (1837)
+8C29 4 Eli Whitney's Invention (1793)
+8C30 4 The Trail of Tears (1838-1839)
+# Unit 10 Sections 1-4
+10A01 1 The Secession Crisis > Secession of the Deep South
+10A02 1 The First Shots > The Attack
+10A03 1 The First Shots > Fort Sumter (Charleston, SC)
+10A04 1 The First Shots > The Attack
+10A05 1 Secession Expands > The Upper South Joins the War
+10A06 2 Northern Mobilization & Material Wealth > Population
+10A07 2 Northern Mobilization & Material Wealth > Industry
+10A08 2 Northern Mobilization & Material Wealth > Infrastructure
+10A09-11 2 Southern Mobilization & Strategy > Severe Disadvantages
+10A12-13 3 From Smoothbores to Rifles > Traditional Weapons
+10A14-15 3 From Smoothbores to Rifles > The Lethal Innovation
+10A16 3 Napoleonic Traditions Meet Modern Firearms > Tragic Results
+10A17 4 How the Union's Goals Changed: From Preservation to Emancipation > Initial War Aims
+10A18 4 How the Union's Goals Changed: From Preservation to Emancipation > The Emancipation Proclamation
+10A19-20 4 How the Union's Goals Changed: From Preservation to Emancipation > Ultimate Impact
+10A21-22 4 How the Union's Goals Changed: From Preservation to Emancipation > African American Soldiers in the Union Army
