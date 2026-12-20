@@ -53,11 +53,11 @@
 - A "servant"
 - A "fortress"
 * A "monster"
-#12 According to Jackson, whom did the Bank help, and whom did it hurt?
-- It helped the South and hurt the North
-* It helped Eastern elites and hurt farmers and the common man
-- It helped Western settlers and hurt Eastern merchants
-- It helped farmers and hurt factory owners
+#12 What is Jackson's fight to destroy the Second Bank of the United States called?
+- The Panic of 1819
+* The Bank War
+- The Nullification Crisis
+- The Tariff War
 #13 Why did Jackson believe the Bank was unconstitutional?
 * The Constitution never gives Congress the power to create a bank
 - Only the states were allowed to print paper money
@@ -68,26 +68,26 @@
 * Strict construction
 - Loose construction
 - Judicial review
-#15 Why did Henry Clay and the Bank's supporters ask Congress to renew its charter four years early?
-- Because the Supreme Court ordered an early vote
-- Because the Bank was about to run out of money
-* To make the Bank an issue that would hurt Jackson in the 1832 election
-- To pay off the debts from the War of 1812
-#16 Congress passed the bill to renew the Bank's charter in 1832. What did Jackson do?
-- He sent it to the Supreme Court
-- He let each state vote on it
-* He vetoed it
-- He signed it
+#15 In what year did Jackson veto the bill to renew the Bank's charter?
+- 1828
+- 1816
+* 1832
+- 1836
+#16 How many years early did the Bank's supporters ask Congress to renew its charter?
+- Ten years early
+- Twenty years early
+* Four years early
+- One year early
 #17 How did Jackson see his easy reelection in 1832?
 * As proof that the common man was on his side
 - As a defeat for the Democratic Party
 - As a sign that he should rebuild the Bank
 - As a reason to retire after one more year
-#18 Where did Jackson move the government's money after his veto?
-- Into a new national bank in the West
-- Into the U.S. Mint in Philadelphia
-- Into British banks in London
-* Into state banks his opponents called "pet banks"
+#18 What nickname did Jackson's opponents give the state banks that received the government's money?
+- "King's banks"
+- "Monster banks"
+- "Wildcat banks"
+* "Pet banks"
 #19 What happened to the Second Bank of the United States when its charter ran out in 1836?
 - It became part of the U.S. Treasury
 - It was renewed for 20 more years
@@ -113,73 +113,73 @@
 * A high tax on imported goods that protected Northern factories
 - A toll for using the new turnpikes
 - A tax on Southern cotton sold to Britain
-#24 Why did the Tariff of Abominations hurt the South?
-- It closed Southern ports to foreign ships
-- It forced planters to sell their cotton only to the North
-- It banned slavery in the new Western territories
-* Southerners had few factories, so they paid higher prices for imported goods
-#25 Besides higher prices, what did Southerners fear the tariff would cause Britain to do?
-* Buy less Southern cotton
-- Stop shipping goods to New England
-- Cancel the Treaty of Ghent
-- Declare war on the United States
-#26 Who was John C. Calhoun?
-* Jackson's own vice president, from South Carolina
-- The chief justice of the Supreme Court
-- Jackson's secretary of state, from Kentucky
-- The governor of Georgia
-#27 What is nullification?
-- A president refusing to sign a bill passed by Congress
-- Congress voting to override a president's veto
-* A state declaring a federal law unconstitutional and refusing to enforce it
-- The Supreme Court striking down a state law
+#24 Which region's factories did the Tariff of Abominations protect from cheaper British goods?
+- The West
+- The frontier
+- The South
+* The North
+#25 In what year did Congress pass the "Tariff of Abominations"?
+* 1828
+- 1833
+- 1824
+- 1816
+#26 Which state was John C. Calhoun from?
+* South Carolina
+- Virginia
+- Massachusetts
+- Georgia
+#27 A state announces that a federal law is canceled inside its borders and will not be enforced there. What is this idea called?
+- Secession
+- Judicial review
+* Nullification
+- A presidential veto
 #28 Nullification was based on which idea?
 - Manifest Destiny: the nation should stretch from coast to coast
 - Popular sovereignty: the voters in each territory should decide
 - Judicial review: the courts should decide what is constitutional
 * States' rights: the states created the federal government, so they should have the final say
-#29 Which tariffs did South Carolina declare "null and void" inside the state?
-* The tariffs of 1828 and 1832
-- The tariffs of 1816 and 1824
-- Every tax Congress had ever passed
+#29 Congress lowered the tariff in 1832. Why did South Carolina nullify it anyway?
+* The cut was not enough to satisfy South Carolina
+- Congress had raised the tax on cotton instead
+- Jackson had vetoed the lower tariff
+- The Supreme Court had ruled the tariff legal
+#30 Which tariffs did South Carolina declare "null and void" inside the state?
 - The Compromise Tariff of 1833
-#30 What did South Carolina threaten to do if the federal government used force?
-- Stop paying the national debt
+* The tariffs of 1828 and 1832
+- Every tax Congress had ever passed
+- The tariffs of 1816 and 1824
+#31 What did South Carolina threaten to do if the federal government used force?
 * Secede from the Union
-- Ask Spain to protect its ports
 - Declare war on Great Britain
-#31 Which famous toast shows how Jackson felt during the Nullification Crisis?
-* "Our Federal Union: it must be preserved!"
+- Ask Spain to protect its ports
+- Stop paying the national debt
+#32 Which famous toast shows how Jackson felt during the Nullification Crisis?
 - "The Union: next to our liberty, the most dear!"
 - "Don't tread on me!"
 - "Liberty and Union, now and forever!"
-#32 Jackson usually supported states' rights. Why did he oppose nullification?
-- He wanted to raise taxes on the South
-- He hoped to make Calhoun his successor
-- He had grown up in a Northern factory town
-* He believed it would tear the country apart
-#33 What did the Force Bill (1833) allow Jackson to do?
-- Force the Bank to close four years early
+* "Our Federal Union: it must be preserved!"
+#33 During the Nullification Crisis, what did Jackson warn would be treason?
+- Criticizing the president in a newspaper
+- Refusing to pay the whiskey tax
+* Breaking up the Union by force
+- Voting for the Whig Party
+#34 What did the Force Bill (1833) allow Jackson to do?
 - Force South Carolina to replace its governor
 * Use the army to enforce federal law in South Carolina
+- Force the Bank to close four years early
 - Force Congress to repeal every tariff
-#34 What did John C. Calhoun do during the Nullification Crisis?
+#35 What did John C. Calhoun do during the Nullification Crisis?
 - He led South Carolina's army into battle
-* He resigned as vice president
 - He was arrested for treason
+* He resigned as vice president
 - He became president
-#35 Who arranged the Compromise Tariff of 1833?
+#36 Who arranged the Compromise Tariff of 1833?
+* Henry Clay
 - John Quincy Adams
 - John C. Calhoun
-* Henry Clay
 - Daniel Webster
-#36 What did the Compromise Tariff of 1833 do?
-* Slowly lowered tariff rates over about 10 years
-- Let each state set its own tariff
-- Ended all tariffs immediately
-- Doubled the tariff on British goods
-#37 The Nullification Crisis ended, but which big question did it leave unsettled?
-- Whether the president could veto bills
-- Whether Congress could pass tariffs
-* Whether a state could leave the Union
-- Whether the Bank was constitutional
+#37 Over about how many years did the Compromise Tariff of 1833 lower tariff rates?
+- About 25 years
+- About 1 year
+* About 10 years
+- About 50 years

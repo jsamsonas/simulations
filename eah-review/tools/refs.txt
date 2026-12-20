@@ -365,6 +365,7 @@
 10A19-20 4 How the Union's Goals Changed: From Preservation to Emancipation > Ultimate Impact
 10A21-22 4 How the Union's Goals Changed: From Preservation to Emancipation > African American Soldiers in the Union Army
 # Unit 8 rebuilt set 8D
+# Unit 8 rebuilt set 8E
 8D01 1 The Election of 1824
 8D02 1 The Election of 1824
 8D03 1 The Election of 1824
@@ -395,14 +396,13 @@
 8D28 2 What Was the Nullification Crisis? > John C. Calhoun and the Idea of Nullification
 8D29 2 What Was the Nullification Crisis? > South Carolina Takes a Stand (1832)
 8D30 2 What Was the Nullification Crisis? > South Carolina Takes a Stand (1832)
-8D31 2 What Was the Nullification Crisis? > Jackson's Response
+8D31 2 What Was the Nullification Crisis? > South Carolina Takes a Stand (1832)
 8D32 2 What Was the Nullification Crisis? > Jackson's Response
 8D33 2 What Was the Nullification Crisis? > Jackson's Response
 8D34 2 What Was the Nullification Crisis? > Jackson's Response
-8D35 2 What Was the Nullification Crisis? > The Compromise Tariff of 1833
+8D35 2 What Was the Nullification Crisis? > Jackson's Response
 8D36 2 What Was the Nullification Crisis? > The Compromise Tariff of 1833
 8D37 2 What Was the Nullification Crisis? > The Compromise Tariff of 1833
-# Unit 8 rebuilt set 8E
 8E01 3 What Was the Second Great Awakening?
 8E02 3 What Was the Second Great Awakening?
 8E03 3 The Rise of Voluntary Reform Groups
@@ -410,51 +410,48 @@
 8E05 3 The Rise of Voluntary Reform Groups
 8E06 3 The Temperance Movement (Alcohol Reform)
 8E07 3 The Temperance Movement (Alcohol Reform)
-8E08 3 The Temperance Movement (Alcohol Reform)
+8E08 3 The Abolitionist Movement (Ending Slavery)
 8E09 3 The Abolitionist Movement (Ending Slavery)
 8E10 3 The Abolitionist Movement (Ending Slavery)
-8E11 3 The Abolitionist Movement (Ending Slavery)
+8E11 3 Radical Abolitionist Leaders
 8E12 3 Radical Abolitionist Leaders
-8E13 3 Radical Abolitionist Leaders
+8E13 3 The Underground Railroad
 8E14 3 The Underground Railroad
 8E15 3 The Underground Railroad
-8E16 3 The Underground Railroad
-8E17 3 The Underground Railroad
-8E18 3 How Did Reform Spark the Women's Rights Movement? > Women's Place in Society
-8E19 3 How Did Reform Spark the Women's Rights Movement? > Women in Reform
-8E20 3 How Did Reform Spark the Women's Rights Movement? > Women in Reform
+8E16 3 How Did Reform Spark the Women's Rights Movement? > Women's Place in Society
+8E17 3 How Did Reform Spark the Women's Rights Movement? > Women in Reform
+8E18 3 How Did Reform Spark the Women's Rights Movement? > Women in Reform
+8E19 3 How Did Reform Spark the Women's Rights Movement? > The Seneca Falls Convention (1848)
+8E20 3 How Did Reform Spark the Women's Rights Movement? > The Seneca Falls Convention (1848)
 8E21 3 How Did Reform Spark the Women's Rights Movement? > The Seneca Falls Convention (1848)
 8E22 3 How Did Reform Spark the Women's Rights Movement? > The Seneca Falls Convention (1848)
-8E23 3 How Did Reform Spark the Women's Rights Movement? > The Seneca Falls Convention (1848)
-8E24 3 How Did Reform Spark the Women's Rights Movement? > The Seneca Falls Convention (1848)
-8E25 3 How Did Reform Spark the Women's Rights Movement? > The Seneca Falls Convention (1848)
-8E26 3 How Did Reform Spark the Women's Rights Movement? > Spreading the Movement
-8E27 3 How Did Reform Spark the Women's Rights Movement? > Spreading the Movement
-8E28 3 How Did Reform Spark the Women's Rights Movement? > Spreading the Movement
-8E29 4 The Conflict Over Land
-8E30 4 The Conflict Over Land
-8E31 4 The Conflict Over Land
+8E23 3 How Did Reform Spark the Women's Rights Movement? > Spreading the Movement
+8E24 3 How Did Reform Spark the Women's Rights Movement? > Spreading the Movement
+8E25 3 How Did Reform Spark the Women's Rights Movement? > Spreading the Movement
+8E26 4 The Conflict Over Land
+8E27 4 The Conflict Over Land
+8E28 4 The Conflict Over Land
+8E29 4 The Trail of Tears (1838-1839)
+8E30 4 The Trail of Tears (1838-1839)
+8E31 4 The Trail of Tears (1838-1839)
 8E32 4 The Trail of Tears (1838-1839)
-8E33 4 The Trail of Tears (1838-1839)
-8E34 4 The Trail of Tears (1838-1839)
-8E35 4 The Trail of Tears (1838-1839)
-8E36 4 The Rebirth and Expansion of Slavery
-8E37 4 The Rebirth and Expansion of Slavery
-8E38 4 The Rebirth and Expansion of Slavery
-8E39 4 Cherokee Resistance and the Supreme Court
-8E40 4 Cherokee Resistance and the Supreme Court
-8E41 4 Eli Whitney's Invention (1793)
-8E42 5 What Was the Market Revolution?
+8E33 4 The Rebirth and Expansion of Slavery
+8E34 4 The Rebirth and Expansion of Slavery
+8E35 4 The Rebirth and Expansion of Slavery
+8E36 4 Cherokee Resistance and the Supreme Court
+8E37 4 Cherokee Resistance and the Supreme Court
+8E38 4 Eli Whitney's Invention (1793)
+8E39 5 What Was the Market Revolution?
+8E40 5 Factors Driving the Revolution
+8E41 5 Factors Driving the Revolution
+8E42 5 Factors Driving the Revolution
 8E43 5 Factors Driving the Revolution
 8E44 5 Factors Driving the Revolution
-8E45 5 Factors Driving the Revolution
-8E46 5 Factors Driving the Revolution
-8E47 5 Factors Driving the Revolution
+8E45 5 Four Major Developments in the Transportation Revolution
+8E46 5 Four Major Developments in the Transportation Revolution
+8E47 5 Four Major Developments in the Transportation Revolution
 8E48 5 Four Major Developments in the Transportation Revolution
 8E49 5 Four Major Developments in the Transportation Revolution
 8E50 5 Four Major Developments in the Transportation Revolution
 8E51 5 Four Major Developments in the Transportation Revolution
-8E52 5 Four Major Developments in the Transportation Revolution
-8E53 5 Four Major Developments in the Transportation Revolution
-8E54 5 Four Major Developments in the Transportation Revolution
-8E55 5 Samuel Morse & The Telegraph (1837)
+8E52 5 Samuel Morse & The Telegraph (1837)
