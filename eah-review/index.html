@@ -268,6 +268,11 @@ h2 { font-size: 20px; font-weight: 900; }
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const CHEERS = ["Great job!", "You're on a roll!", "You're going to crush this test!", "Keep it up!", "Unstoppable!",
     "That's how a historian does it!", "Look at you go!", "Your notes are paying off!", "Nothing can stop you now!", "Test day? Bring it on!"];
+  // Cheers that name the teacher the student picked under "Who's playing?"
+  const cheerList = () => {
+    const T = TEACHERS[G.teacher];
+    return T ? [...CHEERS, `${T} would be proud!`, `Wait till ${T} sees this!`, `You're going to ace ${T}'s test!`] : CHEERS;
+  };
   const MIXED = 0; // the Final Exam Review (Units 6-10) uses unit 0
   const FINAL = n => n >= 6;
   const getQ = key => { const [u, i] = key.split('.').map(Number); return UNITS[u - 1].qs[i]; };
@@ -287,7 +292,7 @@ h2 { font-size: 20px; font-weight: 900; }
     unit: /[?&]final\b/.test(location.search) ? MIXED : (saved.unit ?? 6), secs: null, showWhere: saved.showWhere !== false, err: '',
     pool: [], queue: [], mastered: new Set(), missed: new Map(), firstTry: new Map(), reviewKeys: null,
     cur: null, order: [], picked: null, answered: 0, correct: 0, wrong: 0, streak: 0, best: 0,
-    cheerIdx: Math.floor(Math.random() * CHEERS.length), post: null,
+    cheerIdx: Math.floor(Math.random() * (CHEERS.length + 3)), post: null,
     lbTab: 'correct', lbScope: 'class', runs: [], lbMode: 'connecting'
   };
   const availSecs = u => [...new Set(UNITS[u - 1].qs.map(q => q.s))].sort((a, b) => a - b);
@@ -478,7 +483,7 @@ h2 { font-size: 20px; font-weight: 900; }
 
   function cheer() {
     const box = document.getElementById('cheer');
-    const msg = CHEERS[G.cheerIdx++ % CHEERS.length];
+    const list = cheerList(), msg = list[G.cheerIdx++ % list.length];
     const colors = ['#F2A900', '#1C6FD1', '#1C8E50', '#CF4035', '#FFD166', '#8DA4FF'];
     const bits = Array.from({ length: 26 }, (_, i) => {
       const a = (i / 26) * Math.PI * 2, d = 140 + Math.random() * 160;
