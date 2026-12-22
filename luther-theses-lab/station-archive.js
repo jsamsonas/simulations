@@ -1,6 +1,6 @@
 /* =====================================================================
    The 95 Theses Lab · Station 2: The Archive  (Step 2: Collect sources)
-   Ten sources, shown in a shuffled order. For each, the student decides
+   Six sources (two by Luther), shown in a shuffled order. For each, the student decides
    (1) was the writer in Wittenberg in October 1517, and (2) does the
    source say the theses were posted on a church door. When every card
    is sorted, the sources line up on a timeline and the pattern shows.
@@ -17,31 +17,15 @@ const SOURCES = [
    text:"Luther complains that the indulgence preachers are giving ordinary people false ideas: that buying a letter of indulgence makes them sure of salvation, and that souls fly out of purgatory as soon as their money drops into the box. He begs the archbishop to stop this preaching. At the end he adds a note: if the archbishop will look at the debate statements Luther is sending along with the letter, he'll see how uncertain the teaching on indulgences really is. He dates it from Wittenberg, on the eve of All Saints' Day: October 31.",
    there:"yes", door:"no",
    note:"Luther sent the theses to the archbishop on October 31. Mailing them isn't the same as posting them, but it doesn't rule posting out either."},
-  {id:"leo", short:"Luther, letter to Pope Leo X", y:1518.4, when:"May 1518", who:"Martin Luther, in a letter to Pope Leo X",
-   text:"Luther explains to the pope why he wrote the theses. He says he put out a sheet of statements for debate, inviting only the most learned men to come and argue about them.",
-   there:"yes", door:"no",
-   note:"“Put out” could mean posting the sheet, printing it, or sending it around. Luther doesn't say which, and he doesn't mention a door."},
   {id:"frederick", short:"Luther, letter to Frederick the Wise", y:1518.9, when:"November 21, 1518", who:"Martin Luther, in a letter to his prince, Frederick the Wise, Elector of Saxony",
    text:"Some people were saying that Frederick had put Luther up to the whole thing. Luther answers that no one knew he planned to hold this debate, not even his best friends, except the Archbishop of Magdeburg and the Bishop of Brandenburg, whom he had told ahead of time.",
    there:"yes", door:"no",
    note:"Luther says almost no one knew. A notice on the church doors would have been seen by the whole town. Keep this letter in mind; you'll HIPP it at Station 3."},
-  {id:"amsdorf", short:"Luther, letter to Amsdorf", y:1527, when:"November 1, 1527", who:"Martin Luther, in a letter to his friend Nikolaus von Amsdorf",
-   text:"Luther dates the letter “Wittenberg, All Saints' Day, in the tenth year since indulgences were trampled underfoot.” He adds that he and his friends were drinking a toast to remember it at that very hour.",
-   there:"yes", door:"no",
-   note:"Ten years later, Luther himself treated All Saints' 1517 as the beginning. He remembers the date, but he doesn't mention a door."},
-  {id:"table", short:"Luther, Table Talk", y:1535, when:"1530s", who:"Martin Luther, in his “Table Talk”: things he said at dinner, written down by students who lived in his house",
-   text:"Luther recalls that in 1517, after All Saints' Day, he first began to write against indulgences.",
-   there:"yes", door:"no",
-   note:"Students wrote these words down, so they're secondhand. Notice the verb Luther uses for 1517: he began to write, not to post."},
-  {id:"hanswurst", short:"Luther, “Against Hanswurst”", y:1541, when:"1541", who:"Martin Luther, in a pamphlet called “Against Hanswurst,” looking back on how the Reformation began",
-   text:"Luther writes that in 1517 he wrote a letter with his propositions to the Bishop of Magdeburg, warning him and begging him. He says the propositions then spread through all of Germany in about fourteen days.",
-   there:"yes", door:"no",
-   note:"Once again, Luther's own story of 1517 is about a letter. (The Bishop of Magdeburg is the same Albrecht who got the letter on October 31.)"},
   {id:"agricola", short:"Agricola's note", y:1550, when:"Later (the exact date isn't known)", who:"Johann Agricola, who was a student at Wittenberg in 1517 and became one of Luther's early followers, in a handwritten note",
    text:"In 1517, at Wittenberg, a city on the Elbe River, Luther put forward some statements for debate, following the old custom of the universities, modestly, without wanting to insult or hurt anyone.",
    there:"yes", door:"no",
    note:"Agricola doesn't mention a door. But at Wittenberg, “the old custom” for a debate was to post a notice on the church doors. Hold on to this source: one word in it comes back at Station 4."},
-  {id:"rorer", short:"Rörer's note", y:1543, when:"1540s (found in 2006)", who:"Georg Rörer, Luther's secretary and closest helper, in a handwritten note in his copy of a 1540 New Testament. He was a student in Leipzig in 1517 and came to Wittenberg in 1522.",
+  {id:"rorer", short:"Rörer's note", y:1543, approx:true, when:"1540s (found in 2006)", who:"Georg Rörer, Luther's secretary and closest helper, in a handwritten note in his copy of a 1540 New Testament. He was a student in Leipzig in 1517 and came to Wittenberg in 1522.",
    text:"On the eve of All Saints' Day, 1517, statements about indulgences were posted on the doors of the churches in Wittenberg by Doctor Martin Luther.",
    there:"no", door:"yes",
    note:"Rörer worked beside Luther for years, so he could have heard it from Luther himself. But he wasn't in Wittenberg in 1517, and he wrote more than 20 years later."},
@@ -63,7 +47,7 @@ const CHECKS = {
   q1: {q:"Look at your timeline. How long after 1517 was the first source you found that mentions a door?",
        opts:[["20","More than 20 years later"],["0","The same day"],["1","About a year later"],["400","About 400 years later"]],
        right:"20",
-       ok:"Right. Rörer's note is from the 1540s and Melanchthon's preface is from 1546. Every source written in Luther's lifetime by Luther himself talks about writing and sending, never about a door.",
+       ok:"Right. Rörer's note is from the 1540s and Melanchthon's preface is from 1546. Luther's own two letters talk about writing to church officials, never about a door. And these aren't the only times he wrote about 1517: he looked back on it again and again for the rest of his life, and he never mentioned a door.",
        no:"Find the first “door” marker on the timeline. What year is it?"},
   q2: {q:"Of the sources that mention a door, how many were written by someone who was in Wittenberg in October 1517?",
        opts:[["none","None of them"],["one","One of them"],["two","Two of them"],["all","All of them"]],
@@ -131,7 +115,7 @@ function timelineHTML(){
   let prev = null, out = "";
   list.forEach(s => {
     // Agricola's date is unknown, so leave it out when counting the years between sources.
-    if (prev && Math.floor(s.y) - Math.floor(prev.y) >= 10) out += `<li class="gap" aria-hidden="true">… ${Math.floor(s.y) - Math.floor(prev.y)} years later …</li>`;
+    if (prev && Math.floor(s.y) - Math.floor(prev.y) >= 10) out += `<li class="gap" aria-hidden="true">… ${s.approx ? "about " : ""}${Math.floor(s.y) - Math.floor(prev.y)} years later …</li>`;
     const name = s.short;
     out += `<li class="${s.door === "yes" ? "door" : ""}"><span class="yr">${s.id === "agricola" ? "Later (date unknown)" : s.when.replace(/ \(.*\)/, "").replace(/, a few months after Luther died/, "")}</span><span>${name}</span>
       <span class="tag ${s.door === "yes" ? "door" : "nodoor"}">${s.door === "yes" ? "mentions a door" : "no door"}</span>
@@ -149,12 +133,12 @@ function mount(el, ctx){
   <div class="shead">
     <div class="eyebrow">The 95 Theses Lab · Station ${ctx.number} · Step 2: Collect sources</div>
     <h1>The Archive</h1>
-    <p class="lede">A historian's next step is to gather every source that might help, not just the ones that agree with the famous story. Here are ten. They're shuffled, the way sources turn up in a real archive. For each one, answer two questions. Read the date and the line about who wrote it carefully: that's where most of the answers are.</p>
+    <p class="lede">A historian's next step is to gather every source that might help, not just the ones that agree with the famous story. Here are six. They're shuffled, the way sources turn up in a real archive. For each one, answer two questions. Read the date and the line about who wrote it carefully: that's where most of the answers are.</p>
     ${LAB.steps(2)}
   </div>
   <div class="col">
   <section class="card">
-    <header><span class="n">Ten sources · <span class="ar-prog" id="arProg"></span></span><h2>Sort the evidence</h2></header>
+    <header><span class="n">Six sources · <span class="ar-prog" id="arProg"></span></span><h2>Sort the evidence</h2></header>
     <p class="intro">All of these were first written in Latin or German, except Schaff's history from 1888. You're reading them in plain English, shortened.</p>
     <div class="ar-list">${cardOrder().map(cardHTML).join("")}</div>
   </section>
@@ -168,8 +152,8 @@ function mount(el, ctx){
       <summary>Where this information comes from</summary>
       <ul>
         <li>Luther to Albrecht, October 31, 1517: <i>Works of Martin Luther</i>, vol. 1 (Philadelphia: A. J. Holman, 1915), pp. 25–28.</li>
-        <li>Luther to Leo X (May 1518), to the Bishop of Brandenburg, and to Frederick the Wise (November 21, 1518); Luther to Amsdorf (November 1, 1527); Table Talk; <i>Wider Hans Worst</i> (1541); Agricola's note: quoted in Erwin Iserloh, “Luthers Thesenanschlag: Tatsache oder Legende?” (Weimar Edition references WA 1, 528; WA Br 1, 245; WA Br 4, 275; WA 51, 540).</li>
-        <li>Luther's letters and Table Talk, Melanchthon's preface, and Rörer's note: Richard Rex, <i>The Making of Martin Luther</i> (Princeton, 2017), chapter 1.</li>
+        <li>Luther to Frederick the Wise (November 21, 1518); Agricola's note; and the other times Luther wrote about 1517, including his letters to Leo X (May 1518) and Amsdorf (November 1, 1527) and <i>Wider Hans Worst</i> (1541): quoted in Erwin Iserloh, “Luthers Thesenanschlag: Tatsache oder Legende?” (Weimar Edition references WA 1, 528; WA Br 1, 245; WA Br 4, 275; WA 51, 540).</li>
+        <li>Luther's letters, Melanchthon's preface, and Rörer's note: Richard Rex, <i>The Making of Martin Luther</i> (Princeton, 2017), chapter 1.</li>
         <li>Rörer's life: <i>Religion Past and Present</i> (Brill), “Rörer, Georg”; Christian Speer and Stefan Michel, eds., <i>Georg Rörer (1492–1557)</i> (Leipzig, 2012).</li>
         <li>Wittenberg's rule that debate notices go on the doors of the churches: C. Scott Dixon, “Luther's Ninety-Five Theses and the Origins of the Reformation Narrative,” <i>English Historical Review</i> 132 (2017).</li>
         <li>Philip Schaff, <i>History of the Christian Church</i>, vol. VII (1888), §36.</li>
@@ -220,7 +204,7 @@ function paintTimeline(el){
   el.querySelector("#arProg").textContent = n + " of " + SOURCES.length + " sorted";
   const box = el.querySelector("#arTl");
   if (!allSorted()) {
-    box.innerHTML = `<p class="muted">Sort all ten sources and they'll line up here in order. (${n} of ${SOURCES.length} so far.)</p>`;
+    box.innerHTML = `<p class="muted">Sort all six sources and they'll line up here in order. (${n} of ${SOURCES.length} so far.)</p>`;
     return;
   }
   if (box.dataset.built) return;
